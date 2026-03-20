@@ -42,6 +42,7 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
   const [usernameError, setUsernameError] = useState<string>('');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -200,9 +201,8 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
   };
 
   const handleLogout = async () => {
-    if (confirm('Are you sure you want to sign out?')) {
-      await signOut();
-    }
+    setShowLogoutConfirm(false);
+    await signOut();
   };
 
   if (loading) {
@@ -608,7 +608,7 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
                 </button>
               )}
               <button
-                onClick={handleLogout}
+                onClick={() => setShowLogoutConfirm(true)}
                 className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors flex items-center"
               >
                 <LogOut className="w-4 h-4 mr-2" />
@@ -636,6 +636,43 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
           </div>
         </div>
       </motion.div>
+
+      {/* Logout Confirmation Modal */}
+      {showLogoutConfirm && (
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full mx-4"
+          >
+            <div className="text-center">
+              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                <LogOut className="h-6 w-6 text-red-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Sign Out
+              </h3>
+              <p className="text-sm text-gray-600 mb-6">
+                Are you sure you want to sign out? You'll need to log in again to access your account.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowLogoutConfirm(false)}
+                  className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleLogout}
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+                >
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
