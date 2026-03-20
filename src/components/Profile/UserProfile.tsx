@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadAvatar, submitAvatarForModeration } from '../../lib/imageUpload';
-import { User, Mail, Phone, Calendar, GraduationCap, School, Target, Clock, Save, X, LogOut, Shield, AtSign, Upload, Loader2, Lock, Eye, EyeOff } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { User, Mail, Phone, Calendar, GraduationCap, School, Target, Clock, Save, X, LogOut, Shield, AtSign, Upload, Loader2, Lock, Eye, EyeOff, CheckCircle, AlertCircle, Info } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface UserProfileData {
   id: string;
@@ -55,10 +55,26 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
   const [passwordSuccess, setPasswordSuccess] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
 
+  // Toast notification states
+  const [toast, setToast] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
+
   useEffect(() => {
     loadProfile();
     checkAdminStatus();
   }, [user]);
+
+  useEffect(() => {
+    if (toast) {
+      const timer = setTimeout(() => {
+        setToast(null);
+      }, 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [toast]);
+
+  const showToast = (type: 'success' | 'error' | 'info', message: string) => {
+    setToast({ type, message });
+  };
 
   const checkAdminStatus = async () => {
     if (!user) return;
@@ -130,7 +146,7 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
     if (!user || !profile) return;
 
     if (usernameError) {
-      alert('Please fix username errors before saving');
+      showToast('error', 'Please fix username errors before saving');
       return;
     }
 
@@ -170,12 +186,12 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
       console.error('Error saving profile:', error);
       if (error.code === '23505') {
         setUsernameError('Username is already taken');
-        alert('Username is already taken. Please choose another one.');
+        showToast('error', 'Username is already taken. Please choose another one.');
       } else {
-        alert('Failed to save profile');
+        showToast('error', 'Failed to save profile');
       }
     } else {
-      alert('Profile saved successfully!');
+      showToast('success', 'Profile saved successfully!');
     }
     setSaving(false);
   };
@@ -198,13 +214,13 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
       const moderationResult = await submitAvatarForModeration(user.id, uploadResult.url);
 
       if (moderationResult.success) {
-        alert('Avatar uploaded successfully! It will be reviewed by our team before appearing on your profile.');
+        showToast('success', 'Avatar uploaded successfully! It will be reviewed by our team before appearing on your profile.');
         await loadProfile();
       } else {
-        alert('Failed to submit avatar for moderation. Please try again.');
+        showToast('error', 'Failed to submit avatar for moderation. Please try again.');
       }
     } else {
-      alert(uploadResult.error || 'Failed to upload avatar');
+      showToast('error', uploadResult.error || 'Failed to upload avatar');
       setAvatarPreview(null);
     }
 
@@ -861,6 +877,63 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
           </motion.div>
         </div>
       )}
+
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50 }}
+            className="fixed top-4 right-4 z-[100] max-w-md"
+          >
+            <div
+              className={`rounded-lg shadow-2xl p-4 flex items-start space-x-3 ${
+                toast.type === 'success'
+                  ? 'bg-green-50 border-2 border-green-500'
+                  : toast.type === 'error'
+                  ? 'bg-red-50 border-2 border-red-500'
+                  : 'bg-blue-50 border-2 border-blue-500'
+              }`}
+            >
+              {toast.type === 'success' && (
+                <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+              )}
+              {toast.type === 'error' && (
+                <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0" />
+              )}
+              {toast.type === 'info' && (
+                <Info className="w-6 h-6 text-blue-600 flex-shrink-0" />
+              )}
+              <div className="flex-1">
+                <p
+                  className={`text-sm font-medium ${
+                    toast.type === 'success'
+                      ? 'text-green-900'
+                      : toast.type === 'error'
+                      ? 'text-red-900'
+                      : 'text-blue-900'
+                  }`}
+                >
+                  {toast.message}
+                </p>
+              </div>
+              <button
+                onClick={() => setToast(null)}
+                className={`flex-shrink-0 ${
+                  toast.type === 'success'
+                    ? 'text-green-600 hover:text-green-800'
+                    : toast.type === 'error'
+                    ? 'text-red-600 hover:text-red-800'
+                    : 'text-blue-600 hover:text-blue-800'
+                }`}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
