@@ -1,0 +1,65 @@
+{
+  "name": "CSCA Platform - Persiapan Ujian Masuk Universitas China",
+  "short_name": "CSCA Platform",
+  "description": "Platform edukasi terlengkap untuk persiapan ujian CSCA dengan latihan soal interaktif, glossary bilingual, dan sistem gamifikasi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#d4af37",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "learning", "productivity"],
+  "lang": "id",
+  "dir": "ltr",
+  "scope": "/",
+  "screenshots": [
+    {
+      "src": "/screenshot-dashboard.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "label": "Dashboard dengan Progress Tracking"
+    },
+    {
+      "src": "/screenshot-exam.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "label": "Latihan Soal Interaktif"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start Practice",
+      "short_name": "Practice",
+      "description": "Mulai latihan soal",
+      "url": "/dashboard",
+      "icons": [{ "src": "/icon-practice.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Glossary",
+      "short_name": "Glossary",
+      "description": "Buka glossary istilah",
+      "url": "/glossary",
+      "icons": [{ "src": "/icon-glossary.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Leaderboard",
+      "short_name": "Leaderboard",
+      "description": "Lihat peringkat",
+      "url": "/leaderboard",
+      "icons": [{ "src": "/icon-leaderboard.png", "sizes": "192x192" }]
+    }
+  ]
+}

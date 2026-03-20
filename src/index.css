@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* CSCA China Warm Palette */
+  --color-primary: #C62828;
+  --color-secondary: #8D6E63;
+  --color-accent: #D4AF37;
+  --color-background: #F5E6CA;
+  --color-text: #212121;
+  --color-light: #FFF8E7;
+  --color-dark: #1A1A1A;
+}

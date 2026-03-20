@@ -1,0 +1,60 @@
+# CSCA Gateway - Robots.txt
+# Updated: 2026-03-20
+# Target: Indonesia & International Students for China Universities
+
+User-agent: *
+Allow: /
+Allow: /dashboard
+Allow: /glossary
+Allow: /leaderboard
+Allow: /exam
+Allow: /results
+Allow: /contact
+Allow: /privacy
+Allow: /terms
+Allow: /refund
+Allow: /blog/
+Allow: /universities/
+Allow: /scholarships
+Allow: /beasiswa-china
+Allow: /cara-kuliah-di-china
+
+# Disallow admin pages and API endpoints
+Disallow: /admin
+Disallow: /api/
+Disallow: /*.json$
+Disallow: /settings/payment
+
+# Allow Google Image Bot
+User-agent: Googlebot-Image
+Allow: /
+
+# Allow specific bots for better indexing
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+# Block bad bots
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+# Sitemap location
+Sitemap: https://www.cscagateway.com/sitemap.xml
+Sitemap: https://www.cscagateway.com/sitemap-glossary.xml
+
+# Crawl delay for politeness
+Crawl-delay: 1
