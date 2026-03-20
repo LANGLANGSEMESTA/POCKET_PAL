@@ -14,8 +14,11 @@ import TermsOfService from './components/Legal/TermsOfService';
 import RefundPolicy from './components/Legal/RefundPolicy';
 import ContactUs from './components/Contact/ContactUs';
 import Footer from './components/Footer/Footer';
+import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
+import { ReferralDashboard } from './components/Referral/ReferralDashboard';
+import LanguageSettings from './components/Settings/LanguageSettings';
 
-type AppView = 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password' | 'dashboard' | 'exam' | 'results' | 'admin' | 'privacy' | 'terms' | 'refund' | 'contact';
+type AppView = 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password' | 'dashboard' | 'exam' | 'results' | 'admin' | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary' | 'languages' | 'referrals';
 
 function AppContent() {
   const { user, loading } = useAuth();
@@ -148,6 +151,57 @@ function AppContent() {
     );
   }
 
+  if (view === 'glossary') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <button
+            onClick={() => setView('dashboard')}
+            className="mb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            ← Back to Dashboard
+          </button>
+          <GlossaryBrowser />
+        </div>
+        <Footer onNavigate={setView} />
+      </div>
+    );
+  }
+
+  if (view === 'referrals') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <button
+            onClick={() => setView('dashboard')}
+            className="mb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            ← Back to Dashboard
+          </button>
+          <ReferralDashboard />
+        </div>
+        <Footer onNavigate={setView} />
+      </div>
+    );
+  }
+
+  if (view === 'languages') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <button
+            onClick={() => setView('dashboard')}
+            className="mb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            ← Back to Dashboard
+          </button>
+          <LanguageSettings />
+        </div>
+        <Footer onNavigate={setView} />
+      </div>
+    );
+  }
+
   return (
     <>
       <Dashboard
@@ -158,6 +212,9 @@ function AppContent() {
         }}
         onViewResults={() => setView('results')}
         onAdminPanel={() => setView('admin')}
+        onNavigateGlossary={() => setView('glossary')}
+        onNavigateLanguages={() => setView('languages')}
+        onNavigateReferrals={() => setView('referrals')}
       />
       <Footer onNavigate={setView} />
     </>

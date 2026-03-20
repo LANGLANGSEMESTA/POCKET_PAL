@@ -6,10 +6,7 @@ import Leaderboard from '../Leaderboard/Leaderboard';
 import { XPBar } from '../Gamification/XPBar';
 import { StreakDisplay } from '../Gamification/StreakDisplay';
 import { BadgeShowcase } from '../Gamification/BadgeShowcase';
-import { ReferralDashboard } from '../Referral/ReferralDashboard';
 import { PaymentModal } from '../Payment/PaymentModal';
-import LanguageSettings from '../Settings/LanguageSettings';
-import GlossaryBrowser from '../Glossary/GlossaryBrowser';
 import UserProfile from '../Profile/UserProfile';
 import { useGamification } from '../../hooks/useGamification';
 import { updateStreak } from '../../lib/gamification';
@@ -44,9 +41,12 @@ interface DashboardProps {
   onStartExam: (setId: string, setNumber: number) => void;
   onViewResults: () => void;
   onAdminPanel: () => void;
+  onNavigateGlossary?: () => void;
+  onNavigateLanguages?: () => void;
+  onNavigateReferrals?: () => void;
 }
 
-export function Dashboard({ onStartExam, onViewResults, onAdminPanel }: DashboardProps) {
+export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigateGlossary, onNavigateLanguages, onNavigateReferrals }: DashboardProps) {
   const { user, signOut } = useAuth();
   const { stats, loading: gamificationLoading } = useGamification();
   const [questionSets, setQuestionSets] = useState<QuestionSet[]>([]);
@@ -57,9 +57,6 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel }: Dashboar
   const [loading, setLoading] = useState(true);
   const [showPayment, setShowPayment] = useState(false);
   const [selectedSet, setSelectedSet] = useState<QuestionSet | null>(null);
-  const [showReferrals, setShowReferrals] = useState(false);
-  const [showLanguageSettings, setShowLanguageSettings] = useState(false);
-  const [showGlossary, setShowGlossary] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
 
   useEffect(() => {
@@ -199,21 +196,21 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel }: Dashboar
                 </button>
               )}
               <button
-                onClick={() => setShowGlossary(!showGlossary)}
+                onClick={onNavigateGlossary}
                 className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
               >
                 <Library className="w-5 h-5" />
                 <span>Glossary</span>
               </button>
               <button
-                onClick={() => setShowLanguageSettings(!showLanguageSettings)}
+                onClick={onNavigateLanguages}
                 className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
               >
                 <Languages className="w-5 h-5" />
                 <span>Languages</span>
               </button>
               <button
-                onClick={() => setShowReferrals(!showReferrals)}
+                onClick={onNavigateReferrals}
                 className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
               >
                 <Gift className="w-5 h-5" />
@@ -421,36 +418,6 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel }: Dashboar
               </div>
             </div>
             <BadgeShowcase />
-          </motion.div>
-        )}
-
-        {showGlossary && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-12"
-          >
-            <GlossaryBrowser />
-          </motion.div>
-        )}
-
-        {showLanguageSettings && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-12"
-          >
-            <LanguageSettings />
-          </motion.div>
-        )}
-
-        {showReferrals && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-12"
-          >
-            <ReferralDashboard />
           </motion.div>
         )}
 
