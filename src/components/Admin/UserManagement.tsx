@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Search, User, Mail, Calendar, Award, TrendingUp, Ban, CheckCircle, Filter } from 'lucide-react';
+import { Search, User, Mail, Calendar, Award, TrendingUp, Ban, CheckCircle, Filter, Key, Copy, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface UserProfile {
@@ -20,6 +20,12 @@ export function UserManagement() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'banned'>('all');
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [resetPasswordUser, setResetPasswordUser] = useState<UserProfile | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetSuccess, setResetSuccess] = useState('');
+  const [resetError, setResetError] = useState('');
 
   useEffect(() => {
     loadUsers();
@@ -116,6 +122,48 @@ export function UserManagement() {
     } catch (error) {
       console.error('Error toggling ban:', error);
     }
+  };
+
+  const handleResetPassword = async () => {
+    if (!resetPasswordUser || !newPassword) return;
+
+    setResetLoading(true);
+    setResetError('');
+    setResetSuccess('');
+
+    try {
+      const { error } = await supabase.auth.admin.updateUserById(
+        resetPasswordUser.id,
+        { password: newPassword }
+      );
+
+      if (error) throw error;
+
+      setResetSuccess(`Password successfully reset for ${resetPasswordUser.email}`);
+      setTimeout(() => {
+        setShowResetPassword(false);
+        setResetPasswordUser(null);
+        setNewPassword('');
+        setResetSuccess('');
+      }, 3000);
+    } catch (error: any) {
+      setResetError(error.message || 'Failed to reset password');
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  const generateRandomPassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    let password = '';
+    for (let i = 0; i < 12; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setNewPassword(password);
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
   };
 
   if (loading) {
@@ -245,16 +293,32 @@ export function UserManagement() {
                     )}
                   </td>
                   <td className="p-4 text-center">
-                    <button
-                      onClick={() => toggleBanUser(user.id, user.is_banned || false)}
-                      className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
-                        user.is_banned
-                          ? 'bg-green-600 text-white hover:bg-green-700'
-                          : 'bg-red-600 text-white hover:bg-red-700'
-                      }`}
-                    >
-                      {user.is_banned ? 'Unban' : 'Ban'}
-                    </button>
+                    <div className="flex gap-2 justify-center">
+                      <button
+                        onClick={() => {
+                          setResetPasswordUser(user);
+                          setShowResetPassword(true);
+                          setNewPassword('');
+                          setResetError('');
+                          setResetSuccess('');
+                        }}
+                        className="px-3 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1"
+                        title="Reset Password"
+                      >
+                        <Key className="w-4 h-4" />
+                        Reset
+                      </button>
+                      <button
+                        onClick={() => toggleBanUser(user.id, user.is_banned || false)}
+                        className={`px-3 py-2 rounded-lg font-semibold transition-colors ${
+                          user.is_banned
+                            ? 'bg-green-600 text-white hover:bg-green-700'
+                            : 'bg-red-600 text-white hover:bg-red-700'
+                        }`}
+                      >
+                        {user.is_banned ? 'Unban' : 'Ban'}
+                      </button>
+                    </div>
                   </td>
                 </motion.tr>
               ))}
@@ -299,6 +363,126 @@ export function UserManagement() {
           </div>
         </div>
       </div>
+
+      {showResetPassword && resetPasswordUser && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6"
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <Key className="w-6 h-6 text-blue-600" />
+                Reset Password
+              </h3>
+              <button
+                onClick={() => {
+                  setShowResetPassword(false);
+                  setResetPasswordUser(null);
+                  setNewPassword('');
+                  setResetError('');
+                  setResetSuccess('');
+                }}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+              <p className="text-sm text-blue-800">
+                <strong>User:</strong> {resetPasswordUser.full_name}
+              </p>
+              <p className="text-sm text-blue-800">
+                <strong>Email:</strong> {resetPasswordUser.email}
+              </p>
+            </div>
+
+            {resetSuccess && (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4 flex items-start gap-2">
+                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-green-800">{resetSuccess}</p>
+              </div>
+            )}
+
+            {resetError && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                <p className="text-sm text-red-800">{resetError}</p>
+              </div>
+            )}
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  New Password
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                    placeholder="Enter new password"
+                  />
+                  <button
+                    onClick={generateRandomPassword}
+                    className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-semibold"
+                    title="Generate Random Password"
+                  >
+                    Generate
+                  </button>
+                </div>
+              </div>
+
+              {newPassword && (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                  <p className="text-xs text-yellow-800 font-semibold mb-2">
+                    Copy this password and send it to the user securely:
+                  </p>
+                  <div className="flex gap-2">
+                    <code className="flex-1 bg-white px-3 py-2 rounded border border-yellow-300 text-sm font-mono">
+                      {newPassword}
+                    </code>
+                    <button
+                      onClick={() => {
+                        copyToClipboard(newPassword);
+                        alert('Password copied to clipboard!');
+                      }}
+                      className="px-3 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700 transition-colors"
+                      title="Copy to clipboard"
+                    >
+                      <Copy className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={handleResetPassword}
+                  disabled={!newPassword || resetLoading}
+                  className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {resetLoading ? 'Resetting...' : 'Reset Password'}
+                </button>
+                <button
+                  onClick={() => {
+                    setShowResetPassword(false);
+                    setResetPasswordUser(null);
+                    setNewPassword('');
+                    setResetError('');
+                    setResetSuccess('');
+                  }}
+                  className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }

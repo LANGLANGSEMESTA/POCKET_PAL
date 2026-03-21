@@ -12,22 +12,36 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const [emailSendError, setEmailSendError] = useState(false);
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setEmailSendError(false);
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
 
-      if (error) throw error;
+      if (error) {
+        // Check if it's an email configuration error
+        if (error.message.includes('Email') || error.message.includes('SMTP') || error.message.includes('rate limit')) {
+          setEmailSendError(true);
+        }
+        throw error;
+      }
 
       setSuccess(true);
     } catch (err: any) {
-      setError(err.message || 'Failed to send reset email. Please try again.');
+      // If email fails, show alternative method
+      if (err.message.includes('Email') || err.message.includes('SMTP') || err.message.includes('rate limit') || emailSendError) {
+        setEmailSendError(true);
+        setError('Email service is currently unavailable. Please contact support directly for password reset assistance.');
+      } else {
+        setError(err.message || 'Failed to send reset email. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -61,7 +75,63 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
           </p>
         </div>
 
-        {success ? (
+        {emailSendError ? (
+          <div className="space-y-6">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3">
+              <AlertCircle className="w-6 h-6 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-yellow-800">
+                <p className="font-semibold mb-2">Email Service Unavailable</p>
+                <p className="mb-3">
+                  Our automated email system is currently unavailable. Please contact our support team directly for password reset assistance.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+              <p className="font-semibold mb-2">Contact Support:</p>
+              <div className="space-y-2">
+                <div>
+                  <p className="font-medium">Email:</p>
+                  <a href="mailto:irsanwuu@gmail.com" className="text-blue-600 hover:underline">
+                    irsanwuu@gmail.com
+                  </a>
+                </div>
+                <div>
+                  <p className="font-medium">WhatsApp:</p>
+                  <a
+                    href="https://wa.me/6281185554150"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:underline"
+                  >
+                    +62 811-8555-415
+                  </a>
+                </div>
+                <p className="mt-3 text-xs">
+                  Please include your email address (<strong>{email}</strong>) in your message for faster assistance.
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={onBack}
+              className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+            >
+              Back to Login
+            </button>
+
+            <button
+              onClick={() => {
+                setEmailSendError(false);
+                setEmail('');
+                setError('');
+              }}
+              className="w-full text-sm text-gray-600 hover:text-gray-900"
+            >
+              Try a different email
+            </button>
+          </div>
+        ) : success ? (
           <div className="space-y-6">
             <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
               <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
@@ -82,6 +152,26 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
                 <li>Enter your new password</li>
                 <li>Login with your new password</li>
               </ol>
+            </div>
+
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+              <p className="font-semibold mb-1">Email not arriving?</p>
+              <p>
+                If you don't receive the email within 5 minutes, please contact support:
+              </p>
+              <div className="mt-2 space-y-1">
+                <a href="mailto:irsanwuu@gmail.com" className="block text-blue-600 hover:underline">
+                  irsanwuu@gmail.com
+                </a>
+                <a
+                  href="https://wa.me/6281185554150"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-blue-600 hover:underline"
+                >
+                  WhatsApp: +62 811-8555-415
+                </a>
+              </div>
             </div>
 
             <button
