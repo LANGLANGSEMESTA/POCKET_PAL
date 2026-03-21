@@ -54,8 +54,11 @@ export function ResetPassword({ onSuccess }: ResetPasswordProps) {
 
       if (error) throw error;
 
-      alert('Password updated successfully! You can now login with your new password.');
-      onSuccess();
+      // Sign out from all sessions for security
+      await supabase.auth.signOut({ scope: 'global' });
+
+      alert('Password updated successfully! For security, you have been logged out from all devices. Please login with your new password.');
+      window.location.href = '/';
     } catch (err: any) {
       setError(err.message || 'Failed to reset password. Please try again.');
     } finally {

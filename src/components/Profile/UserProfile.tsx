@@ -262,10 +262,11 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
         setPasswordError(updateError.message);
         showToast('error', 'Failed to change password: ' + updateError.message);
       } else {
-        setPasswordSuccess('Password changed successfully! Please use your new password next time you log in.');
-        showToast('success', 'Password changed successfully!');
-        setNewPassword('');
-        setConfirmPassword('');
+        // Sign out from all sessions for security
+        await supabase.auth.signOut({ scope: 'global' });
+
+        alert('Password changed successfully! For security, you have been logged out from all devices. Please login again with your new password.');
+        window.location.href = '/';
       }
     } catch (err) {
       setPasswordError('An error occurred. Please try again.');
