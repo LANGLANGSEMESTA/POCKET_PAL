@@ -60,6 +60,8 @@ export async function awardXP(
       .upsert({
         user_id: userId,
         total_xp: newTotal,
+      }, {
+        onConflict: 'user_id'
       });
 
     if (updateError) throw updateError;
@@ -149,6 +151,8 @@ export async function updateStreak(userId: string): Promise<{
         current_streak: newStreak,
         longest_streak: longestStreak,
         last_activity_date: today,
+      }, {
+        onConflict: 'user_id'
       });
 
     if (bonusXP > 0) {
@@ -191,6 +195,8 @@ export async function updateQuestionStats(
         user_id: userId,
         total_questions_answered: totalQuestions,
         total_correct_answers: totalCorrect,
+      }, {
+        onConflict: 'user_id'
       });
 
     const activityType: XPActivityType = isCorrect ? 'question_correct' : 'question_wrong';
