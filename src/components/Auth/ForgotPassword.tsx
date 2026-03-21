@@ -92,8 +92,8 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
               <div className="space-y-2">
                 <div>
                   <p className="font-medium">Email:</p>
-                  <a href="mailto:irsanwuu@gmail.com" className="text-blue-600 hover:underline">
-                    irsanwuu@gmail.com
+                  <a href="mailto:support@cscagate.com" className="text-blue-600 hover:underline">
+                    support@cscagate.com
                   </a>
                 </div>
                 <div>
@@ -160,8 +160,8 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
                 If you don't receive the email within 5 minutes, please contact support:
               </p>
               <div className="mt-2 space-y-1">
-                <a href="mailto:irsanwuu@gmail.com" className="block text-blue-600 hover:underline">
-                  irsanwuu@gmail.com
+                <a href="mailto:support@cscagate.com" className="block text-blue-600 hover:underline">
+                  support@cscagate.com
                 </a>
                 <a
                   href="https://wa.me/6281185554150"
@@ -241,8 +241,8 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
         <div className="mt-6 pt-6 border-t border-gray-200">
           <p className="text-xs text-gray-500 text-center">
             If you don't receive an email within a few minutes, please check your spam folder or contact support at{' '}
-            <a href="mailto:irsanwuu@gmail.com" className="text-blue-600 hover:underline">
-              irsanwuu@gmail.com
+            <a href="mailto:support@cscagate.com" className="text-blue-600 hover:underline">
+              support@cscagate.com
             </a>
           </p>
         </div>

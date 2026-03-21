@@ -169,7 +169,7 @@ export function ManualPaymentVerification() {
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Manual Payment Verification</h2>
           <p className="text-sm text-gray-600 mt-1">
-            Review and verify payment proofs sent to <span className="font-semibold">irsanwuu@gmail.com</span>
+            Review and verify payment proofs sent to <span className="font-semibold">support@cscagate.com</span>
           </p>
         </div>
         <button
@@ -353,7 +353,7 @@ export function ManualPaymentVerification() {
                 <div className="flex items-start gap-2">
                   <Mail className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <div className="text-sm text-gray-700">
-                    Check <span className="font-semibold">irsanwuu@gmail.com</span> for payment proof from{' '}
+                    Check <span className="font-semibold">support@cscagate.com</span> for payment proof from{' '}
                     <span className="font-semibold">{selectedPayment.user_profiles.email}</span>
                   </div>
                 </div>

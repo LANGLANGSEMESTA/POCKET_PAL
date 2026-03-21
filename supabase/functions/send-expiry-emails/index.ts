@@ -80,7 +80,7 @@ function generateExpiryEmail(userName: string, daysRemaining: number, expiresAt:
             </a>
           </center>
 
-          <p>Questions? Reply to this email or contact us at <a href="mailto:irsanwuu@gmail.com">irsanwuu@gmail.com</a></p>
+          <p>Questions? Reply to this email or contact us at <a href="mailto:support@cscagate.com">support@cscagate.com</a></p>
 
           <p>Best regards,<br>
           <strong>CSCA Gateway Team</strong></p>

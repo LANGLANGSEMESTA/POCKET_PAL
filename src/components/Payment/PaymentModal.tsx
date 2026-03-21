@@ -141,7 +141,7 @@ export function PaymentModal({ set, onClose, onSuccess }: PaymentModalProps) {
 
       if (error) throw error;
 
-      alert('Payment submission received! Please send your payment proof to irsanwuu@gmail.com. Admin will verify within 24 hours.');
+      alert('Payment submission received! Please send your payment proof to support@cscagate.com. Admin will verify within 24 hours.');
       onClose();
     } catch (error) {
       console.error('Submission error:', error);
@@ -367,7 +367,7 @@ export function PaymentModal({ set, onClose, onSuccess }: PaymentModalProps) {
                     <div>
                       <h4 className="font-bold text-gray-900 mb-2">Manual Payment Available</h4>
                       <p className="text-sm text-gray-700 mb-3">
-                        Send your payment proof to <span className="font-semibold text-amber-700">irsanwuu@gmail.com</span> and our admin will verify within 24 hours.
+                        Send your payment proof to <span className="font-semibold text-amber-700">support@cscagate.com</span> and our admin will verify within 24 hours.
                       </p>
                       <button
                         onClick={() => setShowManualPayment(true)}
@@ -469,7 +469,7 @@ export function PaymentModal({ set, onClose, onSuccess }: PaymentModalProps) {
                       <ol className="list-decimal list-inside space-y-1">
                         <li>Click "Submit Payment" below</li>
                         <li>Send your payment proof (screenshot/photo) to: <br/>
-                          <span className="font-bold text-amber-700">irsanwuu@gmail.com</span>
+                          <span className="font-bold text-amber-700">support@cscagate.com</span>
                         </li>
                         <li>Include your email and Set {set.set_number} in the email subject</li>
                         <li>Admin will verify within 24 hours</li>
