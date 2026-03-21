@@ -45,10 +45,8 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   // Password change states
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
@@ -237,8 +235,8 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
     setPasswordSuccess('');
 
     // Validation
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError('All password fields are required');
+    if (!newPassword || !confirmPassword) {
+      setPasswordError('New password and confirmation are required');
       return;
     }
 
@@ -252,41 +250,26 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
       return;
     }
 
-    if (currentPassword === newPassword) {
-      setPasswordError('New password must be different from current password');
-      return;
-    }
-
     setChangingPassword(true);
 
     try {
-      // First, verify current password by attempting to sign in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user!.email!,
-        password: currentPassword,
-      });
-
-      if (signInError) {
-        setPasswordError('Current password is incorrect');
-        setChangingPassword(false);
-        return;
-      }
-
-      // Update password
+      // Update password directly - Supabase handles this securely
       const { error: updateError } = await supabase.auth.updateUser({
         password: newPassword,
       });
 
       if (updateError) {
         setPasswordError(updateError.message);
+        showToast('error', 'Failed to change password: ' + updateError.message);
       } else {
-        setPasswordSuccess('Password changed successfully!');
-        setCurrentPassword('');
+        setPasswordSuccess('Password changed successfully! Please use your new password next time you log in.');
+        showToast('success', 'Password changed successfully!');
         setNewPassword('');
         setConfirmPassword('');
       }
     } catch (err) {
       setPasswordError('An error occurred. Please try again.');
+      showToast('error', 'An error occurred while changing password.');
     }
 
     setChangingPassword(false);
@@ -698,7 +681,7 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
                   <div>
                     <h3 className="font-semibold text-blue-900 mb-1">Change Your Password</h3>
                     <p className="text-sm text-blue-700">
-                      Use a strong password with at least 6 characters to keep your account secure.
+                      Enter your new password below. Your password will be updated immediately and you'll need to use it the next time you log in.
                     </p>
                   </div>
                 </div>
@@ -717,29 +700,6 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
               )}
 
               <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Current Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type={showCurrentPassword ? 'text' : 'password'}
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
-                      placeholder="Enter current password"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                    >
-                      {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     New Password
@@ -788,7 +748,7 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
 
                 <button
                   onClick={handleChangePassword}
-                  disabled={changingPassword || !currentPassword || !newPassword || !confirmPassword}
+                  disabled={changingPassword || !newPassword || !confirmPassword}
                   className="w-full px-6 py-3 bg-[#C8102E] text-white rounded-md hover:bg-[#8B0000] transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {changingPassword ? 'Changing Password...' : 'Change Password'}
