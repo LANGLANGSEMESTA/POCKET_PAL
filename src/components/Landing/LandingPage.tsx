@@ -121,6 +121,18 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           backgroundSize: '60px 60px'
         }} />
 
+        {/* Floating Brand Logo */}
+        <div className="absolute z-50 top-[-20px] left-1/2 -translate-x-1/2 lg:left-[5%] lg:translate-x-0">
+          <img
+            src="/LOGO_CSCA-F.png"
+            alt="CSCA Gateway Logo"
+            className="w-[120px] lg:w-[180px] object-contain drop-shadow-2xl"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+        </div>
+
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24">
           <div className="text-center space-y-8">
             {/* Badges */}
