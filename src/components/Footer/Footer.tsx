@@ -21,7 +21,7 @@ interface SiteSettings {
 export default function Footer({ onNavigate }: FooterProps) {
   const [settings, setSettings] = useState<SiteSettings>({
     site_title: 'CSCA Gateway',
-    site_tagline: 'Platform simulasi ujian CSCA terpercaya untuk persiapan ujian Anda.',
+    site_tagline: 'Trusted CSCA exam simulation platform for your exam preparation.',
     curriculum_year: '2026',
     contact_email: 'hello@cscagateway.com',
     contact_phone: '+62 811-8555-415',
@@ -137,7 +137,7 @@ export default function Footer({ onNavigate }: FooterProps) {
 
           {/* Contact */}
           <div>
-            <h4 className="font-semibold text-lg mb-4">Hubungi Kami</h4>
+            <h4 className="font-semibold text-lg mb-4">Contact Us</h4>
             <div className="space-y-3">
               <div>
                 <button
@@ -242,7 +242,7 @@ export default function Footer({ onNavigate }: FooterProps) {
             </div>
           </div>
           <p className="text-center text-xs text-gray-600 mt-4">
-            {settings.site_title} adalah platform latihan independen dan tidak berafiliasi dengan penyelenggara resmi ujian CSCA.
+            {settings.site_title} is an independent practice platform and is not affiliated with the official CSCA exam organizers.
           </p>
         </div>
       </div>
