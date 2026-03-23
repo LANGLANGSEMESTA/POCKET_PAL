@@ -36,43 +36,13 @@ export function UserManagement() {
   }, [searchTerm, filterStatus, users]);
 
   const loadUsers = async () => {
-  try {
-    const { data: profiles, error } = await supabase
-      .from('user_profiles')
-      .select('*')
-      .order('created_at', { ascending: false });
+    try {
+      const { data: profiles, error } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    if (error) throw error;
-
-    const { data: sessions } = await supabase
-      .from('exam_sessions')
-      .select('user_id, score_percentage')
-      .eq('completed', true);
-
-    const userStats = sessions?.reduce((acc: any, session) => {
-      if (!acc[session.user_id]) {
-        acc[session.user_id] = { total: 0, count: 0 };
-      }
-      acc[session.user_id].total += session.score_percentage || 0;
-      acc[session.user_id].count += 1;
-      return acc;
-    }, {});
-
-    const enrichedUsers = profiles?.map(profile => {
-      const stats = userStats?.[profile.id];
-      return {
-        id: profile.id,
-        email: profile.email || '',
-        full_name: profile.full_name || 'N/A',
-        created_at: profile.created_at,
-        total_sessions: stats?.count || 0,
-        avg_score: stats ? stats.total / stats.count : 0,
-        is_banned: false,
-      };
-    }) || [];
-
-    setUsers(enrichedUsers);
-    setFilteredUsers(enrichedUsers);
+      if (error) throw error;
 
       const { data: sessions } = await supabase
         .from('exam_sessions')
@@ -88,18 +58,16 @@ export function UserManagement() {
         return acc;
       }, {});
 
-      const enrichedUsers = authUsers?.users.map(authUser => {
-        const profile = profiles?.find(p => p.id === authUser.id);
-        const stats = userStats?.[authUser.id];
-
+      const enrichedUsers = profiles?.map(profile => {
+        const stats = userStats?.[profile.id];
         return {
-          id: authUser.id,
-          email: authUser.email || '',
-          full_name: profile?.full_name || 'N/A',
-          created_at: authUser.created_at,
+          id: profile.id,
+          email: profile.email || '',
+          full_name: profile.full_name || 'N/A',
+          created_at: profile.created_at,
           total_sessions: stats?.count || 0,
           avg_score: stats ? stats.total / stats.count : 0,
-          is_banned: authUser.banned_until ? new Date(authUser.banned_until) > new Date() : false,
+          is_banned: false,
         };
       }) || [];
 
@@ -133,23 +101,8 @@ export function UserManagement() {
   };
 
   const toggleBanUser = async (userId: string, currentlyBanned: boolean) => {
-    try {
-      if (currentlyBanned) {
-        await supabase.auth.admin.updateUserById(userId, {
-          ban_duration: 'none',
-        });
-      } else {
-        const banUntil = new Date();
-        banUntil.setFullYear(banUntil.getFullYear() + 10);
-        await supabase.auth.admin.updateUserById(userId, {
-          ban_duration: banUntil.toISOString(),
-        });
-      }
-
-      await loadUsers();
-    } catch (error) {
-      console.error('Error toggling ban:', error);
-    }
+    // Ban feature requires server-side admin key, not available client-side
+    alert('Ban feature requires server-side configuration.');
   };
 
   const handleResetPassword = async () => {
@@ -160,10 +113,10 @@ export function UserManagement() {
     setResetSuccess('');
 
     try {
-      const { error } = await supabase.auth.admin.updateUserById(
-        resetPasswordUser.id,
-        { password: newPassword }
-      );
+      const { error } = await supabase.rpc('admin_reset_password', {
+        target_user_id: resetPasswordUser.id,
+        new_password: newPassword,
+      });
 
       if (error) throw error;
 
@@ -175,7 +128,7 @@ export function UserManagement() {
         setResetSuccess('');
       }, 3000);
     } catch (error: any) {
-      setResetError(error.message || 'Failed to reset password');
+      setResetError(error.message || 'Failed to reset password. This feature requires server-side setup.');
     } finally {
       setResetLoading(false);
     }
@@ -456,7 +409,6 @@ export function UserManagement() {
                   <button
                     onClick={generateRandomPassword}
                     className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-semibold"
-                    title="Generate Random Password"
                   >
                     Generate
                   </button>
@@ -478,7 +430,6 @@ export function UserManagement() {
                         alert('Password copied to clipboard!');
                       }}
                       className="px-3 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700 transition-colors"
-                      title="Copy to clipboard"
                     >
                       <Copy className="w-4 h-4" />
                     </button>
