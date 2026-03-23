@@ -36,15 +36,43 @@ export function UserManagement() {
   }, [searchTerm, filterStatus, users]);
 
   const loadUsers = async () => {
-    try {
-      const { data: authUsers } = await supabase.auth.admin.listUsers();
+  try {
+    const { data: profiles, error } = await supabase
+      .from('user_profiles')
+      .select('*')
+      .order('created_at', { ascending: false });
 
-      const userIds = authUsers?.users.map(u => u.id) || [];
+    if (error) throw error;
 
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('*')
-        .in('id', userIds);
+    const { data: sessions } = await supabase
+      .from('exam_sessions')
+      .select('user_id, score_percentage')
+      .eq('completed', true);
+
+    const userStats = sessions?.reduce((acc: any, session) => {
+      if (!acc[session.user_id]) {
+        acc[session.user_id] = { total: 0, count: 0 };
+      }
+      acc[session.user_id].total += session.score_percentage || 0;
+      acc[session.user_id].count += 1;
+      return acc;
+    }, {});
+
+    const enrichedUsers = profiles?.map(profile => {
+      const stats = userStats?.[profile.id];
+      return {
+        id: profile.id,
+        email: profile.email || '',
+        full_name: profile.full_name || 'N/A',
+        created_at: profile.created_at,
+        total_sessions: stats?.count || 0,
+        avg_score: stats ? stats.total / stats.count : 0,
+        is_banned: false,
+      };
+    }) || [];
+
+    setUsers(enrichedUsers);
+    setFilteredUsers(enrichedUsers);
 
       const { data: sessions } = await supabase
         .from('exam_sessions')
