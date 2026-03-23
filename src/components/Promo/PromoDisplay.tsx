@@ -41,7 +41,6 @@ export function PromoDisplay() {
         .from('promo_coupons')
         .select('id, code, discount_percentage, total_quota, used_quota, expires_at')
         .eq('is_active', true)
-        .gt('total_quota', supabase.rpc('used_quota'))
         .order('discount_percentage', { ascending: false })
         .limit(3);
 
