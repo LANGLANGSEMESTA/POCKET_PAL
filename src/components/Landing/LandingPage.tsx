@@ -61,7 +61,6 @@ const FEATURES = [
 
 const STATS = [
   { value: '1000+', label: 'Practice Questions', labelZh: '练习题目' },
-  { value: '95%', label: 'Student Success Rate', labelZh: '学生成功率' },
   { value: '24/7', label: 'Access Anywhere', labelZh: '随时访问' },
   { value: '15', label: 'Top Universities', labelZh: '顶尖大学' },
 ];
@@ -104,25 +103,20 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
       </div>
 
       {/* Hero Section */}
-      <div className="relative overflow-hidden">
-        {/* Background Image with better visibility */}
-        <div className="absolute inset-0 opacity-30">
+      <div className="relative overflow-visible">
+        {/* Background Image with cinematic gradient */}
+        <div className="absolute inset-0">
           <img
-            src="/image.png"
+            src="/Gemini_Generated_Image_7gpx867gpx867gpx_(1).png"
             alt="University campus"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-center"
           />
         </div>
-        {/* Red to Gold Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#C62828]/40 via-[#D4AF37]/30 to-[#F5E6CA]/50" />
-        {/* Chinese Cloud Pattern */}
-        <div className="absolute inset-0 opacity-20" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 20c-5.523 0-10 4.477-10 10s4.477 10 10 10 10-4.477 10-10-4.477-10-10-10z' fill='%23D4AF37' fill-opacity='0.3'/%3E%3C/svg%3E")`,
-          backgroundSize: '60px 60px'
-        }} />
+        {/* Cinematic Red to Gold Gradient Overlay for text contrast */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#C62828]/40 to-[#D4AF37]/20" />
 
         {/* Floating Brand Logo */}
-        <div className="absolute z-50 top-[-20px] left-1/2 -translate-x-1/2 lg:left-[5%] lg:translate-x-0">
+        <div className="absolute z-50 top-4 left-1/2 -translate-x-1/2 lg:left-[5%] lg:translate-x-0 overflow-visible">
           <img
             src="/LOGO_CSCA-F.png"
             alt="CSCA Gateway Logo"
@@ -133,7 +127,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
           />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-40 lg:pt-32 pb-24">
           <div className="text-center space-y-8">
             {/* Badges */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
@@ -154,13 +148,13 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
             {/* Main Heading */}
             <div className="space-y-4">
-              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-[#212121] tracking-tight">
+              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white tracking-tight drop-shadow-lg">
                 {language === 'en' ? 'Master the' : '掌握'}
-                <span className="block bg-gradient-to-r from-[#C62828] via-[#D4AF37] to-[#8D6E63] bg-clip-text text-transparent">
+                <span className="block bg-gradient-to-r from-[#FFF8E7] via-[#D4AF37] to-[#FFE4B5] bg-clip-text text-transparent">
                   {language === 'en' ? 'CSCA Exam' : 'CSCA考试'}
                 </span>
               </h1>
-              <p className="text-xl sm:text-2xl text-[#8D6E63] max-w-3xl mx-auto leading-relaxed font-semibold">
+              <p className="text-xl sm:text-2xl text-white max-w-3xl mx-auto leading-relaxed font-semibold drop-shadow-md">
                 {language === 'en'
                   ? 'Smart practice system to help you enter top Chinese universities'
                   : '智能练习系统，助你轻松进入中国顶尖大学'}
@@ -168,7 +162,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
 
             {/* Description */}
-            <p className="text-lg text-[#212121] max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg text-white max-w-2xl mx-auto leading-relaxed drop-shadow-md">
               {language === 'en'
                 ? "Join thousands of students preparing for China's most prestigious universities. Practice with real exam patterns, track your progress, and achieve your dream score."
                 : '加入数千名学生，为中国最负盛名的大学做准备。使用真实考试模式练习，跟踪你的进度，实现你的梦想分数。'}
@@ -192,7 +186,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
 
             {/* Trust Indicators */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-12 max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-12 max-w-4xl mx-auto">
               {STATS.map((stat, index) => (
                 <div key={index} className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border-2 border-[#D4AF37]/30 shadow-md">
                   <div className="text-3xl font-bold bg-gradient-to-r from-[#C62828] to-[#D4AF37] bg-clip-text text-transparent">
