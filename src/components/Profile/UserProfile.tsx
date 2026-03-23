@@ -509,13 +509,13 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
                     Preferred Language
                   </label>
                   <select
-                    value={profile.preferred_language || 'id'}
+                    value={profile.preferred_language || 'en'}
                     onChange={(e) => setProfile({ ...profile, preferred_language: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
                   >
-                    <option value="id">Bahasa Indonesia</option>
                     <option value="en">English</option>
-                    <option value="zh">中文</option>
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="zh">中文 (Chinese)</option>
                   </select>
                 </div>
               </div>
