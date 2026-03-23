@@ -46,33 +46,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (error) throw error;
 
       if (data.user) {
-        const { error: profileError } = await supabase.from('user_profiles').insert({
-          id: data.user.id,
-          email: email,
-          full_name: fullName,
-        });
+        await new Promise(resolve => setTimeout(resolve, 500));
 
-        if (profileError) throw new Error('Database error saving new user');
+        const { error: profileError } = await supabase
+          .from('user_profiles')
+          .update({ full_name: fullName })
+          .eq('id', data.user.id);
 
-        const { data: set1, error: setError } = await supabase
-          .from('question_sets')
-          .select('id')
-          .eq('set_number', 1)
-          .maybeSingle();
-
-        if (setError) throw new Error('Database error retrieving question set');
-
-        if (set1) {
-          const { error: accessError } = await supabase.from('user_set_access').insert({
-            user_id: data.user.id,
-            set_id: set1.id,
-            has_access: true,
-            payment_amount: 0,
-            payment_currency: 'USD',
-            payment_method: 'free_trial',
-          });
-
-          if (accessError) throw new Error('Database error granting access');
+        if (profileError) {
+          console.error('Error updating full name:', profileError);
         }
       }
 
