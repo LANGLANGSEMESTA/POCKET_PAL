@@ -104,19 +104,19 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
       {/* Hero Section */}
       <div className="relative overflow-visible">
-        {/* Background Image with cinematic gradient */}
+        {/* Background Image with cinematic gradient - focus on building structure */}
         <div className="absolute inset-0">
           <img
             src="/Gemini_Generated_Image_7gpx867gpx867gpx_(1).png"
             alt="University campus"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-[center_65%]"
           />
         </div>
         {/* Cinematic Red to Gold Gradient Overlay for text contrast */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#C62828]/40 to-[#D4AF37]/20" />
 
         {/* Floating Brand Logo */}
-        <div className="absolute z-50 top-4 left-1/2 -translate-x-1/2 lg:left-[5%] lg:translate-x-0 overflow-visible">
+        <div className="absolute z-40 top-20 left-1/2 -translate-x-1/2 lg:left-[5%] lg:translate-x-0 overflow-visible">
           <img
             src="/LOGO_CSCA-F.png"
             alt="CSCA Gateway Logo"
