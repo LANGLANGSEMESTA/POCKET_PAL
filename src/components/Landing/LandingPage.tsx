@@ -115,20 +115,20 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         {/* Cinematic Red to Gold Gradient Overlay for text contrast */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#C62828]/40 to-[#D4AF37]/20" />
 
-        {/* Floating Brand Logo */}
-        <div className="absolute z-40 top-20 left-1/2 -translate-x-1/2 lg:left-[5%] lg:translate-x-0 overflow-visible">
-          <img
-            src="/LOGO_CSCA-F.png"
-            alt="CSCA Gateway Logo"
-            className="w-[120px] lg:w-[180px] object-contain drop-shadow-2xl"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
-          />
-        </div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 lg:pt-20 pb-24">
+          <div className="text-center space-y-6">
+            {/* Logo */}
+            <div className="flex justify-center mb-2">
+              <img
+                src="/LOGO_CSCA-F.png"
+                alt="CSCA Gateway Logo"
+                className="w-[100px] lg:w-[140px] object-contain drop-shadow-2xl"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+            </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-40 lg:pt-32 pb-24">
-          <div className="text-center space-y-8">
             {/* Badges */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-sm rounded-full border-2 border-[#D4AF37] shadow-lg">
