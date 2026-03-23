@@ -77,10 +77,10 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
   const checkAdminStatus = async () => {
     if (!user) return;
     const { data } = await supabase
-      .from('admin_users')
-      .select('role')
-      .eq('user_id', user.id)
-      .maybeSingle();
+  .from('admin_users')
+  .select('user_id')
+  .eq('user_id', user.id)
+  .maybeSingle();
     setIsAdmin(!!data);
   };
 
