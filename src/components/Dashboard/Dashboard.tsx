@@ -105,6 +105,10 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
       .eq('user_id', user.id)
       .maybeSingle();
 
+
+      console.log('Admin check result:', data, error); // ← tambahkan ini
+  setIsAdmin(!!data);
+};
     setIsAdmin(!!data);
   };
 
