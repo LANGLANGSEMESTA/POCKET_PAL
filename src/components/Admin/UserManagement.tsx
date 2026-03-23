@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Search, User, Mail, Calendar, Award, TrendingUp, Ban, CheckCircle, Filter, Key, Copy, X } from 'lucide-react';
+import { Search, User, Mail, Calendar, Award, TrendingUp, Ban, CheckCircle, Filter, Key, Copy, X, Shield, ShieldOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface UserProfile {
@@ -11,6 +11,7 @@ interface UserProfile {
   total_sessions?: number;
   avg_score?: number;
   is_banned?: boolean;
+  is_admin?: boolean;
 }
 
 export function UserManagement() {
@@ -49,6 +50,12 @@ export function UserManagement() {
         .select('user_id, score_percentage')
         .eq('completed', true);
 
+      const { data: adminUsers } = await supabase
+        .from('admin_users')
+        .select('user_id');
+
+      const adminUserIds = new Set(adminUsers?.map(a => a.user_id) || []);
+
       const userStats = sessions?.reduce((acc: any, session) => {
         if (!acc[session.user_id]) {
           acc[session.user_id] = { total: 0, count: 0 };
@@ -68,6 +75,7 @@ export function UserManagement() {
           total_sessions: stats?.count || 0,
           avg_score: stats ? stats.total / stats.count : 0,
           is_banned: false,
+          is_admin: adminUserIds.has(profile.id),
         };
       }) || [];
 
@@ -101,8 +109,28 @@ export function UserManagement() {
   };
 
   const toggleBanUser = async (userId: string, currentlyBanned: boolean) => {
-    // Ban feature requires server-side admin key, not available client-side
     alert('Ban feature requires server-side configuration.');
+  };
+
+  const toggleAdminRole = async (userId: string, isCurrentlyAdmin: boolean) => {
+    try {
+      if (isCurrentlyAdmin) {
+        const { error } = await supabase
+          .from('admin_users')
+          .delete()
+          .eq('user_id', userId);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('admin_users')
+          .insert({ user_id: userId });
+        if (error) throw error;
+      }
+      loadUsers();
+    } catch (error: any) {
+      console.error('Error toggling admin role:', error);
+      alert(error.message || 'Failed to update admin role');
+    }
   };
 
   const handleResetPassword = async () => {
@@ -214,6 +242,7 @@ export function UserManagement() {
                 <th className="text-left p-4 font-bold text-gray-700">Joined</th>
                 <th className="text-center p-4 font-bold text-gray-700">Sessions</th>
                 <th className="text-center p-4 font-bold text-gray-700">Avg Score</th>
+                <th className="text-center p-4 font-bold text-gray-700">Role</th>
                 <th className="text-center p-4 font-bold text-gray-700">Status</th>
                 <th className="text-center p-4 font-bold text-gray-700">Actions</th>
               </tr>
@@ -261,6 +290,19 @@ export function UserManagement() {
                     </div>
                   </td>
                   <td className="p-4 text-center">
+                    {user.is_admin ? (
+                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                        <Shield className="w-4 h-4" />
+                        Admin
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-semibold">
+                        <User className="w-4 h-4" />
+                        User
+                      </span>
+                    )}
+                  </td>
+                  <td className="p-4 text-center">
                     {user.is_banned ? (
                       <span className="inline-flex items-center gap-1 px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-semibold">
                         <Ban className="w-4 h-4" />
@@ -276,6 +318,18 @@ export function UserManagement() {
                   <td className="p-4 text-center">
                     <div className="flex gap-2 justify-center">
                       <button
+                        onClick={() => toggleAdminRole(user.id, user.is_admin || false)}
+                        className={`px-3 py-2 rounded-lg font-semibold transition-colors flex items-center gap-1 ${
+                          user.is_admin
+                            ? 'bg-gray-600 text-white hover:bg-gray-700'
+                            : 'bg-blue-600 text-white hover:bg-blue-700'
+                        }`}
+                        title={user.is_admin ? 'Remove Admin' : 'Make Admin'}
+                      >
+                        {user.is_admin ? <ShieldOff className="w-4 h-4" /> : <Shield className="w-4 h-4" />}
+                        {user.is_admin ? 'Remove Admin' : 'Make Admin'}
+                      </button>
+                      <button
                         onClick={() => {
                           setResetPasswordUser(user);
                           setShowResetPassword(true);
@@ -283,11 +337,10 @@ export function UserManagement() {
                           setResetError('');
                           setResetSuccess('');
                         }}
-                        className="px-3 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1"
+                        className="px-3 py-2 bg-amber-600 text-white rounded-lg font-semibold hover:bg-amber-700 transition-colors flex items-center gap-1"
                         title="Reset Password"
                       >
                         <Key className="w-4 h-4" />
-                        Reset
                       </button>
                       <button
                         onClick={() => toggleBanUser(user.id, user.is_banned || false)}
