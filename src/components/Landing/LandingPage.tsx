@@ -77,21 +77,22 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #FFF8E7 0%, #F5E6CA 100%)' }}>
       {/* Language Switcher - Fixed Top Right */}
-      <div className="fixed top-4 right-4 z-[60]">
-        <div className="flex items-center gap-1 bg-white/95 backdrop-blur-sm rounded-full shadow-lg border-2 border-[#D4AF37] p-1">
+      <div className="fixed top-4 right-4 z-50">
+        <div className="flex items-center gap-2 bg-white/95 backdrop-blur-sm rounded-full shadow-lg border-2 border-[#D4AF37] px-3 py-2">
+          <Languages className="w-4 h-4 text-[#C62828]" />
           <button
             onClick={() => setLanguage('en')}
-            className={`px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold transition-all ${
+            className={`px-3 py-1 rounded-full text-sm font-semibold transition-all ${
               language === 'en'
                 ? 'bg-[#C62828] text-white'
                 : 'text-[#8D6E63] hover:bg-gray-100'
             }`}
           >
-            EN
+            ENGLISH
           </button>
           <button
             onClick={() => setLanguage('zh')}
-            className={`px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold transition-all ${
+            className={`px-3 py-1 rounded-full text-sm font-semibold transition-all ${
               language === 'zh'
                 ? 'bg-[#C62828] text-white'
                 : 'text-[#8D6E63] hover:bg-gray-100'
@@ -103,8 +104,8 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
       </div>
 
       {/* Hero Section */}
-      <div className="relative overflow-hidden min-h-[600px] flex items-center">
-        {/* Background Image */}
+      <div className="relative overflow-hidden">
+        {/* Background Image with better visibility */}
         <div className="absolute inset-0 opacity-30">
           <img
             src="/image.png"
@@ -114,21 +115,25 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </div>
         {/* Red to Gold Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#C62828]/40 via-[#D4AF37]/30 to-[#F5E6CA]/50" />
-        
-        {/* Floating Brand Logo - Perbaikan Posisi */}
-        <div className="absolute z-50 top-4 left-1/2 -translate-x-1/2 lg:left-[5%] lg:translate-x-0">
+        {/* Chinese Cloud Pattern */}
+        <div className="absolute inset-0 opacity-20" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 20c-5.523 0-10 4.477-10 10s4.477 10 10 10 10-4.477 10-10-4.477-10-10-10z' fill='%23D4AF37' fill-opacity='0.3'/%3E%3C/svg%3E")`,
+          backgroundSize: '60px 60px'
+        }} />
+
+        {/* Floating Brand Logo */}
+        <div className="absolute z-50 top-[-20px] left-1/2 -translate-x-1/2 lg:left-[5%] lg:translate-x-0">
           <img
             src="/LOGO_CSCA-F.png"
             alt="CSCA Gateway Logo"
-            className="w-[110px] lg:w-[170px] object-contain drop-shadow-2xl overflow-visible"
+            className="w-[120px] lg:w-[180px] object-contain drop-shadow-2xl"
             onError={(e) => {
               e.currentTarget.style.display = 'none';
             }}
           />
         </div>
 
-        {/* Hero Content Container - Perbaikan Padding Atas */}
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-40 pb-24 lg:pt-32">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24">
           <div className="text-center space-y-8">
             {/* Badges */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
@@ -270,4 +275,147 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
       <div className="py-20 bg-gradient-to-br from-[#F5E6CA] to-[#FFF8E7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center space-y-4 mb-16">
-            <h2 className
+            <h2 className="text-4xl font-bold text-[#C62828]">
+              {language === 'en' ? 'Everything You Need to Succeed' : '成功所需的一切'}
+            </h2>
+            <p className="text-xl text-[#8D6E63]">
+              {language === 'en'
+                ? 'Scientific learning methods, efficient preparation tools'
+                : '科学的学习方法，高效的备考工具'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {FEATURES.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={index}
+                  className="group p-8 bg-white rounded-2xl border-2 border-[#D4AF37]/30 hover:border-[#D4AF37] hover:shadow-2xl hover:shadow-[#D4AF37]/20 transition-all duration-300"
+                >
+                  <div className="flex items-start gap-6">
+                    <div className="p-4 bg-gradient-to-br from-[#C62828]/10 to-[#D4AF37]/20 rounded-xl group-hover:scale-110 transition-transform">
+                      <Icon className="w-8 h-8 text-[#C62828]" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-[#212121] mb-2">
+                        {language === 'en' ? feature.title : feature.titleZh}
+                      </h3>
+                      <p className="text-[#8D6E63] leading-relaxed">
+                        {language === 'en' ? feature.description : feature.descriptionZh}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Gamification Preview */}
+      <div className="py-20" style={{ backgroundColor: '#FFF8E7' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-4 mb-12">
+            <h2 className="text-4xl font-bold text-[#C62828]">
+              {language === 'en' ? 'Make Learning Addictive' : '让学习充满乐趣'}
+            </h2>
+            <p className="text-xl text-[#8D6E63]">
+              {language === 'en'
+                ? 'Fun and motivating learning experience'
+                : '让学习变得有趣且充满动力'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
+              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
+                <Flame className="w-12 h-12 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-[#212121] mb-2">
+                {language === 'en' ? 'Streaks' : '连胜'}
+              </h3>
+              <p className="text-[#8D6E63]">
+                {language === 'en'
+                  ? 'Build daily study habits and never break the chain'
+                  : '养成每日学习习惯，保持连胜不间断'}
+              </p>
+            </div>
+
+            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
+              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
+                <Sparkles className="w-12 h-12 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-[#212121] mb-2">
+                {language === 'en' ? 'XP Points' : '经验值'}
+              </h3>
+              <p className="text-[#8D6E63]">
+                {language === 'en'
+                  ? 'Level up as you master more questions and topics'
+                  : '掌握更多题目和主题，提升等级'}
+              </p>
+            </div>
+
+            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
+              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
+                <Award className="w-12 h-12 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-[#212121] mb-2">
+                {language === 'en' ? 'Badges' : '徽章'}
+              </h3>
+              <p className="text-[#8D6E63]">
+                {language === 'en'
+                  ? 'Unlock achievements and show off your progress'
+                  : '解锁成就，展示你的进步'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Social Proof */}
+      <div className="py-20 bg-gradient-to-br from-[#C62828] to-[#8D6E63]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <Users className="w-16 h-16 text-[#D4AF37] mx-auto mb-6" />
+          <h2 className="text-4xl font-bold text-white mb-4">
+            {language === 'en' ? 'Join Our Growing Community' : '加入我们不断壮大的社区'}
+          </h2>
+          <p className="text-xl text-[#F5E6CA] mb-8 max-w-2xl mx-auto">
+            {language === 'en'
+              ? 'Thousands of students are already preparing for their dream universities. Start your journey today and see the difference.'
+              : '数千名学生已经在为他们的梦想大学做准备。今天开始你的旅程，看看不同之处。'}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button
+              onClick={() => onNavigate?.('register')}
+              className="px-8 py-4 bg-white text-[#C62828] rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+            >
+              {language === 'en' ? 'Get Started Free' : '免费开始'}
+            </button>
+            <button
+              onClick={() => onNavigate?.('login')}
+              className="px-8 py-4 bg-[#8D6E63] text-white rounded-xl font-semibold border-2 border-[#D4AF37] hover:bg-[#6D4E43] transition-all duration-200"
+            >
+              {language === 'en' ? 'Already have an account?' : '已有账户？'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="py-12 bg-gray-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-6 h-6 text-blue-400" />
+              <span className="text-white font-semibold text-lg">CSCA Prep Platform</span>
+            </div>
+            <div className="text-gray-400 text-sm">
+              © 2024 CSCA Prep. Helping students reach their potential.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
