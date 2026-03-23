@@ -41,22 +41,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            full_name: fullName,
+          },
+        },
       });
 
       if (error) throw error;
-
-      if (data.user) {
-        await new Promise(resolve => setTimeout(resolve, 500));
-
-        const { error: profileError } = await supabase
-          .from('user_profiles')
-          .update({ full_name: fullName })
-          .eq('id', data.user.id);
-
-        if (profileError) {
-          console.error('Error updating full name:', profileError);
-        }
-      }
 
       return { error: null, data };
     } catch (error) {
