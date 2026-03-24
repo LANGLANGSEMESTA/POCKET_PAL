@@ -15,6 +15,7 @@ export default function QuestionBankManager() {
   const [uploading, setUploading] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState('Mathematics');
   const [selectedCategory, setSelectedCategory] = useState('Algebra dan Fungsi');
+  const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [uploadStatus, setUploadStatus] = useState<{
     success: number;
     failed: number;
@@ -65,18 +66,45 @@ export default function QuestionBankManager() {
 
   const handleBulkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
 
+    console.log('File selected:', file);
+
+    if (!file) {
+      console.log('No file selected');
+      setSelectedFile(null);
+      return;
+    }
+
+    setSelectedFile(file.name);
+
+    if (!file.name.endsWith('.docx')) {
+      setUploadStatus({
+        success: 0,
+        failed: 0,
+        errors: ['File harus berformat .docx (Microsoft Word)'],
+      });
+      e.target.value = '';
+      setSelectedFile(null);
+      return;
+    }
+
+    console.log('Starting upload process for:', file.name);
     setUploading(true);
     setUploadStatus({ success: 0, failed: 0, errors: [] });
 
     try {
+      console.log('Parsing DOCX file...');
       const questions = await parseDocxQuestions(file);
-      console.log(`Parsed ${questions.length} questions from file`);
+      console.log(`Parsed ${questions.length} questions from file:`, questions);
+
+      if (questions.length === 0) {
+        throw new Error('Tidak ada soal yang berhasil di-parse. Pastikan format file sesuai dengan panduan.');
+      }
 
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
+      console.log('Starting database insert for', questions.length, 'questions');
       let successCount = 0;
       let failedCount = 0;
       const errors: string[] = [];
@@ -99,15 +127,20 @@ export default function QuestionBankManager() {
           if (error) {
             failedCount++;
             errors.push(`Q${q.question_number}: ${error.message}`);
+            console.error(`Failed to insert Q${q.question_number}:`, error);
           } else {
             successCount++;
+            console.log(`Successfully inserted Q${q.question_number}`);
           }
         } catch (err) {
           failedCount++;
-          errors.push(`Q${q.question_number}: ${err instanceof Error ? err.message : 'Unknown error'}`);
+          const errorMsg = err instanceof Error ? err.message : 'Unknown error';
+          errors.push(`Q${q.question_number}: ${errorMsg}`);
+          console.error(`Exception inserting Q${q.question_number}:`, err);
         }
       }
 
+      console.log('Upload complete:', { successCount, failedCount });
       setUploadStatus({ success: successCount, failed: failedCount, errors });
       await loadStats();
     } catch (error) {
@@ -119,6 +152,7 @@ export default function QuestionBankManager() {
       });
     } finally {
       setUploading(false);
+      setSelectedFile(null);
       e.target.value = '';
     }
   };
@@ -246,7 +280,7 @@ export default function QuestionBankManager() {
           <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <label className="cursor-pointer">
             <span className="text-blue-600 font-medium hover:text-blue-700">
-              Upload DOCX File
+              {selectedFile ? selectedFile : 'Upload DOCX File'}
             </span>
             <input
               type="file"
@@ -257,7 +291,10 @@ export default function QuestionBankManager() {
             />
           </label>
           <p className="text-sm text-gray-600 mt-2">
-            File akan di-parse dan upload ke question bank
+            {selectedFile ? 'File selected - processing...' : 'File akan di-parse dan upload ke question bank'}
+          </p>
+          <p className="text-xs text-gray-500 mt-1">
+            Format: .docx (Microsoft Word)
           </p>
         </div>
 
