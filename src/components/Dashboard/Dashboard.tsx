@@ -60,9 +60,9 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
   const [showProfile, setShowProfile] = useState(false);
 
   useEffect(() => {
-    loadData();
-    checkAdminStatus();
     if (user) {
+      loadData();
+      checkAdminStatus();
       updateStreak(user.id);
     }
   }, [user]);
@@ -97,20 +97,35 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
   };
 
   const checkAdminStatus = async () => {
-    if (!user) return;
+    if (!user) {
+      console.log('No user, skipping admin check');
+      return;
+    }
 
-    console.log('Checking admin status for user ID:', user.id);
+    console.log('=== ADMIN CHECK START ===');
+    console.log('User ID:', user.id);
     console.log('User email:', user.email);
 
-    const { data, error } = await supabase
-      .from('admin_users')
-      .select('user_id')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    try {
+      const { data, error } = await supabase
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
 
-    console.log('Admin check result:', { data, error, isAdmin: !!data });
+      console.log('Query result:', { data, error });
+      console.log('Is admin:', !!data);
+      console.log('=== ADMIN CHECK END ===');
 
-    setIsAdmin(!!data);
+      if (error) {
+        console.error('Admin check error:', error);
+      }
+
+      setIsAdmin(!!data);
+    } catch (err) {
+      console.error('Exception during admin check:', err);
+      setIsAdmin(false);
+    }
   };
 
   const hasAccess = (setId: string, isFree: boolean) => {
