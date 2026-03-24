@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Upload, Database, CheckCircle, AlertCircle, Trash2, Eye, Filter } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { parseDocxQuestions } from '../../lib/docxParser';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 interface QuestionBankStats {
   total: number;
@@ -11,10 +12,11 @@ interface QuestionBankStats {
 }
 
 export default function QuestionBankManager() {
+  const { language } = useLanguage();
   const [stats, setStats] = useState<QuestionBankStats | null>(null);
   const [uploading, setUploading] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState('Mathematics');
-  const [selectedCategory, setSelectedCategory] = useState('Algebra dan Fungsi');
+  const [selectedCategory, setSelectedCategory] = useState('Algebra and Functions');
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [uploadStatus, setUploadStatus] = useState<{
     success: number;
@@ -24,14 +26,107 @@ export default function QuestionBankManager() {
 
   const categories = {
     Mathematics: [
-      'Algebra dan Fungsi',
-      'Kalkulus',
-      'Geometri dan Vektor',
-      'Probabilitas dan Statistika',
+      'Algebra and Functions',
+      'Calculus',
+      'Geometry and Vectors',
+      'Probability and Statistics',
     ],
     Physics: ['Mechanics', 'Thermodynamics', 'Electromagnetism', 'Optics'],
     Chemistry: ['Organic', 'Inorganic', 'Physical Chemistry', 'Analytical'],
   };
+
+  const t = {
+    en: {
+      title: 'Question Bank Manager',
+      subtitle: 'Upload and manage exam questions',
+      stats: 'Statistics',
+      total: 'Total Questions',
+      bySubject: 'By Subject',
+      byCategory: 'By Category',
+      byDifficulty: 'By Difficulty',
+      bulkUpload: 'Bulk Upload',
+      selectSubject: 'Select Subject',
+      selectCategory: 'Select Category',
+      uploadFile: 'Upload DOCX File',
+      processing: 'Processing...',
+      fileWillBeParsed: 'File will be parsed and uploaded to question bank',
+      fileSelected: 'File selected - processing...',
+      formatDocx: 'Format: .docx (Microsoft Word)',
+      uploadResults: 'Upload Results',
+      successful: 'Successful',
+      failed: 'Failed',
+      errors: 'Errors',
+      fileFormatError: 'File must be in .docx format (Microsoft Word)',
+      noQuestionsError: 'No questions were parsed. Please check the file format.',
+      formatGuide: 'Format Guide',
+      formatExample: 'Simple Format Example:',
+      exampleQuestion: `1. If f(x) = 2x + 3, what is f(5)?
+A. 10
+B. 11
+C. 12
+D. 13
+Answer: D
+
+2. Calculate ∫(3x² + 2x + 1)dx
+A. x³ + x² + x + C
+B. 3x³ + 2x² + x + C
+C. x³ + 2x² + x + C
+D. 3x² + x + C
+Answer: A`,
+      requiredFormat: 'Required format:',
+      formatRule1: '• Questions must start with number followed by period (1.)',
+      formatRule2: '• Options must be A. B. C. D.',
+      formatRule3: '• Must include "Answer: [A/B/C/D]" for each question',
+      formatRule4: '• Optional: Add "Difficulty: Easy/Medium/Hard"',
+      formatRule5: '• Optional: Add "Category: [category name]"',
+    },
+    zh: {
+      title: '题库管理器',
+      subtitle: '上传和管理考试题目',
+      stats: '统计信息',
+      total: '总题数',
+      bySubject: '按科目',
+      byCategory: '按类别',
+      byDifficulty: '按难度',
+      bulkUpload: '批量上传',
+      selectSubject: '选择科目',
+      selectCategory: '选择类别',
+      uploadFile: '上传 DOCX 文件',
+      processing: '处理中...',
+      fileWillBeParsed: '文件将被解析并上传到题库',
+      fileSelected: '文件已选择 - 正在处理...',
+      formatDocx: '格式：.docx (Microsoft Word)',
+      uploadResults: '上传结果',
+      successful: '成功',
+      failed: '失败',
+      errors: '错误',
+      fileFormatError: '文件必须是 .docx 格式 (Microsoft Word)',
+      noQuestionsError: '未解析到任何题目。请检查文件格式。',
+      formatGuide: '格式指南',
+      formatExample: '简单格式示例：',
+      exampleQuestion: `1. 如果 f(x) = 2x + 3，那么 f(5) 等于多少？
+A. 10
+B. 11
+C. 12
+D. 13
+答案: D
+
+2. 计算 ∫(3x² + 2x + 1)dx
+A. x³ + x² + x + C
+B. 3x³ + 2x² + x + C
+C. x³ + 2x² + x + C
+D. 3x² + x + C
+答案: A`,
+      requiredFormat: '必需格式：',
+      formatRule1: '• 题目必须以数字和句点开始 (1.)',
+      formatRule2: '• 选项必须是 A. B. C. D.',
+      formatRule3: '• 每题必须包含 "答案: [A/B/C/D]"',
+      formatRule4: '• 可选：添加 "难度: 简单/中等/困难"',
+      formatRule5: '• 可选：添加 "类别: [类别名称]"',
+    },
+  };
+
+  const text = t[language];
 
   useEffect(() => {
     loadStats();
@@ -81,7 +176,7 @@ export default function QuestionBankManager() {
       setUploadStatus({
         success: 0,
         failed: 0,
-        errors: ['File harus berformat .docx (Microsoft Word)'],
+        errors: [text.fileFormatError],
       });
       e.target.value = '';
       setSelectedFile(null);
@@ -98,7 +193,7 @@ export default function QuestionBankManager() {
       console.log(`Parsed ${questions.length} questions from file:`, questions);
 
       if (questions.length === 0) {
-        throw new Error('Tidak ada soal yang berhasil di-parse. Pastikan format file sesuai dengan panduan.');
+        throw new Error(text.noQuestionsError);
       }
 
       const { data: { user } } = await supabase.auth.getUser();
@@ -158,7 +253,11 @@ export default function QuestionBankManager() {
   };
 
   const handleClearCategory = async () => {
-    if (!confirm(`Hapus semua soal dari ${selectedCategory}? Ini tidak bisa dibatalkan!`)) {
+    const confirmMsg = language === 'zh'
+      ? `删除 ${selectedCategory} 的所有题目？此操作无法撤销！`
+      : `Delete all questions from ${selectedCategory}? This cannot be undone!`;
+
+    if (!confirm(confirmMsg)) {
       return;
     }
 
@@ -171,11 +270,13 @@ export default function QuestionBankManager() {
 
       if (error) throw error;
 
-      alert('Kategori berhasil dihapus');
+      const successMsg = language === 'zh' ? '类别已删除' : 'Category deleted successfully';
+      alert(successMsg);
       await loadStats();
     } catch (error) {
       console.error('Error clearing category:', error);
-      alert('Gagal menghapus kategori');
+      const errorMsg = language === 'zh' ? '删除类别失败' : 'Failed to delete category';
+      alert(errorMsg);
     }
   };
 
@@ -183,8 +284,8 @@ export default function QuestionBankManager() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Question Bank Manager</h2>
-          <p className="text-gray-600">Upload soal bulk per kategori - sistem auto-generate exam</p>
+          <h2 className="text-2xl font-bold text-gray-900">{text.title}</h2>
+          <p className="text-gray-600">{text.subtitle}</p>
         </div>
         <Database className="w-8 h-8 text-blue-600" />
       </div>
@@ -193,26 +294,32 @@ export default function QuestionBankManager() {
       {stats && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border border-blue-200">
-            <div className="text-sm font-medium text-blue-600">Total Questions</div>
+            <div className="text-sm font-medium text-blue-600">{text.total}</div>
             <div className="text-3xl font-bold text-blue-900 mt-2">{stats.total}</div>
           </div>
 
           <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border border-green-200">
-            <div className="text-sm font-medium text-green-600">Easy</div>
+            <div className="text-sm font-medium text-green-600">
+              {language === 'zh' ? '简单' : 'Easy'}
+            </div>
             <div className="text-3xl font-bold text-green-900 mt-2">
               {stats.byDifficulty['Easy'] || 0}
             </div>
           </div>
 
           <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-6 border border-yellow-200">
-            <div className="text-sm font-medium text-yellow-600">Medium</div>
+            <div className="text-sm font-medium text-yellow-600">
+              {language === 'zh' ? '中等' : 'Medium'}
+            </div>
             <div className="text-3xl font-bold text-yellow-900 mt-2">
               {stats.byDifficulty['Medium'] || 0}
             </div>
           </div>
 
           <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-6 border border-red-200">
-            <div className="text-sm font-medium text-red-600">Hard</div>
+            <div className="text-sm font-medium text-red-600">
+              {language === 'zh' ? '困难' : 'Hard'}
+            </div>
             <div className="text-3xl font-bold text-red-900 mt-2">
               {stats.byDifficulty['Hard'] || 0}
             </div>
@@ -225,7 +332,7 @@ export default function QuestionBankManager() {
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <Filter className="w-5 h-5" />
-            Distribusi per Kategori
+            {text.byCategory}
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {Object.entries(stats.byCategory).map(([cat, count]) => (
@@ -240,12 +347,12 @@ export default function QuestionBankManager() {
 
       {/* Upload Section */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4">Bulk Upload Soal</h3>
+        <h3 className="font-semibold text-gray-900 mb-4">{text.bulkUpload}</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Subject
+              {text.selectSubject}
             </label>
             <select
               value={selectedSubject}
@@ -260,7 +367,7 @@ export default function QuestionBankManager() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Category (Default jika tidak ada di file)
+              {text.selectCategory}
             </label>
             <select
               value={selectedCategory}
@@ -280,7 +387,7 @@ export default function QuestionBankManager() {
           <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <label className="cursor-pointer">
             <span className="text-blue-600 font-medium hover:text-blue-700">
-              {selectedFile ? selectedFile : 'Upload DOCX File'}
+              {uploading ? text.processing : (selectedFile || text.uploadFile)}
             </span>
             <input
               type="file"
@@ -291,17 +398,17 @@ export default function QuestionBankManager() {
             />
           </label>
           <p className="text-sm text-gray-600 mt-2">
-            {selectedFile ? 'File selected - processing...' : 'File akan di-parse dan upload ke question bank'}
+            {selectedFile ? text.fileSelected : text.fileWillBeParsed}
           </p>
           <p className="text-xs text-gray-500 mt-1">
-            Format: .docx (Microsoft Word)
+            {text.formatDocx}
           </p>
         </div>
 
         {uploading && (
           <div className="mt-4 text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <p className="text-gray-600 mt-2">Uploading questions...</p>
+            <p className="text-gray-600 mt-2">{text.processing}</p>
           </div>
         )}
 
@@ -310,12 +417,12 @@ export default function QuestionBankManager() {
             <div className="flex items-center gap-2 text-green-800">
               <CheckCircle className="w-5 h-5" />
               <span className="font-medium">
-                Success: {uploadStatus.success} soal berhasil di-upload
+                {text.successful}: {uploadStatus.success}
               </span>
             </div>
             {uploadStatus.failed > 0 && (
               <div className="mt-2 text-sm text-red-600">
-                Failed: {uploadStatus.failed} soal gagal
+                {text.failed}: {uploadStatus.failed}
               </div>
             )}
           </div>
@@ -325,7 +432,7 @@ export default function QuestionBankManager() {
           <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
             <div className="flex items-center gap-2 text-red-800 mb-2">
               <AlertCircle className="w-5 h-5" />
-              <span className="font-medium">Errors:</span>
+              <span className="font-medium">{text.errors}:</span>
             </div>
             <div className="max-h-40 overflow-y-auto text-sm text-red-700 space-y-1">
               {uploadStatus.errors.map((err, idx) => (
@@ -334,6 +441,29 @@ export default function QuestionBankManager() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Format Guide */}
+      <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
+        <h3 className="font-semibold text-gray-900 mb-4">{text.formatGuide}</h3>
+
+        <div className="bg-white rounded-lg p-4 mb-4">
+          <p className="font-medium text-gray-900 mb-2">{text.formatExample}</p>
+          <pre className="text-sm text-gray-700 whitespace-pre-wrap bg-gray-50 p-4 rounded border border-gray-200">
+{text.exampleQuestion}
+          </pre>
+        </div>
+
+        <div className="bg-white rounded-lg p-4">
+          <p className="font-medium text-gray-900 mb-2">{text.requiredFormat}</p>
+          <ul className="text-sm text-gray-700 space-y-1">
+            <li>{text.formatRule1}</li>
+            <li>{text.formatRule2}</li>
+            <li>{text.formatRule3}</li>
+            <li>{text.formatRule4}</li>
+            <li>{text.formatRule5}</li>
+          </ul>
+        </div>
       </div>
 
       {/* Composition Rules Reference */}
