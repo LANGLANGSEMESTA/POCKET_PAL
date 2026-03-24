@@ -44,6 +44,8 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
+  console.log('UserProfile rendered - user:', user?.id, 'profile:', profile, 'loading:', loading);
+
   // Password change states
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -85,7 +87,12 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
   };
 
   const loadProfile = async () => {
-    if (!user) return;
+    if (!user) {
+      console.log('loadProfile: No user found');
+      return;
+    }
+
+    console.log('loadProfile: Loading profile for user', user.id);
 
     const { data, error } = await supabase
       .from('user_profiles')
@@ -93,9 +100,34 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
       .eq('id', user.id)
       .single();
 
+    console.log('loadProfile result:', { data, error });
+
     if (error) {
       console.error('Error loading profile:', error);
+      // Create a default profile if it doesn't exist
+      setProfile({
+        id: user.id,
+        email: user.email || '',
+        username: null,
+        full_name: user.user_metadata?.full_name || null,
+        phone_number: null,
+        date_of_birth: null,
+        gender: null,
+        education_level: null,
+        school_name: null,
+        target_university: null,
+        graduation_year: null,
+        avatar_url: null,
+        avatar_status: 'none',
+        timezone: 'Asia/Jakarta',
+        email_notifications: true,
+        study_goal_score: null,
+        daily_study_minutes: 30,
+        bio: null,
+        preferred_language: 'en',
+      });
     } else {
+      console.log('Setting profile data:', data);
       setProfile(data);
     }
     setLoading(false);
@@ -286,7 +318,22 @@ export function UserProfile({ onClose, onAdminPanel }: UserProfileProps) {
     );
   }
 
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="bg-white rounded-lg p-8 max-w-md">
+          <h3 className="text-lg font-semibold text-red-600 mb-2">Error Loading Profile</h3>
+          <p className="text-gray-700 mb-4">Unable to load your profile. Please try again.</p>
+          <button
+            onClick={onClose}
+            className="px-4 py-2 bg-[#C8102E] text-white rounded-md hover:bg-[#8B0000] transition-colors"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">

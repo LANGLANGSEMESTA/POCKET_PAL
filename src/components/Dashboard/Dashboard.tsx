@@ -229,7 +229,10 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
                 <span>My Progress</span>
               </button>
               <button
-                onClick={() => setShowProfile(true)}
+                onClick={() => {
+                  console.log('Profile button clicked');
+                  setShowProfile(true);
+                }}
                 className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
               >
                 <UserCircle className="w-5 h-5" />
@@ -446,7 +449,10 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
 
       {showProfile && (
         <UserProfile
-          onClose={() => setShowProfile(false)}
+          onClose={() => {
+            console.log('Closing profile');
+            setShowProfile(false);
+          }}
           onAdminPanel={isAdmin ? onAdminPanel : undefined}
         />
       )}
