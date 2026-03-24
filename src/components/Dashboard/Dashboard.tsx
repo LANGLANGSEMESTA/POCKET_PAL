@@ -99,11 +99,16 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
   const checkAdminStatus = async () => {
     if (!user) return;
 
-    const { data } = await supabase
+    console.log('Checking admin status for user ID:', user.id);
+    console.log('User email:', user.email);
+
+    const { data, error } = await supabase
       .from('admin_users')
       .select('user_id')
       .eq('user_id', user.id)
       .maybeSingle();
+
+    console.log('Admin check result:', { data, error, isAdmin: !!data });
 
     setIsAdmin(!!data);
   };
