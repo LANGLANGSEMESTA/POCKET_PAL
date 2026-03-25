@@ -172,11 +172,14 @@ export default function QuestionBankUploader() {
             details: error.details,
             hint: error.hint
           });
+          console.log('Full Error Object:', error);
+
+          const dbErrorDetail = `DB Error: ${error.message} | Code: ${error.code} | Details: ${JSON.stringify(error.details)}`;
 
           errors.push({
             index: i + 1,
             id: `batch-${Math.floor(i / BATCH_SIZE) + 1}`,
-            error: `DB Error: ${error.message} (${error.code})`
+            error: dbErrorDetail
           });
 
           throw error;
@@ -202,8 +205,13 @@ export default function QuestionBankUploader() {
       }
     } catch (error) {
       console.error('=== FATAL SYNC ERROR ===', error);
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      alert(`Sync failed: ${errorMessage}\n\nCheck console for full details.`);
+      console.log('Full Error Object:', error);
+
+      const errorDetail = error instanceof Error
+        ? error.message
+        : JSON.stringify(error, null, 2);
+
+      alert(`ERROR DETAIL: ${errorDetail}`);
       setSyncStatus('error');
     } finally {
       setIsSyncing(false);
