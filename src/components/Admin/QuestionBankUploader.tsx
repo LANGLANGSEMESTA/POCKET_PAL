@@ -96,38 +96,38 @@ export default function QuestionBankUploader() {
               question_py: item.question_py || null,
               question_en: item.question_en || null,
 
-              option_a_chinese: null,
-              option_b_chinese: null,
-              option_c_chinese: null,
-              option_d_chinese: null,
+              option_a_chinese: item.option_a_chinese || null,
+              option_b_chinese: item.option_b_chinese || null,
+              option_c_chinese: item.option_c_chinese || null,
+              option_d_chinese: item.option_d_chinese || null,
 
-              option_a_pinyin: null,
-              option_b_pinyin: null,
-              option_c_pinyin: null,
-              option_d_pinyin: null,
+              option_a_pinyin: item.option_a_pinyin || null,
+              option_b_pinyin: item.option_b_pinyin || null,
+              option_c_pinyin: item.option_c_pinyin || null,
+              option_d_pinyin: item.option_d_pinyin || null,
 
-              option_a_english: typeof item.options === 'object' && item.options?.A ? item.options.A : '',
-              option_b_english: typeof item.options === 'object' && item.options?.B ? item.options.B : '',
-              option_c_english: typeof item.options === 'object' && item.options?.C ? item.options.C : '',
-              option_d_english: typeof item.options === 'object' && item.options?.D ? item.options.D : '',
+              option_a_english: item.option_a_english || typeof item.options === 'object' && item.options?.A ? item.options.A : null,
+              option_b_english: item.option_b_english || typeof item.options === 'object' && item.options?.B ? item.options.B : null,
+              option_c_english: item.option_c_english || typeof item.options === 'object' && item.options?.C ? item.options.C : null,
+              option_d_english: item.option_d_english || typeof item.options === 'object' && item.options?.D ? item.options.D : null,
 
-              correct_answer: item.answer || 'A',
-              answer: item.answer || null,
+              correct_answer: item.correct_answer || item.answer || 'A',
+              answer: item.answer || item.correct_answer || null,
 
-              explanation_chinese: null,
-              explanation_english: item.explanation_en || null,
+              explanation_chinese: item.explanation_chinese || null,
+              explanation_english: item.explanation_en || item.explanation_english || null,
 
-              image_url: null,
-              tags: [],
+              image_url: item.image_url || null,
+              tags: item.tags || [],
 
               options: item.options || {},
 
-              difficulty_score: item.difficulty === 'Easy' ? 3.0 : item.difficulty === 'Medium' ? 5.0 : 7.0,
-              times_used: 0,
-              avg_correct_rate: 0.0,
-              is_active: true,
+              difficulty_score: item.difficulty_score || (item.difficulty === 'Easy' ? 3.0 : item.difficulty === 'Medium' ? 5.0 : 7.0),
+              times_used: item.times_used || 0,
+              avg_correct_rate: item.avg_correct_rate || 0.0,
+              is_active: item.is_active !== undefined ? item.is_active : true,
 
-              typography_config: {}
+              typography_config: item.typography_config || {}
             };
 
             console.log(`[Row ${globalIndex + 1}] Mapping item:`, {
