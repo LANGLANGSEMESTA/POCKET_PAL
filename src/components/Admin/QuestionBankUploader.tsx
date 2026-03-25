@@ -72,7 +72,18 @@ export default function QuestionBankUploader() {
       let successCount = 0;
 
       for (let i = 0; i < masterBatch.length; i += BATCH_SIZE) {
-        const batch = masterBatch.slice(i, i + BATCH_SIZE);
+        const batch = masterBatch.slice(i, i + BATCH_SIZE).map(item => ({
+          ...item,
+          is_active: true,
+          subject: item.main_category || item.subject || 'General',
+          category: item.sub_topic || item.category || 'General',
+          chinese_text: item.question_zh || item.chinese_text || '',
+          option_a_chinese: item.options?.A || item.option_a_chinese || '',
+          option_b_chinese: item.options?.B || item.option_b_chinese || '',
+          option_c_chinese: item.options?.C || item.option_c_chinese || '',
+          option_d_chinese: item.options?.D || item.option_d_chinese || '',
+          correct_answer: item.answer || item.correct_answer || 'A',
+        }));
 
         const { error } = await supabase
           .from('question_bank')
