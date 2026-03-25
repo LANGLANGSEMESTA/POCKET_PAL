@@ -96,20 +96,20 @@ export default function QuestionBankUploader() {
               question_py: item.question_py || null,
               question_en: item.question_en || null,
 
-              option_a_chinese: typeof item.options === 'object' && item.options?.A ? item.options.A : '',
-              option_b_chinese: typeof item.options === 'object' && item.options?.B ? item.options.B : '',
-              option_c_chinese: typeof item.options === 'object' && item.options?.C ? item.options.C : '',
-              option_d_chinese: typeof item.options === 'object' && item.options?.D ? item.options.D : '',
+              option_a_chinese: null,
+              option_b_chinese: null,
+              option_c_chinese: null,
+              option_d_chinese: null,
 
               option_a_pinyin: null,
               option_b_pinyin: null,
               option_c_pinyin: null,
               option_d_pinyin: null,
 
-              option_a_english: null,
-              option_b_english: null,
-              option_c_english: null,
-              option_d_english: null,
+              option_a_english: typeof item.options === 'object' && item.options?.A ? item.options.A : '',
+              option_b_english: typeof item.options === 'object' && item.options?.B ? item.options.B : '',
+              option_c_english: typeof item.options === 'object' && item.options?.C ? item.options.C : '',
+              option_d_english: typeof item.options === 'object' && item.options?.D ? item.options.D : '',
 
               correct_answer: item.answer || 'A',
               answer: item.answer || null,
