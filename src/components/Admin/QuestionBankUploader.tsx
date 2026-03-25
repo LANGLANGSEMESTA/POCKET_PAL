@@ -94,6 +94,7 @@ export default function QuestionBankUploader() {
 
         if (error) {
           console.error('Batch upsert error:', error);
+          alert(`Upload error: ${error.message}\n\nDetails: ${JSON.stringify(error, null, 2)}`);
           throw error;
         }
 
@@ -104,6 +105,8 @@ export default function QuestionBankUploader() {
       setSyncStatus('success');
     } catch (error) {
       console.error('Sync error:', error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      alert(`Sync failed: ${errorMessage}\n\nCheck console for full details.`);
       setSyncStatus('error');
     } finally {
       setIsSyncing(false);
