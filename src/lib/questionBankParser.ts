@@ -65,10 +65,13 @@ export class QuestionBankParser {
         return result;
       }
 
-      const parsed = JSON.parse(extractedJSON);
+      const safeJSON = this.escapeLatexForJSON(extractedJSON);
+
+      const parsed = JSON.parse(safeJSON);
 
       if (Array.isArray(parsed)) {
-        result.items = this.normalizeQuestions(parsed);
+        const unescapedItems = this.unescapeLatexAfterParse(parsed);
+        result.items = this.normalizeQuestions(unescapedItems);
         result.success = true;
       } else {
         result.errors.push(`Expected array but got ${typeof parsed}`);
@@ -91,6 +94,69 @@ export class QuestionBankParser {
     }
 
     return trimmed.substring(firstBracket, lastBracket + 1);
+  }
+
+  static escapeLatexForJSON(jsonString: string): string {
+    let inString = false;
+    let escape = false;
+    let result = '';
+
+    for (let i = 0; i < jsonString.length; i++) {
+      const char = jsonString[i];
+      const prevChar = i > 0 ? jsonString[i - 1] : '';
+
+      if (char === '"' && prevChar !== '\\') {
+        inString = !inString;
+        result += char;
+        continue;
+      }
+
+      if (inString && char === '\\' && prevChar !== '\\') {
+        const nextChar = i < jsonString.length - 1 ? jsonString[i + 1] : '';
+
+        if (nextChar !== '"' && nextChar !== '\\' && nextChar !== '/' &&
+            nextChar !== 'b' && nextChar !== 'f' && nextChar !== 'n' &&
+            nextChar !== 'r' && nextChar !== 't' && nextChar !== 'u') {
+          result += '\\\\';
+          continue;
+        }
+      }
+
+      result += char;
+    }
+
+    return result;
+  }
+
+  static unescapeLatexAfterParse(items: any[]): any[] {
+    return items.map(item => {
+      const unescaped: any = {};
+
+      for (const [key, value] of Object.entries(item)) {
+        if (typeof value === 'string') {
+          unescaped[key] = value.replace(/\\\\/g, '\\');
+        } else if (typeof value === 'object' && value !== null) {
+          if (Array.isArray(value)) {
+            unescaped[key] = value.map(v =>
+              typeof v === 'string' ? v.replace(/\\\\/g, '\\') : v
+            );
+          } else {
+            unescaped[key] = {};
+            for (const [subKey, subValue] of Object.entries(value)) {
+              if (typeof subValue === 'string') {
+                unescaped[key][subKey] = subValue.replace(/\\\\/g, '\\');
+              } else {
+                unescaped[key][subKey] = subValue;
+              }
+            }
+          }
+        } else {
+          unescaped[key] = value;
+        }
+      }
+
+      return unescaped;
+    });
   }
 
   static normalizeQuestions(items: QuestionBankItem[]): QuestionBankItem[] {

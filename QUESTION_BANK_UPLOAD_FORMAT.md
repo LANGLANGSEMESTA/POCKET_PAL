@@ -55,7 +55,38 @@ Each file should contain a JSON array of question objects:
 
 ## LaTeX Support
 
-The system fully supports LaTeX mathematical notation:
+The system fully supports LaTeX mathematical notation with **automatic backslash handling**:
+
+### How It Works
+
+1. **Write LaTeX with single backslashes** in your JSON files (e.g., `\frac`, `\sqrt`, `\log`)
+2. The smart parser **automatically escapes backslashes** for JSON parsing
+3. After parsing, backslashes are **converted back to single** for KaTeX rendering
+4. LaTeX formulas render perfectly in the preview and database
+
+### Important: No Manual Escaping Required
+
+You do NOT need to escape backslashes in your source files. The parser handles this automatically:
+
+**Correct Format (Single Backslash):**
+```json
+{
+  "question_en": "Solve $\frac{x^2 + 5x + 6}{x + 2}$",
+  "options": {
+    "A": "$\sqrt{x}$",
+    "B": "$\log(x)$"
+  }
+}
+```
+
+**Incorrect Format (Double Backslash - DON'T DO THIS):**
+```json
+{
+  "question_en": "Solve $\\frac{x^2 + 5x + 6}{x + 2}$"
+}
+```
+
+The system preserves LaTeX exactly as written while ensuring valid JSON parsing.
 
 ### Inline Math
 Use `$` for inline formulas: `$x^2 + 5x + 6 = 0$`
