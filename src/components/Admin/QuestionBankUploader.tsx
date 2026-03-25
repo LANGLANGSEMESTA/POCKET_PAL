@@ -68,43 +68,140 @@ export default function QuestionBankUploader() {
     setSyncProgress({ current: 0, total: masterBatch.length });
 
     try {
-      const BATCH_SIZE = 50;
+      const BATCH_SIZE = 30;
       let successCount = 0;
+      const errors: Array<{ index: number; id: string; error: string }> = [];
 
       for (let i = 0; i < masterBatch.length; i += BATCH_SIZE) {
-        const batch = masterBatch.slice(i, i + BATCH_SIZE).map(item => ({
-          ...item,
-          is_active: true,
-          subject: item.main_category || item.subject || 'General',
-          category: item.sub_topic || item.category || 'General',
-          chinese_text: item.question_zh || item.chinese_text || '',
-          option_a_chinese: item.options?.A || item.option_a_chinese || '',
-          option_b_chinese: item.options?.B || item.option_b_chinese || '',
-          option_c_chinese: item.options?.C || item.option_c_chinese || '',
-          option_d_chinese: item.options?.D || item.option_d_chinese || '',
-          correct_answer: item.answer || item.correct_answer || 'A',
-        }));
+        const batchItems = masterBatch.slice(i, i + BATCH_SIZE);
 
-        const { error } = await supabase
+        const batch = batchItems.map((item, batchIndex) => {
+          const globalIndex = i + batchIndex;
+
+          try {
+            const mappedItem = {
+              external_id: item.id || `QB-${Date.now()}-${globalIndex}`,
+              subject: item.main_category || 'General',
+              category: item.main_category || 'General',
+              subcategory: item.sub_topic || null,
+              main_category: item.main_category || null,
+              sub_topic: item.sub_topic || null,
+              difficulty: item.difficulty || 'Medium',
+
+              chinese_text: item.question_zh || '',
+              pinyin_text: item.question_py || null,
+              english_text: item.question_en || null,
+
+              question_zh: item.question_zh || null,
+              question_py: item.question_py || null,
+              question_en: item.question_en || null,
+
+              option_a_chinese: typeof item.options === 'object' && item.options?.A ? item.options.A : '',
+              option_b_chinese: typeof item.options === 'object' && item.options?.B ? item.options.B : '',
+              option_c_chinese: typeof item.options === 'object' && item.options?.C ? item.options.C : '',
+              option_d_chinese: typeof item.options === 'object' && item.options?.D ? item.options.D : '',
+
+              option_a_pinyin: null,
+              option_b_pinyin: null,
+              option_c_pinyin: null,
+              option_d_pinyin: null,
+
+              option_a_english: null,
+              option_b_english: null,
+              option_c_english: null,
+              option_d_english: null,
+
+              correct_answer: item.answer || 'A',
+              answer: item.answer || null,
+
+              explanation_chinese: null,
+              explanation_english: item.explanation_en || null,
+
+              image_url: null,
+              tags: [],
+
+              options: item.options || {},
+
+              difficulty_score: item.difficulty === 'Easy' ? 3.0 : item.difficulty === 'Medium' ? 5.0 : 7.0,
+              times_used: 0,
+              avg_correct_rate: 0.0,
+              is_active: true,
+
+              typography_config: {}
+            };
+
+            console.log(`[Row ${globalIndex + 1}] Mapping item:`, {
+              id: mappedItem.external_id,
+              subject: mappedItem.subject,
+              question: mappedItem.chinese_text.substring(0, 50),
+              answer: mappedItem.correct_answer
+            });
+
+            return mappedItem;
+          } catch (mapError) {
+            const errorMsg = mapError instanceof Error ? mapError.message : String(mapError);
+            console.error(`[Row ${globalIndex + 1}] Mapping error:`, errorMsg, item);
+            errors.push({
+              index: globalIndex + 1,
+              id: item.id || 'unknown',
+              error: `Mapping failed: ${errorMsg}`
+            });
+            return null;
+          }
+        }).filter(item => item !== null);
+
+        if (batch.length === 0) {
+          console.warn(`Batch ${Math.floor(i / BATCH_SIZE) + 1}: All items failed mapping, skipping insert`);
+          continue;
+        }
+
+        console.log(`Inserting batch ${Math.floor(i / BATCH_SIZE) + 1}:`, batch.length, 'items');
+
+        const { error, data } = await supabase
           .from('question_bank')
           .upsert(batch, {
             onConflict: 'external_id',
             ignoreDuplicates: false
-          });
+          })
+          .select('external_id');
 
         if (error) {
-          console.error('Batch upsert error:', error);
-          alert(`Upload error: ${error.message}\n\nDetails: ${JSON.stringify(error, null, 2)}`);
+          console.error(`[Batch ${Math.floor(i / BATCH_SIZE) + 1}] Database error:`, {
+            message: error.message,
+            code: error.code,
+            details: error.details,
+            hint: error.hint
+          });
+
+          errors.push({
+            index: i + 1,
+            id: `batch-${Math.floor(i / BATCH_SIZE) + 1}`,
+            error: `DB Error: ${error.message} (${error.code})`
+          });
+
           throw error;
         }
 
         successCount += batch.length;
         setSyncProgress({ current: successCount, total: masterBatch.length });
+
+        console.log(`[Batch ${Math.floor(i / BATCH_SIZE) + 1}] Success:`, data?.length || batch.length, 'rows inserted/updated');
       }
 
-      setSyncStatus('success');
+      if (errors.length > 0) {
+        console.error('=== SYNC ERRORS SUMMARY ===');
+        errors.forEach(err => {
+          console.error(`Row ${err.index} (ID: ${err.id}): ${err.error}`);
+        });
+        setSyncStatus('error');
+        alert(`Sync completed with ${errors.length} errors. Check console for details.`);
+      } else {
+        console.log('=== SYNC SUCCESS ===');
+        console.log(`Total questions synced: ${successCount}`);
+        setSyncStatus('success');
+      }
     } catch (error) {
-      console.error('Sync error:', error);
+      console.error('=== FATAL SYNC ERROR ===', error);
       const errorMessage = error instanceof Error ? error.message : String(error);
       alert(`Sync failed: ${errorMessage}\n\nCheck console for full details.`);
       setSyncStatus('error');
