@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { motion } from 'framer-motion';
-import { Shield, Package, FileText, BarChart3, Users, Activity, TrendingUp, Award, Megaphone, FileBarChart, CreditCard, Ticket, BookOpen, Database, Settings, Wallet, UserCog, Upload } from 'lucide-react';
+import { Shield, Package, FileText, BarChart3, Users, Activity, TrendingUp, Award, Megaphone, FileBarChart, CreditCard, Ticket, BookOpen, Database, Settings, Wallet, UserCog, Upload, UserPlus } from 'lucide-react';
 import QuestionEditor from './QuestionEditor';
 import SetManager from './SetManager';
 import { AnalyticsDashboard } from './AnalyticsDashboard';
@@ -22,8 +22,9 @@ import SiteSettingsManager from './SiteSettingsManager';
 import SubscriptionPackageManager from './SubscriptionPackageManager';
 import UserSubscriptionManager from './UserSubscriptionManager';
 import { AvatarModeration } from './AvatarModeration';
+import { UserActivation } from './UserActivation';
 
-type AdminView = 'dashboard' | 'sets' | 'questions' | 'users' | 'sessions' | 'advanced-analytics' | 'badges' | 'announcements' | 'reports' | 'activity-logs' | 'payments' | 'coupons' | 'glossary' | 'question-bank' | 'high-volume-bank' | 'site-settings' | 'packages' | 'subscriptions' | 'avatar-moderation';
+type AdminView = 'dashboard' | 'sets' | 'questions' | 'users' | 'sessions' | 'advanced-analytics' | 'badges' | 'announcements' | 'reports' | 'activity-logs' | 'payments' | 'coupons' | 'glossary' | 'question-bank' | 'high-volume-bank' | 'site-settings' | 'packages' | 'subscriptions' | 'avatar-moderation' | 'activate';
 
 export function AdminPanel({ onBack }: { onBack: () => void }) {
   const { user } = useAuth();
@@ -341,6 +342,19 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
             <Wallet className="w-5 h-5" />
             Subscriptions
           </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setActiveView('activate')}
+            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all whitespace-nowrap ${
+              activeView === 'activate'
+                ? 'bg-white text-[#1a365d] shadow-xl'
+                : 'bg-white/10 text-white hover:bg-white/20'
+            }`}
+          >
+            <UserPlus className="w-5 h-5" />
+            Activate User
+          </motion.button>
         </div>
 
         {activeView === 'dashboard' && <AnalyticsDashboard />}
@@ -362,6 +376,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
         {activeView === 'packages' && <SubscriptionPackageManager />}
         {activeView === 'subscriptions' && <UserSubscriptionManager />}
         {activeView === 'avatar-moderation' && <AvatarModeration />}
+        {activeView === 'activate' && <UserActivation />}
       </div>
     </div>
   );
