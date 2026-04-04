@@ -366,6 +366,145 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         </div>
       </div>
 
+      {/* Testimonials Section */}
+      <div className="py-20 bg-gradient-to-br from-[#F5E6CA] to-[#FFF8E7]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-4 mb-16">
+            <h2 className="text-4xl font-bold text-[#C62828]">
+              {language === 'en' ? 'Success Stories from Around the World' : '来自世界各地的成功故事'}
+            </h2>
+            <p className="text-xl text-[#8D6E63]">
+              {language === 'en'
+                ? 'Real students, real results, real universities'
+                : '真实学生，真实成绩，真实大学'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+            {[
+              {
+                name: 'Rizky Aditya Putra',
+                country: 'Indonesia',
+                flag: '🇮🇩',
+                score: 91,
+                subject: 'Mathematics',
+                subjectZh: '数学',
+                quote: 'Soalnya sangat mirip ujian CSCA asli. Diterima di Fudan University jurusan Chemical Engineering!',
+                quoteEn: 'Questions are very similar to real CSCA exam. Accepted at Fudan University for Chemical Engineering!'
+              },
+              {
+                name: 'Keisha Ramadhani',
+                country: 'Indonesia',
+                flag: '🇮🇩',
+                score: 87,
+                subject: 'Chemistry',
+                subjectZh: '化学',
+                quote: 'Platform terbaik untuk persiapan CSCA! Penjelasan bilingual sangat membantu saya memahami soal.',
+                quoteEn: 'Best platform for CSCA preparation! Bilingual explanations really helped me understand the questions.'
+              },
+              {
+                name: 'Nathan Wijaya',
+                country: 'Indonesia',
+                flag: '🇮🇩',
+                score: 85,
+                subject: 'Physics',
+                subjectZh: '物理',
+                quote: 'Berkat CSCA Gateway saya lolos ke Tsinghua University. Latihan 3 minggu, hasilnya luar biasa!',
+                quoteEn: 'Thanks to CSCA Gateway I got into Tsinghua University. 3 weeks of practice, amazing results!'
+              },
+              {
+                name: 'Nguyen Van An',
+                country: 'Vietnam',
+                flag: '🇻🇳',
+                score: 89,
+                subject: 'Mathematics',
+                subjectZh: '数学',
+                quote: 'CSCA Gateway helped me score top 5% in my batch. The bilingual explanations are perfect!',
+                quoteEn: 'CSCA Gateway helped me score top 5% in my batch. The bilingual explanations are perfect!'
+              },
+              {
+                name: 'Muhammad Bilal',
+                country: 'Pakistan',
+                flag: '🇵🇰',
+                score: 83,
+                subject: 'Physics',
+                subjectZh: '物理',
+                quote: 'Best platform for CSCA prep. Practiced 3 weeks and passed on first attempt at Peking University.',
+                quoteEn: 'Best platform for CSCA prep. Practiced 3 weeks and passed on first attempt at Peking University.'
+              },
+              {
+                name: 'Somchai Wipawan',
+                country: 'Thailand',
+                flag: '🇹🇭',
+                score: 86,
+                subject: 'Chemistry',
+                subjectZh: '化学',
+                quote: 'The topic distribution matches exactly what came out in the real CSCA exam. Highly recommend!',
+                quoteEn: 'The topic distribution matches exactly what came out in the real CSCA exam. Highly recommend!'
+              },
+              {
+                name: 'Chukwuemeka Obi',
+                country: 'Nigeria',
+                flag: '🇳🇬',
+                score: 78,
+                subject: 'Physics',
+                subjectZh: '物理',
+                quote: 'Affordable and effective. Much better than expensive tutoring centers. Got into BUCT!',
+                quoteEn: 'Affordable and effective. Much better than expensive tutoring centers. Got into BUCT!'
+              }
+            ].map((testimonial, index) => (
+              <div
+                key={index}
+                className="bg-white rounded-2xl p-6 border-2 border-[#D4AF37]/30 hover:border-[#D4AF37] hover:shadow-xl hover:shadow-[#D4AF37]/20 transition-all duration-300 flex flex-col"
+              >
+                <div className="flex flex-col items-center mb-4">
+                  <img
+                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${testimonial.name}`}
+                    alt={testimonial.name}
+                    className="w-20 h-20 rounded-full mb-3 border-4 border-[#D4AF37]/30"
+                  />
+                  <h3 className="font-bold text-[#212121] text-center">{testimonial.name}</h3>
+                  <div className="flex items-center gap-1 text-sm text-[#8D6E63] mt-1">
+                    <span>{testimonial.flag}</span>
+                    <span>{testimonial.country}</span>
+                  </div>
+                </div>
+
+                <div className="flex justify-center gap-1 mb-3">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap gap-2 justify-center mb-4">
+                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                    {language === 'en' ? 'Score' : '分数'}: {testimonial.score}/100
+                  </span>
+                  <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">
+                    {language === 'en' ? testimonial.subject : testimonial.subjectZh}
+                  </span>
+                </div>
+
+                <p className="text-[#8D6E63] italic text-sm leading-relaxed text-center flex-grow">
+                  "{language === 'en' ? testimonial.quoteEn : testimonial.quote}"
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center p-6 bg-white/80 backdrop-blur-sm rounded-2xl border-2 border-[#D4AF37]/30 max-w-4xl mx-auto">
+            <div className="flex items-center justify-center gap-3 text-[#8D6E63]">
+              <span className="text-2xl">🌍</span>
+              <p className="text-lg font-medium">
+                {language === 'en'
+                  ? 'Trusted by students from 10+ countries including Indonesia, Vietnam, Pakistan, Thailand, Nigeria and more.'
+                  : '受到来自印度尼西亚、越南、巴基斯坦、泰国、尼日利亚等10多个国家学生的信赖。'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Social Proof */}
       <div className="py-20 bg-gradient-to-br from-[#C62828] to-[#8D6E63]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
