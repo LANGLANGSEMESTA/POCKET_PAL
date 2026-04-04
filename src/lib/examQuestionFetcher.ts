@@ -260,10 +260,78 @@ export interface ExamQuestion {
   image_url?: string | null;
 }
 
+export type LanguageMode = 'CN' | 'EN' | 'COMBO';
+
+export interface ExamInitResult {
+  questions: ExamQuestion[];
+  sessionId: string;
+  languageMode: LanguageMode;
+}
+
+export interface FormattedQuestion {
+  questionText: string;
+  options: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
+  explanation: string;
+}
+
+export function formatQuestionByLanguageMode(
+  question: ExamQuestion,
+  mode: LanguageMode
+): FormattedQuestion {
+  if (mode === 'EN') {
+    return {
+      questionText: question.question_en || question.question_zh,
+      options: {
+        A: question.opt_a_en || question.opt_a_zh,
+        B: question.opt_b_en || question.opt_b_zh,
+        C: question.opt_c_en || question.opt_c_zh,
+        D: question.opt_d_en || question.opt_d_zh,
+      },
+      explanation: question.explanation_en || question.explanation_zh || '',
+    };
+  } else if (mode === 'CN') {
+    const questionParts: string[] = [];
+    if (question.question_zh) questionParts.push(question.question_zh);
+    if (question.question_py) questionParts.push(`(${question.question_py})`);
+    if (question.question_en) questionParts.push(`\n${question.question_en}`);
+
+    const formatOption = (zh: string, py: string | null, en: string | null) => {
+      const parts: string[] = [zh];
+      if (py) parts.push(`(${py})`);
+      if (en) parts.push(`- ${en}`);
+      return parts.join(' ');
+    };
+
+    const explanationParts: string[] = [];
+    if (question.explanation_zh) explanationParts.push(question.explanation_zh);
+    if (question.explanation_py) explanationParts.push(`\n(${question.explanation_py})`);
+    if (question.explanation_en) explanationParts.push(`\n${question.explanation_en}`);
+
+    return {
+      questionText: questionParts.join('\n'),
+      options: {
+        A: formatOption(question.opt_a_zh, question.opt_a_py, question.opt_a_en),
+        B: formatOption(question.opt_b_zh, question.opt_b_py, question.opt_b_en),
+        C: formatOption(question.opt_c_zh, question.opt_c_py, question.opt_c_en),
+        D: formatOption(question.opt_d_zh, question.opt_d_py, question.opt_d_en),
+      },
+      explanation: explanationParts.join('\n'),
+    };
+  }
+
+  return formatQuestionByLanguageMode(question, 'CN');
+}
+
 export async function initializeExam(
   userId: string,
-  subject: string
-): Promise<{ questions: ExamQuestion[]; sessionId: string }> {
+  subject: string,
+  selectedLanguageMode?: LanguageMode
+): Promise<ExamInitResult> {
   const { data: subscription, error: subError } = await supabase
     .from('user_subscriptions')
     .select('*, subscription_packages(*)')
@@ -294,6 +362,15 @@ export async function initializeExam(
     }
   }
 
+  const userLanguageMode: LanguageMode = subscription.language_mode || 'CN';
+
+  let effectiveLanguageMode: LanguageMode = userLanguageMode;
+  if (userLanguageMode === 'COMBO' && selectedLanguageMode) {
+    if (selectedLanguageMode === 'CN' || selectedLanguageMode === 'EN') {
+      effectiveLanguageMode = selectedLanguageMode;
+    }
+  }
+
   const questions = await fetchExamQuestions(userId, subject);
 
   if (questions.length === 0) {
@@ -321,5 +398,6 @@ export async function initializeExam(
   return {
     questions: questions as ExamQuestion[],
     sessionId: session.id,
+    languageMode: effectiveLanguageMode,
   };
 }

@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Sparkles, Target, Trophy, Zap, BookOpen, TrendingUp, Users, Award, ChevronRight, Star, Flame, Languages } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Sparkles, Target, Trophy, Zap, BookOpen, TrendingUp, Users, Award, ChevronRight, Star, Flame, Languages, Check, MessageCircle } from 'lucide-react';
 import { PromoDisplay } from '../Promo/PromoDisplay';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { supabase } from '../../lib/supabase';
 
 interface LandingPageProps {
   onNavigate?: (view: 'login' | 'register') => void;
@@ -65,13 +66,71 @@ const STATS = [
   { value: '15', label: 'Top Universities', labelZh: '顶尖大学' },
 ];
 
+interface SubscriptionPackage {
+  id: string;
+  name: string;
+  name_id: string;
+  description: string | null;
+  description_id: string | null;
+  price: number;
+  original_price: number | null;
+  language_mode: 'CN' | 'EN' | 'COMBO';
+  tier: 'starter' | 'serius' | 'full_prep' | 'lifetime';
+  sessions_per_subject: number;
+  duration_days: number | null;
+  is_active: boolean;
+  display_order: number;
+}
+
 export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [showAllUniversities, setShowAllUniversities] = useState(false);
+  const [pricingTab, setPricingTab] = useState<'CN' | 'EN' | 'COMBO'>('CN');
+  const [packages, setPackages] = useState<SubscriptionPackage[]>([]);
   const { language, setLanguage } = useLanguage();
 
   const displayedUniversities = showAllUniversities
     ? [...C9_UNIVERSITIES, ...TOP_C211]
     : C9_UNIVERSITIES.slice(0, 6);
+
+  useEffect(() => {
+    fetchPackages();
+  }, []);
+
+  const fetchPackages = async () => {
+    const { data, error } = await supabase
+      .from('subscription_packages')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order');
+
+    if (data && !error) {
+      setPackages(data as SubscriptionPackage[]);
+    }
+  };
+
+  const filteredPackages = packages.filter(pkg => pkg.language_mode === pricingTab);
+
+  const formatPrice = (price: number) => {
+    return `Rp ${price.toLocaleString('id-ID')}`;
+  };
+
+  const getTierBadge = (tier: string, languageMode: string) => {
+    if (languageMode === 'CN') {
+      return 'Soal Trilingual (ZH + Pinyin + EN)';
+    } else if (languageMode === 'EN') {
+      return 'English Only';
+    } else if (languageMode === 'COMBO') {
+      return 'Hemat 5% + Akses CN & EN';
+    }
+    return '';
+  };
+
+  const handleBuyNow = (pkg: SubscriptionPackage) => {
+    const packageName = language === 'en' ? pkg.name : pkg.name_id;
+    const whatsappMessage = `Hi! Saya tertarik dengan paket ${packageName} (${getTierBadge(pkg.tier, pkg.language_mode)}) seharga ${formatPrice(pkg.price)}`;
+    const whatsappUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(whatsappMessage)}`;
+    window.open(whatsappUrl, '_blank');
+  };
 
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #FFF8E7 0%, #F5E6CA 100%)' }}>
@@ -303,6 +362,159 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               );
             })}
           </div>
+        </div>
+      </div>
+
+      {/* Pricing Section */}
+      <div className="py-20" style={{ backgroundColor: '#FFFFFF' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-4 mb-12">
+            <h2 className="text-4xl font-bold text-[#C62828]">
+              {language === 'en' ? 'Choose Your Learning Path' : '选择你的学习路径'}
+            </h2>
+            <p className="text-xl text-[#8D6E63]">
+              {language === 'en'
+                ? 'Flexible packages designed for your success'
+                : '为你的成功量身定制的灵活套餐'}
+            </p>
+          </div>
+
+          {/* Pricing Tabs */}
+          <div className="flex justify-center mb-12">
+            <div className="inline-flex bg-gray-100 rounded-full p-1 gap-1">
+              <button
+                onClick={() => setPricingTab('CN')}
+                className={`px-6 py-3 rounded-full font-semibold transition-all ${
+                  pricingTab === 'CN'
+                    ? 'bg-[#C62828] text-white shadow-lg'
+                    : 'text-[#8D6E63] hover:bg-gray-200'
+                }`}
+              >
+                Mandarin
+              </button>
+              <button
+                onClick={() => setPricingTab('EN')}
+                className={`px-6 py-3 rounded-full font-semibold transition-all ${
+                  pricingTab === 'EN'
+                    ? 'bg-[#C62828] text-white shadow-lg'
+                    : 'text-[#8D6E63] hover:bg-gray-200'
+                }`}
+              >
+                English
+              </button>
+              <button
+                onClick={() => setPricingTab('COMBO')}
+                className={`px-6 py-3 rounded-full font-semibold transition-all ${
+                  pricingTab === 'COMBO'
+                    ? 'bg-[#C62828] text-white shadow-lg'
+                    : 'text-[#8D6E63] hover:bg-gray-200'
+                }`}
+              >
+                COMBO
+              </button>
+            </div>
+          </div>
+
+          {/* Pricing Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {filteredPackages.map((pkg) => (
+              <div
+                key={pkg.id}
+                className={`relative p-6 bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 ${
+                  pkg.tier === 'serius'
+                    ? 'border-4 border-[#D4AF37] transform scale-105'
+                    : pkg.tier === 'lifetime'
+                    ? 'border-2 border-[#C62828]'
+                    : 'border-2 border-gray-200'
+                }`}
+              >
+                {/* Highlight Badge */}
+                {pkg.tier === 'serius' && (
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <div className="px-4 py-1 bg-[#D4AF37] text-white rounded-full text-sm font-bold shadow-lg">
+                      Terpopuler
+                    </div>
+                  </div>
+                )}
+                {pkg.tier === 'lifetime' && (
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <div className="px-4 py-1 bg-[#C62828] text-white rounded-full text-sm font-bold shadow-lg">
+                      Best Value
+                    </div>
+                  </div>
+                )}
+
+                {/* Language Badge */}
+                <div className="mb-4">
+                  <div className="inline-block px-3 py-1 bg-gradient-to-r from-[#C62828]/10 to-[#D4AF37]/10 text-[#C62828] rounded-lg text-xs font-semibold">
+                    {getTierBadge(pkg.tier, pkg.language_mode)}
+                  </div>
+                </div>
+
+                {/* Package Name */}
+                <h3 className="text-2xl font-bold text-[#212121] mb-2">
+                  {language === 'en' ? pkg.name : pkg.name_id}
+                </h3>
+
+                {/* Price */}
+                <div className="mb-4">
+                  <div className="text-3xl font-bold text-[#C62828]">
+                    {formatPrice(pkg.price)}
+                  </div>
+                  {pkg.original_price && (
+                    <div className="text-sm text-gray-500 line-through">
+                      {formatPrice(pkg.original_price)}
+                    </div>
+                  )}
+                </div>
+
+                {/* Features */}
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center gap-2 text-[#8D6E63]">
+                    <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+                    <span className="text-sm">
+                      {pkg.sessions_per_subject === 999
+                        ? 'Unlimited sessions'
+                        : `${pkg.sessions_per_subject} sessions per subject`}
+                    </span>
+                  </div>
+                  {pkg.duration_days && (
+                    <div className="flex items-center gap-2 text-[#8D6E63]">
+                      <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+                      <span className="text-sm">{pkg.duration_days} days access</span>
+                    </div>
+                  )}
+                  {!pkg.duration_days && (
+                    <div className="flex items-center gap-2 text-[#8D6E63]">
+                      <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+                      <span className="text-sm">Lifetime access</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* CTA Button */}
+                <button
+                  onClick={() => handleBuyNow(pkg)}
+                  className={`w-full py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 ${
+                    pkg.tier === 'serius'
+                      ? 'bg-[#D4AF37] text-white hover:bg-[#B8941F] shadow-lg'
+                      : pkg.tier === 'lifetime'
+                      ? 'bg-[#C62828] text-white hover:bg-[#A61F1F] shadow-lg'
+                      : 'bg-[#8D6E63] text-white hover:bg-[#6D4E43]'
+                  }`}
+                >
+                  <MessageCircle className="w-5 h-5" />
+                  <span>Beli Sekarang</span>
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {filteredPackages.length === 0 && (
+            <div className="text-center py-12 text-gray-500">
+              <p>{language === 'en' ? 'No packages available for this language mode' : '此语言模式暂无可用套餐'}</p>
+            </div>
+          )}
         </div>
       </div>
 

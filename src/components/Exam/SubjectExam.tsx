@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { initializeExam, ExamQuestion } from '../../lib/examQuestionFetcher';
+import { initializeExam, ExamQuestion, LanguageMode } from '../../lib/examQuestionFetcher';
 import { awardXP } from '../../lib/gamification';
 import { Watermark } from '../Watermark';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -28,6 +28,7 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
   const [timeRemaining, setTimeRemaining] = useState(3600);
   const [sessionId, setSessionId] = useState<string>('');
+  const [languageMode, setLanguageMode] = useState<LanguageMode>('CN');
   const [showPinyin, setShowPinyin] = useState(false);
   const [showEnglish, setShowEnglish] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -36,6 +37,9 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
   const timerRef = useRef<NodeJS.Timeout>();
 
   const currentQuestion = questions[currentQuestionIndex];
+
+  const shouldShowLanguageToggles = languageMode === 'CN';
+  const shouldShowOnlyEnglish = languageMode === 'EN';
 
   useEffect(() => {
     if (user) {
@@ -96,13 +100,23 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
       setLoading(true);
       setError('');
 
-      const { questions: examQuestions, sessionId: newSessionId } = await initializeExam(
+      const { questions: examQuestions, sessionId: newSessionId, languageMode: mode } = await initializeExam(
         user.id,
         subject
       );
 
       setQuestions(examQuestions);
       setSessionId(newSessionId);
+      setLanguageMode(mode);
+
+      if (mode === 'CN') {
+        setShowPinyin(true);
+        setShowEnglish(true);
+      } else if (mode === 'EN') {
+        setShowPinyin(false);
+        setShowEnglish(false);
+      }
+
       setLoading(false);
     } catch (err: any) {
       console.error('Error loading exam:', err);
@@ -276,26 +290,38 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
               </p>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => setShowPinyin(!showPinyin)}
-                  className={`px-3 py-1 rounded text-sm font-semibold transition-colors ${
-                    showPinyin ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                >
-                  <Languages className="w-4 h-4 inline mr-1" />
-                  Pinyin
-                </button>
-                <button
-                  onClick={() => setShowEnglish(!showEnglish)}
-                  className={`px-3 py-1 rounded text-sm font-semibold transition-colors ${
-                    showEnglish ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                >
-                  <Languages className="w-4 h-4 inline mr-1" />
-                  English
-                </button>
-              </div>
+              {shouldShowLanguageToggles && (
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={() => setShowPinyin(!showPinyin)}
+                    className={`px-3 py-1 rounded text-sm font-semibold transition-colors ${
+                      showPinyin ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
+                  >
+                    <Languages className="w-4 h-4 inline mr-1" />
+                    Pinyin
+                  </button>
+                  <button
+                    onClick={() => setShowEnglish(!showEnglish)}
+                    className={`px-3 py-1 rounded text-sm font-semibold transition-colors ${
+                      showEnglish ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
+                  >
+                    <Languages className="w-4 h-4 inline mr-1" />
+                    English
+                  </button>
+                </div>
+              )}
+              {languageMode === 'CN' && (
+                <div className="px-3 py-1 bg-gradient-to-r from-red-500 to-yellow-500 text-white rounded-lg text-xs font-bold">
+                  Trilingual Mode
+                </div>
+              )}
+              {languageMode === 'EN' && (
+                <div className="px-3 py-1 bg-blue-500 text-white rounded-lg text-xs font-bold">
+                  English Only
+                </div>
+              )}
               <div
                 className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
                   timeRemaining < 300 ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'
@@ -317,12 +343,20 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
           className="bg-white rounded-lg shadow-xl p-8 mb-6"
         >
           <div className="mb-6">
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">{currentQuestion.question_zh}</h3>
-            {showPinyin && currentQuestion.question_py && (
-              <p className="text-lg text-gray-600 mb-2">{currentQuestion.question_py}</p>
-            )}
-            {showEnglish && currentQuestion.question_en && (
-              <p className="text-lg text-blue-700">{currentQuestion.question_en}</p>
+            {shouldShowOnlyEnglish ? (
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                {currentQuestion.question_en || currentQuestion.question_zh}
+              </h3>
+            ) : (
+              <>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">{currentQuestion.question_zh}</h3>
+                {showPinyin && currentQuestion.question_py && (
+                  <p className="text-lg text-gray-600 mb-2">{currentQuestion.question_py}</p>
+                )}
+                {showEnglish && currentQuestion.question_en && (
+                  <p className="text-lg text-blue-700">{currentQuestion.question_en}</p>
+                )}
+              </>
             )}
           </div>
 
@@ -359,18 +393,26 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
                       className="w-5 h-5 text-blue-600 mr-3"
                     />
                     <div>
-                      <span className="font-semibold text-gray-900">
-                        {option}. {currentQuestion[optZh] as string}
-                      </span>
-                      {showPinyin && currentQuestion[optPy] && (
-                        <p className="text-sm text-gray-500 mt-0.5 italic">
-                          {currentQuestion[optPy] as string}
-                        </p>
-                      )}
-                      {showEnglish && currentQuestion[optEn] && (
-                        <p className="text-sm text-gray-600 mt-1">
-                          {currentQuestion[optEn] as string}
-                        </p>
+                      {shouldShowOnlyEnglish ? (
+                        <span className="font-semibold text-gray-900">
+                          {option}. {(currentQuestion[optEn] as string) || (currentQuestion[optZh] as string)}
+                        </span>
+                      ) : (
+                        <>
+                          <span className="font-semibold text-gray-900">
+                            {option}. {currentQuestion[optZh] as string}
+                          </span>
+                          {showPinyin && currentQuestion[optPy] && (
+                            <p className="text-sm text-gray-500 mt-0.5 italic">
+                              {currentQuestion[optPy] as string}
+                            </p>
+                          )}
+                          {showEnglish && currentQuestion[optEn] && (
+                            <p className="text-sm text-gray-600 mt-1">
+                              {currentQuestion[optEn] as string}
+                            </p>
+                          )}
+                        </>
                       )}
                     </div>
                   </label>

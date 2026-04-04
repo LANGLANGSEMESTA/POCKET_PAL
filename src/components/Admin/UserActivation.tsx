@@ -23,6 +23,7 @@ export function UserActivation() {
   const [searchedUser, setSearchedUser] = useState<any>(null);
   const [currentSubscription, setCurrentSubscription] = useState<any>(null);
   const [selectedPackage, setSelectedPackage] = useState<string>('Starter');
+  const [selectedLanguageMode, setSelectedLanguageMode] = useState<'CN' | 'EN' | 'COMBO'>('CN');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -102,6 +103,7 @@ export function UserActivation() {
           .update({
             status: 'active',
             sessions_remaining: pkg.sessions,
+            language_mode: selectedLanguageMode,
             expires_at: expiresAt,
             activated_at: new Date().toISOString(),
             activated_by: user?.id,
@@ -118,6 +120,7 @@ export function UserActivation() {
             user_id: searchedUser.id,
             status: 'active',
             sessions_remaining: pkg.sessions,
+            language_mode: selectedLanguageMode,
             expires_at: expiresAt,
             activated_at: new Date().toISOString(),
             activated_by: user?.id,
@@ -256,6 +259,20 @@ export function UserActivation() {
                   <span className="font-semibold">Activated At:</span>{' '}
                   {formatDate(currentSubscription.activated_at)}
                 </p>
+                <p className="text-gray-700">
+                  <span className="font-semibold">Language Mode:</span>{' '}
+                  <span className={`px-2 py-1 rounded text-sm font-medium ${
+                    currentSubscription.language_mode === 'CN'
+                      ? 'bg-red-100 text-red-800'
+                      : currentSubscription.language_mode === 'EN'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-purple-100 text-purple-800'
+                  }`}>
+                    {currentSubscription.language_mode === 'CN' && 'Mandarin (Trilingual)'}
+                    {currentSubscription.language_mode === 'EN' && 'English Only'}
+                    {currentSubscription.language_mode === 'COMBO' && 'COMBO (CN + EN)'}
+                  </span>
+                </p>
                 {currentSubscription.admin_notes && (
                   <p className="text-gray-700 col-span-2">
                     <span className="font-semibold">Previous Notes:</span>{' '}
@@ -306,6 +323,38 @@ export function UserActivation() {
                   </div>
                 );
               })()}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Language Mode
+            </label>
+            <select
+              value={selectedLanguageMode}
+              onChange={(e) => setSelectedLanguageMode(e.target.value as 'CN' | 'EN' | 'COMBO')}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="CN">Mandarin (CN) - Trilingual: Chinese + Pinyin + English</option>
+              <option value="EN">English (EN) - English Only</option>
+              <option value="COMBO">COMBO (CN + EN) - User can toggle between both modes</option>
+            </select>
+            <div className="mt-2 p-3 bg-gray-50 rounded border border-gray-200 text-sm text-gray-600">
+              {selectedLanguageMode === 'CN' && (
+                <p>
+                  <strong>Trilingual Mode:</strong> Questions will show Chinese characters, Pinyin romanization, and English translations together.
+                </p>
+              )}
+              {selectedLanguageMode === 'EN' && (
+                <p>
+                  <strong>English Only:</strong> Questions will show only in English, suitable for students who don't read Chinese.
+                </p>
+              )}
+              {selectedLanguageMode === 'COMBO' && (
+                <p>
+                  <strong>COMBO Mode:</strong> User can switch between Trilingual (CN) and English (EN) modes before starting each exam. Includes 5% discount benefit.
+                </p>
+              )}
             </div>
           </div>
 
