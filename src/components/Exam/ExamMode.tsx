@@ -15,6 +15,15 @@ import {
   Maximize,
 } from 'lucide-react';
 
+const generateClientSideToken = (): string => {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < 8; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+};
+
 interface ExamModeProps {
   subject: 'Mathematics' | 'Chemistry' | 'Physics';
   onComplete: (sessionId: string) => void;
@@ -268,6 +277,9 @@ export function ExamMode({ subject, onComplete, onExit }: ExamModeProps) {
     const scorePercentage = (correctCount / questions.length) * 100;
     const predictedScore = scorePercentage * 100;
 
+    const { data: tokenData } = await supabase.rpc('generate_share_token');
+    const shareToken = tokenData || generateClientSideToken();
+
     await supabase
       .from('exam_sessions')
       .update({
@@ -278,6 +290,7 @@ export function ExamMode({ subject, onComplete, onExit }: ExamModeProps) {
         completed: true,
         was_auto_submitted: autoSubmit,
         tab_switch_count: tabSwitchCount,
+        share_token: shareToken,
       })
       .eq('id', sessionId);
 

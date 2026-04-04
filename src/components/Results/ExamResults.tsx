@@ -13,6 +13,7 @@ import {
   BookOpen,
   Share2,
 } from 'lucide-react';
+import { ShareableResultCard } from '../SocialShare/ShareableResultCard';
 
 interface ExamResultsProps {
   sessionId: string;
@@ -61,6 +62,7 @@ export function ExamResults({ sessionId, onClose }: ExamResultsProps) {
   const [showPinyin, setShowPinyin] = useState(false);
   const [showEnglish, setShowEnglish] = useState(false);
   const [expandedQuestion, setExpandedQuestion] = useState<string | null>(null);
+  const [userName, setUserName] = useState('CSCA Student');
 
   useEffect(() => {
     if (user) {
@@ -80,6 +82,16 @@ export function ExamResults({ sessionId, onClose }: ExamResultsProps) {
 
       if (!session) {
         throw new Error('Session not found');
+      }
+
+      const { data: profile } = await supabase
+        .from('user_profiles')
+        .select('full_name')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (profile?.full_name) {
+        setUserName(profile.full_name);
       }
 
       const { data: answers } = await supabase
@@ -127,6 +139,26 @@ export function ExamResults({ sessionId, onClose }: ExamResultsProps) {
       console.error('Error loading results:', error);
       setLoading(false);
     }
+  };
+
+  const calculateDifficultyBreakdown = () => {
+    const difficultyBreakdown = {
+      Easy: { correct: 0, total: 0 },
+      Medium: { correct: 0, total: 0 },
+      Hard: { correct: 0, total: 0 },
+    };
+
+    questionResults.forEach((q) => {
+      const difficulty = q.difficulty as 'Easy' | 'Medium' | 'Hard';
+      if (difficultyBreakdown[difficulty]) {
+        difficultyBreakdown[difficulty].total += 1;
+        if (q.is_correct) {
+          difficultyBreakdown[difficulty].correct += 1;
+        }
+      }
+    });
+
+    return difficultyBreakdown;
   };
 
   if (loading) {
@@ -443,6 +475,36 @@ export function ExamResults({ sessionId, onClose }: ExamResultsProps) {
             })}
           </div>
         </div>
+
+        {sessionData.share_token && (
+          <div className="mt-8">
+            <div className="bg-white rounded-2xl shadow-xl p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <Share2 className="w-6 h-6 text-blue-600" />
+                <h2 className="text-2xl font-bold text-gray-900">Share Your Results</h2>
+              </div>
+
+              <ShareableResultCard
+                userName={userName}
+                subject={sessionData.set_id?.includes('Math') ? 'Mathematics' : sessionData.set_id?.includes('Chem') ? 'Chemistry' : 'Physics'}
+                score={scorePercentage}
+                predictedScore={predictedScore}
+                easyCorrect={calculateDifficultyBreakdown().Easy.correct}
+                easyTotal={calculateDifficultyBreakdown().Easy.total}
+                mediumCorrect={calculateDifficultyBreakdown().Medium.correct}
+                mediumTotal={calculateDifficultyBreakdown().Medium.total}
+                hardCorrect={calculateDifficultyBreakdown().Hard.correct}
+                hardTotal={calculateDifficultyBreakdown().Hard.total}
+                shareToken={sessionData.share_token}
+                testDate={new Date(sessionData.submitted_at).toLocaleDateString('id-ID', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="mt-6 text-center">
           <button

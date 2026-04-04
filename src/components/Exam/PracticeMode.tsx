@@ -16,6 +16,15 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
+const generateClientSideToken = (): string => {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < 8; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+};
+
 interface PracticeModeProps {
   subject: 'Mathematics' | 'Chemistry' | 'Physics';
   onComplete: (sessionId: string) => void;
@@ -175,6 +184,9 @@ export function PracticeMode({ subject, onComplete, onExit }: PracticeModeProps)
     const scorePercentage = (correctCount / questions.length) * 100;
     const predictedScore = scorePercentage * 100;
 
+    const { data: tokenData } = await supabase.rpc('generate_share_token');
+    const shareToken = tokenData || generateClientSideToken();
+
     await supabase
       .from('exam_sessions')
       .update({
@@ -184,6 +196,7 @@ export function PracticeMode({ subject, onComplete, onExit }: PracticeModeProps)
         predicted_csca_score: predictedScore,
         completed: true,
         was_auto_submitted: false,
+        share_token: shareToken,
       })
       .eq('id', sessionId);
 
