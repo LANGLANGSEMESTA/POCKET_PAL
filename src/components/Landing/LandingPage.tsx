@@ -116,21 +116,20 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
         <div className="absolute inset-0 bg-gradient-to-br from-[#C62828]/40 to-[#D4AF37]/20" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 lg:pt-20 pb-24">
-          <div className="text-center space-y-6">
+          <div className="flex flex-col items-center text-center">
             {/* Logo */}
-            <div className="flex justify-center mb-2">
-              <img
-                src="/LOGO_CSCA-F.png"
-                alt="CSCA Gateway Logo"
-                className="w-[100px] lg:w-[140px] object-contain drop-shadow-2xl"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            </div>
+            <img
+              src="/LOGO_CSCA-F.png"
+              alt="CSCA Gateway Logo"
+              className="w-[90px] h-[90px] lg:w-[120px] lg:h-[120px] object-contain drop-shadow-2xl mb-6"
+              style={{ display: 'block', margin: '0 auto 24px auto' }}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
 
             {/* Badges */}
-            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-4">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-sm rounded-full border-2 border-[#D4AF37] shadow-lg">
                 <Sparkles className="w-4 h-4 text-[#D4AF37]" />
                 <span className="text-sm font-medium text-[#C62828]">
@@ -147,7 +146,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
 
             {/* Main Heading */}
-            <div className="space-y-4">
+            <div className="space-y-4 mt-4">
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white tracking-tight drop-shadow-lg">
                 {language === 'en' ? 'Master the' : '掌握'}
                 <span className="block bg-gradient-to-r from-[#FFF8E7] via-[#D4AF37] to-[#FFE4B5] bg-clip-text text-transparent">
@@ -162,14 +161,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             </div>
 
             {/* Description */}
-            <p className="text-lg text-white max-w-2xl mx-auto leading-relaxed drop-shadow-md">
+            <p className="text-lg text-white max-w-2xl mx-auto leading-relaxed drop-shadow-md mt-6">
               {language === 'en'
                 ? "Join thousands of students preparing for China's most prestigious universities. Practice with real exam patterns, track your progress, and achieve your dream score."
                 : '加入数千名学生，为中国最负盛名的大学做准备。使用真实考试模式练习，跟踪你的进度，实现你的梦想分数。'}
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-8">
               <button
                 onClick={() => onNavigate?.('register')}
                 className="group px-8 py-4 bg-[#C62828] text-white rounded-xl font-semibold shadow-lg shadow-[#C62828]/30 hover:shadow-xl hover:shadow-[#C62828]/50 hover:scale-105 hover:bg-[#A61F1F] transition-all duration-200 flex items-center gap-2"
