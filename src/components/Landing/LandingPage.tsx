@@ -183,16 +183,14 @@ interface SubscriptionPackage {
   name_id: string;
   description: string | null;
   description_id: string | null;
-  price: number;
+  price_idr: number;
   price_usd: number;
-  original_price: number | null;
   language_mode: 'CN' | 'EN' | 'COMBO';
-  tier: 'starter' | 'serius' | 'full_prep' | 'lifetime';
+  tier: 'starter' | 'serius' | 'fullprep' | 'lifetime';
   sessions_per_subject: number;
   duration_days: number | null;
   is_active: boolean;
   display_order: number;
-  is_popular: boolean;
 }
 
 export default function LandingPage({ onNavigate }: LandingPageProps) {
