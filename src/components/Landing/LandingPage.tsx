@@ -213,6 +213,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
     detectCurrency();
   }, []);
 
+  useEffect(() => {
+    console.log('Packages state updated:', packages);
+  }, [packages]);
+
+  useEffect(() => {
+    console.log('Pricing tab changed to:', pricingTab);
+  }, [pricingTab]);
+
   const detectCurrency = async () => {
     const detectedCurrency = await getUserCurrency();
     setCurrency(detectedCurrency);
@@ -221,16 +229,20 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const fetchPackages = async () => {
     const { data, error } = await supabase
       .from('subscription_packages')
-      .select('*')
+      .select('id, name, name_id, description, description_id, price, price_usd, original_price, language_mode, tier, sessions_per_subject, duration_days, is_active, display_order, is_popular')
       .eq('is_active', true)
       .order('display_order');
 
+    console.log('Packages fetched:', data, 'Error:', error);
+
     if (data && !error) {
       setPackages(data as SubscriptionPackage[]);
+      console.log('Language modes available:', data.map(p => p.language_mode));
     }
   };
 
   const filteredPackages = packages.filter(pkg => pkg.language_mode === pricingTab);
+  console.log('Pricing tab:', pricingTab, 'Filtered packages:', filteredPackages.length, 'Total packages:', packages.length);
 
   const formatPrice = (pkg: SubscriptionPackage) => {
     return formatCurrencyPrice(pkg.price, pkg.price_usd, currency);
