@@ -244,9 +244,12 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const filteredPackages = packages.filter(pkg => pkg.language_mode === pricingTab);
   console.log('Pricing tab:', pricingTab, 'Filtered packages:', filteredPackages.length, 'Total packages:', packages.length);
 
-  const formatPrice = (pkg: SubscriptionPackage) => {
-    return formatCurrencyPrice(pkg.price, pkg.price_usd, currency);
-  };
+ const formatPrice = (pkg, currency) => {
+  if (currency === 'IDR') {
+    return `Rp ${Number(pkg.price_idr).toLocaleString('id-ID')}`
+  }
+  return `$${pkg.price_usd}`
+};
 
   const getTierBadge = (tier: string, languageMode: string) => {
     if (languageMode === 'CN') {
