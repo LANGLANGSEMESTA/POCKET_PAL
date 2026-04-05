@@ -180,7 +180,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             <img
               src="/LOGO_CSCA-F.png"
               alt="CSCA Gateway Logo"
-className="w-40 h-40 object-contain drop-shadow-2xl mx-auto mb-6"
+className="w-64 h-64 object-contain drop-shadow-2xl mx-auto mb-6"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
