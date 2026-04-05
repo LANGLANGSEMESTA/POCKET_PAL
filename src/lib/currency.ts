@@ -9,8 +9,11 @@ export async function getUserCurrency(): Promise<Currency> {
     const res = await fetch('https://www.cloudflare.com/cdn-cgi/trace');
     const text = await res.text();
     const country = text.match(/loc=([A-Z]+)/)?.[1];
+    console.log('Detected country:', country);
+    console.log('Currency:', country === 'ID' ? 'IDR' : 'USD');
     return country === 'ID' ? 'IDR' : 'USD';
-  } catch {
+  } catch (err) {
+    console.log('Detection failed:', err);
     return 'USD';
   }
 }
