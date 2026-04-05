@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Sparkles, Target, Trophy, Zap, BookOpen, TrendingUp, Users, Award, ChevronRight, Star, Flame, Languages, Check, MessageCircle } from 'lucide-react';
-import { PromoDisplay } from '../Promo/PromoDisplay';
+import { Sparkles, Target, Trophy, Zap, BookOpen, TrendingUp, Users, Award, ChevronRight, Star, Flame, Languages, Check, MessageCircle, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { supabase } from '../../lib/supabase';
 import { getUserCurrency, formatPrice as formatCurrencyPrice, getCurrencyFlag, type Currency } from '../../lib/currency';
@@ -67,6 +66,117 @@ const STATS = [
   { value: '15', label: 'Top Universities', labelZh: '顶尖大学' },
 ];
 
+const SAMPLE_QUESTIONS = {
+  mathematics: {
+    chinese: '若 $2x + 5 = 13$，求 $x$ 的值。',
+    pinyin: 'Ruò $2x + 5 = 13$, qiú $x$ de zhí.',
+    english: 'If $2x + 5 = 13$, find the value of $x$.',
+    options: [
+      { key: 'A', chinese: '$x = 3$', pinyin: '$x = 3$', english: '$x = 3$' },
+      { key: 'B', chinese: '$x = 4$', pinyin: '$x = 4$', english: '$x = 4$' },
+      { key: 'C', chinese: '$x = 5$', pinyin: '$x = 5$', english: '$x = 5$' },
+      { key: 'D', chinese: '$x = 6$', pinyin: '$x = 6$', english: '$x = 6$' }
+    ],
+    correctAnswer: 'B',
+    explanation: {
+      chinese: '从两边减去5：$2x = 8$，然后除以2：$x = 4$',
+      pinyin: 'Cóng liǎng biān jiǎn qù 5: $2x = 8$, ránhòu chú yǐ 2: $x = 4$',
+      english: 'Subtract 5 from both sides: $2x = 8$, then divide by 2: $x = 4$'
+    },
+    category: 'Mathematics',
+    categoryZh: '数学'
+  },
+  chemistry: {
+    chinese: '水的化学式是什么？',
+    pinyin: 'Shuǐ de huàxué shì shì shénme?',
+    english: 'What is the chemical formula for water?',
+    options: [
+      { key: 'A', chinese: '$H_2O$', pinyin: '$H_2O$', english: '$H_2O$' },
+      { key: 'B', chinese: '$CO_2$', pinyin: '$CO_2$', english: '$CO_2$' },
+      { key: 'C', chinese: '$O_2$', pinyin: '$O_2$', english: '$O_2$' },
+      { key: 'D', chinese: '$H_2SO_4$', pinyin: '$H_2SO_4$', english: '$H_2SO_4$' }
+    ],
+    correctAnswer: 'A',
+    explanation: {
+      chinese: '水分子由两个氢原子和一个氧原子组成，因此化学式为 $H_2O$。',
+      pinyin: 'Shuǐ fènzǐ yóu liǎng gè qīng yuánzǐ hé yī gè yǎng yuánzǐ zǔchéng, yīncǐ huàxué shì wéi $H_2O$.',
+      english: 'A water molecule consists of two hydrogen atoms and one oxygen atom, hence the formula $H_2O$.'
+    },
+    category: 'Chemistry',
+    categoryZh: '化学'
+  },
+  physics: {
+    chinese: '光速在真空中约为多少？',
+    pinyin: 'Guāngsù zài zhēnkōng zhōng yuē wéi duōshǎo?',
+    english: 'What is the approximate speed of light in a vacuum?',
+    options: [
+      { key: 'A', chinese: '$3 \\times 10^8$ m/s', pinyin: '$3 \\times 10^8$ m/s', english: '$3 \\times 10^8$ m/s' },
+      { key: 'B', chinese: '$3 \\times 10^6$ m/s', pinyin: '$3 \\times 10^6$ m/s', english: '$3 \\times 10^6$ m/s' },
+      { key: 'C', chinese: '$3 \\times 10^{10}$ m/s', pinyin: '$3 \\times 10^{10}$ m/s', english: '$3 \\times 10^{10}$ m/s' },
+      { key: 'D', chinese: '$3 \\times 10^5$ m/s', pinyin: '$3 \\times 10^5$ m/s', english: '$3 \\times 10^5$ m/s' }
+    ],
+    correctAnswer: 'A',
+    explanation: {
+      chinese: '光在真空中的速度约为 $3 \\times 10^8$ 米每秒，这是物理学中的一个基本常数。',
+      pinyin: 'Guāng zài zhēnkōng zhōng de sùdù yuē wéi $3 \\times 10^8$ mǐ měi miǎo, zhè shì wùlǐxué zhōng de yī gè jīběn chángshù.',
+      english: 'The speed of light in a vacuum is approximately $3 \\times 10^8$ meters per second, a fundamental constant in physics.'
+    },
+    category: 'Physics',
+    categoryZh: '物理'
+  }
+};
+
+const FAQS = [
+  {
+    question: 'What is CSCA?',
+    questionZh: '什么是CSCA？',
+    answer: 'CSCA (China Scholarship Council Admission Test) is a standardized test required for international students applying to Chinese universities. It tests proficiency in Mathematics, Physics, and Chemistry.',
+    answerZh: 'CSCA（中国留学基金委入学考试）是国际学生申请中国大学所需的标准化考试。它测试数学、物理和化学方面的能力。'
+  },
+  {
+    question: 'How many free questions do I get?',
+    questionZh: '我能获得多少免费题目？',
+    answer: 'After registration, you receive 10 free practice questions to try our platform. These are carefully selected Easy-level questions to help you get started.',
+    answerZh: '注册后，您将获得10个免费练习题来试用我们的平台。这些是精心挑选的简单级别题目，帮助您入门。'
+  },
+  {
+    question: 'What makes CSCA Gateway different from other platforms?',
+    questionZh: 'CSCA Gateway与其他平台有什么不同？',
+    answer: 'We offer trilingual support (Chinese, Pinyin, English), real exam-pattern questions, gamified learning with XP and badges, detailed explanations, and flexible subscription packages.',
+    answerZh: '我们提供三语支持（中文、拼音、英文）、真实考试模式题目、带经验值和徽章的游戏化学习、详细解释和灵活的订阅套餐。'
+  },
+  {
+    question: 'Can I practice in English only or Chinese only?',
+    questionZh: '我可以只用英语或只用中文练习吗？',
+    answer: 'Yes! We offer separate packages for English-only (EN), Chinese with Pinyin (CN), or COMBO packages that give you access to both language modes.',
+    answerZh: '可以！我们提供英文版（EN）、中文拼音版（CN）或组合套餐，让您可以访问两种语言模式。'
+  },
+  {
+    question: 'How do I activate my subscription after payment?',
+    questionZh: '付款后如何激活我的订阅？',
+    answer: 'After making payment, contact our admin team via WhatsApp (+62 811 395 415) or Telegram (@cscagateway) with your payment proof. We will activate your account within 24 hours.',
+    answerZh: '付款后，请通过WhatsApp（+62 811 395 415）或Telegram（@cscagateway）联系我们的管理团队并提供付款证明。我们将在24小时内激活您的账户。'
+  },
+  {
+    question: 'What universities can I target with CSCA?',
+    questionZh: '通过CSCA我可以申请哪些大学？',
+    answer: 'Our platform helps you prepare for top Chinese universities including the C9 League (Tsinghua, Peking, Fudan, etc.) and prestigious C211 universities.',
+    answerZh: '我们的平台帮助您准备进入中国顶尖大学，包括C9联盟（清华、北大、复旦等）和著名的211工程大学。'
+  },
+  {
+    question: 'Are the questions updated for the latest curriculum?',
+    questionZh: '题目是否根据最新课程更新？',
+    answer: 'Yes! All questions are updated for the 2026 CSCA curriculum and match the latest exam patterns and difficulty levels.',
+    answerZh: '是的！所有题目都根据2026年CSCA课程更新，符合最新的考试模式和难度级别。'
+  },
+  {
+    question: 'Can I track my progress and performance?',
+    questionZh: '我可以追踪我的进度和表现吗？',
+    answer: 'Absolutely! Our platform provides detailed analytics, progress tracking, subject-wise performance breakdown, and gamification features like XP, streaks, and badges to keep you motivated.',
+    answerZh: '当然可以！我们的平台提供详细的分析、进度追踪、按科目划分的成绩明细，以及经验值、连胜和徽章等游戏化功能来保持您的学习动力。'
+  }
+];
+
 interface SubscriptionPackage {
   id: string;
   name: string;
@@ -90,6 +200,8 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [pricingTab, setPricingTab] = useState<'CN' | 'EN' | 'COMBO'>('CN');
   const [packages, setPackages] = useState<SubscriptionPackage[]>([]);
   const [currency, setCurrency] = useState<Currency>('USD');
+  const [selectedSampleSubject, setSelectedSampleSubject] = useState<'mathematics' | 'chemistry' | 'physics'>('mathematics');
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const { language, setLanguage } = useLanguage();
 
   const displayedUniversities = showAllUniversities
@@ -126,11 +238,11 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
   const getTierBadge = (tier: string, languageMode: string) => {
     if (languageMode === 'CN') {
-      return 'Soal Trilingual (ZH + Pinyin + EN)';
+      return language === 'en' ? 'Trilingual (ZH + Pinyin + EN)' : '三语题目（中文+拼音+英文）';
     } else if (languageMode === 'EN') {
       return 'English Only';
     } else if (languageMode === 'COMBO') {
-      return 'Hemat 5% + Akses CN & EN';
+      return language === 'en' ? 'Save 5% + Access CN & EN' : '节省5% + 访问中英文';
     }
     return '';
   };
@@ -138,7 +250,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const handleBuyNow = (pkg: SubscriptionPackage) => {
     const packageName = language === 'en' ? pkg.name : pkg.name_id;
     const priceStr = formatPrice(pkg);
-    const whatsappMessage = `Hi! Saya tertarik dengan paket ${packageName} (${getTierBadge(pkg.tier, pkg.language_mode)}) seharga ${priceStr}`;
+    const whatsappMessage = language === 'en'
+      ? `Hi! I'm interested in the ${packageName} package (${getTierBadge(pkg.tier, pkg.language_mode)}) for ${priceStr}`
+      : `您好！我对${packageName}套餐（${getTierBadge(pkg.tier, pkg.language_mode)}）感兴趣，价格为${priceStr}`;
     const whatsappUrl = `https://wa.me/62811395415?text=${encodeURIComponent(whatsappMessage)}`;
     window.open(whatsappUrl, '_blank');
   };
@@ -262,94 +376,27 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
               </button>
             </div>
 
-            {/* Trust Indicators */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-12 max-w-4xl mx-auto">
-              {STATS.map((stat, index) => (
-                <div key={index} className="text-center p-4 bg-white/80 backdrop-blur-sm rounded-xl border-2 border-[#D4AF37]/30 shadow-md">
-                  <div className="text-3xl font-bold bg-gradient-to-r from-[#C62828] to-[#D4AF37] bg-clip-text text-transparent">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-[#212121] mt-1 font-semibold">
-                    {language === 'en' ? stat.label : stat.labelZh}
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Sample Question Preview */}
-      <div className="py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">
-              {language === 'en' ? 'Try a Sample Question' : '尝试样题'}
-            </h2>
-            <p className="text-gray-600">
-              {language === 'en'
-                ? 'See the type of questions you\'ll practice with'
-                : '查看您将练习的题目类型'}
-            </p>
-          </div>
-
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 shadow-lg border-2 border-blue-200">
-            <div className="mb-6">
-              <div className="text-sm text-blue-600 font-medium mb-2">Sample Question - Algebra</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                If 2x + 5 = 13, what is the value of x?
-              </h3>
-            </div>
-
-            <div className="space-y-3 mb-6">
-              {[
-                { key: 'A', text: 'x = 3' },
-                { key: 'B', text: 'x = 4' },
-                { key: 'C', text: 'x = 5' },
-                { key: 'D', text: 'x = 6' }
-              ].map((option) => (
-                <div
-                  key={option.key}
-                  className="p-4 bg-white rounded-lg border-2 border-gray-200 cursor-not-allowed opacity-75"
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-700 flex items-center justify-center font-bold">
-                      {option.key}
-                    </div>
-                    <span className="text-gray-900">{option.text}</span>
-                  </div>
+      {/* Stats Section */}
+      <div className="py-12 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {STATS.map((stat, index) => (
+              <div key={index} className="text-center p-6 bg-gradient-to-br from-[#FFF8E7] to-[#F5E6CA] rounded-xl border-2 border-[#D4AF37]/30 shadow-md">
+                <div className="text-4xl font-bold bg-gradient-to-r from-[#C62828] to-[#D4AF37] bg-clip-text text-transparent">
+                  {stat.value}
                 </div>
-              ))}
-            </div>
-
-            <div className="relative bg-white rounded-lg p-6 border-2 border-blue-300">
-              <div className="absolute inset-0 bg-white/90 backdrop-blur-sm flex items-center justify-center rounded-lg z-10">
-                <div className="text-center px-6">
-                  <div className="text-2xl mb-2">🔒</div>
-                  <p className="text-gray-900 font-bold mb-1">
-                    {language === 'en' ? 'Login to check your answer' : '登录查看答案'}
-                  </p>
-                  <button
-                    onClick={() => onNavigate?.('register')}
-                    className="mt-3 px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-                  >
-                    {language === 'en' ? 'Get 10 Free Questions →' : '获得10个免费问题 →'}
-                  </button>
+                <div className="text-sm text-[#212121] mt-2 font-semibold">
+                  {language === 'en' ? stat.label : stat.labelZh}
                 </div>
               </div>
-              <div className="blur-sm select-none">
-                <p className="text-gray-700">
-                  <strong>Answer: B (x = 4)</strong><br/>
-                  Explanation: Subtract 5 from both sides: 2x = 8, then divide by 2: x = 4
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
-
-      {/* Promo Section */}
-      <PromoDisplay />
 
       {/* Universities List Section */}
       <div className="py-20" style={{ backgroundColor: '#FFF8E7' }}>
@@ -453,6 +500,320 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
         </div>
       </div>
 
+      {/* Sample Question Section */}
+      <div className="py-20 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-[#C62828] mb-4">
+              {language === 'en' ? 'Try a Sample Question' : '尝试样题'}
+            </h2>
+            <p className="text-xl text-[#8D6E63]">
+              {language === 'en'
+                ? 'Experience our trilingual learning approach'
+                : '体验我们的三语学习方法'}
+            </p>
+          </div>
+
+          {/* Subject Tabs */}
+          <div className="flex justify-center gap-3 mb-8">
+            {['mathematics', 'chemistry', 'physics'].map((subject) => (
+              <button
+                key={subject}
+                onClick={() => setSelectedSampleSubject(subject as typeof selectedSampleSubject)}
+                className={`px-6 py-3 rounded-xl font-semibold transition-all ${
+                  selectedSampleSubject === subject
+                    ? 'bg-[#C62828] text-white shadow-lg'
+                    : 'bg-gray-100 text-[#8D6E63] hover:bg-gray-200'
+                }`}
+              >
+                {language === 'en'
+                  ? SAMPLE_QUESTIONS[subject as keyof typeof SAMPLE_QUESTIONS].category
+                  : SAMPLE_QUESTIONS[subject as keyof typeof SAMPLE_QUESTIONS].categoryZh}
+              </button>
+            ))}
+          </div>
+
+          <div className="bg-gradient-to-br from-[#FFF8E7] to-[#F5E6CA] rounded-2xl p-8 shadow-xl border-2 border-[#D4AF37]/30">
+            {/* Question Text - Trilingual */}
+            <div className="mb-8 space-y-4">
+              <div className="p-4 bg-white rounded-xl">
+                <div className="text-xs font-semibold text-[#C62828] mb-2">中文 (Chinese)</div>
+                <div className="text-lg font-medium text-gray-900">
+                  {SAMPLE_QUESTIONS[selectedSampleSubject].chinese}
+                </div>
+              </div>
+              <div className="p-4 bg-white rounded-xl">
+                <div className="text-xs font-semibold text-[#D4AF37] mb-2">拼音 (Pinyin)</div>
+                <div className="text-lg italic text-gray-700">
+                  {SAMPLE_QUESTIONS[selectedSampleSubject].pinyin}
+                </div>
+              </div>
+              <div className="p-4 bg-white rounded-xl">
+                <div className="text-xs font-semibold text-blue-600 mb-2">English</div>
+                <div className="text-lg text-gray-900">
+                  {SAMPLE_QUESTIONS[selectedSampleSubject].english}
+                </div>
+              </div>
+            </div>
+
+            {/* Options */}
+            <div className="space-y-3 mb-6">
+              {SAMPLE_QUESTIONS[selectedSampleSubject].options.map((option) => (
+                <div
+                  key={option.key}
+                  className="p-4 bg-white rounded-xl border-2 border-gray-200 cursor-not-allowed opacity-75"
+                >
+                  <div className="grid grid-cols-1 gap-2">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center font-bold flex-shrink-0">
+                        {option.key}
+                      </div>
+                      <div className="text-sm text-gray-900">{option.chinese}</div>
+                    </div>
+                    <div className="ml-11 text-sm italic text-gray-600">{option.pinyin}</div>
+                    <div className="ml-11 text-sm text-gray-700">{option.english}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Blurred Explanation */}
+            <div className="relative bg-white rounded-xl p-6 border-2 border-[#D4AF37]">
+              <div className="absolute inset-0 bg-white/90 backdrop-blur-md flex items-center justify-center rounded-xl z-10">
+                <div className="text-center px-6">
+                  <div className="text-3xl mb-3">🔒</div>
+                  <p className="text-gray-900 font-bold text-lg mb-2">
+                    {language === 'en' ? 'Register to see the answer' : '注册查看答案'}
+                  </p>
+                  <button
+                    onClick={() => onNavigate?.('register')}
+                    className="mt-3 px-8 py-3 bg-[#C62828] text-white rounded-xl font-semibold hover:bg-[#A61F1F] transition-colors shadow-lg"
+                  >
+                    {language === 'en' ? 'Get 10 Free Questions →' : '获得10个免费问题 →'}
+                  </button>
+                </div>
+              </div>
+              <div className="blur-md select-none space-y-3">
+                <div className="font-bold text-green-700">
+                  {language === 'en' ? 'Correct Answer' : '正确答案'}: {SAMPLE_QUESTIONS[selectedSampleSubject].correctAnswer}
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-[#C62828] mb-1">中文解释:</div>
+                  <p className="text-gray-700">{SAMPLE_QUESTIONS[selectedSampleSubject].explanation.chinese}</p>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-[#D4AF37] mb-1">拼音解释:</div>
+                  <p className="text-gray-700 italic">{SAMPLE_QUESTIONS[selectedSampleSubject].explanation.pinyin}</p>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-blue-600 mb-1">English Explanation:</div>
+                  <p className="text-gray-700">{SAMPLE_QUESTIONS[selectedSampleSubject].explanation.english}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Gamification Preview */}
+      <div className="py-20" style={{ backgroundColor: '#FFF8E7' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-4 mb-12">
+            <h2 className="text-4xl font-bold text-[#C62828]">
+              {language === 'en' ? 'Make Learning Addictive' : '让学习充满乐趣'}
+            </h2>
+            <p className="text-xl text-[#8D6E63]">
+              {language === 'en'
+                ? 'Fun and motivating learning experience'
+                : '让学习变得有趣且充满动力'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
+              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
+                <Flame className="w-12 h-12 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-[#212121] mb-2">
+                {language === 'en' ? 'Streaks' : '连胜'}
+              </h3>
+              <p className="text-[#8D6E63]">
+                {language === 'en'
+                  ? 'Build daily study habits and never break the chain'
+                  : '养成每日学习习惯，保持连胜不间断'}
+              </p>
+            </div>
+
+            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
+              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
+                <Sparkles className="w-12 h-12 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-[#212121] mb-2">
+                {language === 'en' ? 'XP Points' : '经验值'}
+              </h3>
+              <p className="text-[#8D6E63]">
+                {language === 'en'
+                  ? 'Level up as you master more questions and topics'
+                  : '掌握更多题目和主题，提升等级'}
+              </p>
+            </div>
+
+            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
+              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
+                <Award className="w-12 h-12 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-[#212121] mb-2">
+                {language === 'en' ? 'Badges' : '徽章'}
+              </h3>
+              <p className="text-[#8D6E63]">
+                {language === 'en'
+                  ? 'Unlock achievements and show off your progress'
+                  : '解锁成就，展示你的进步'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Testimonials Section */}
+      <div className="py-20 bg-gradient-to-br from-[#F5E6CA] to-[#FFF8E7]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-4 mb-16">
+            <h2 className="text-4xl font-bold text-[#C62828]">
+              {language === 'en' ? 'Success Stories from Around the World' : '来自世界各地的成功故事'}
+            </h2>
+            <p className="text-xl text-[#8D6E63]">
+              {language === 'en'
+                ? 'Real students, real results, real universities'
+                : '真实学生，真实成绩，真实大学'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+            {[
+              {
+                name: 'Rizky Aditya Putra',
+                country: 'Indonesia',
+                flag: '🇮🇩',
+                score: 91,
+                subject: 'Mathematics',
+                subjectZh: '数学',
+                quote: 'Questions are very similar to real CSCA exam. Accepted at Fudan University for Chemical Engineering!',
+                quoteZh: '题目与真实CSCA考试非常相似。被复旦大学化学工程专业录取！'
+              },
+              {
+                name: 'Keisha Ramadhani',
+                country: 'Indonesia',
+                flag: '🇮🇩',
+                score: 87,
+                subject: 'Chemistry',
+                subjectZh: '化学',
+                quote: 'Best platform for CSCA preparation! Bilingual explanations really helped me understand the questions.',
+                quoteZh: 'CSCA备考的最佳平台！双语解释真的帮助我理解题目。'
+              },
+              {
+                name: 'Nathan Wijaya',
+                country: 'Indonesia',
+                flag: '🇮🇩',
+                score: 85,
+                subject: 'Physics',
+                subjectZh: '物理',
+                quote: 'Thanks to CSCA Gateway I got into Tsinghua University. 3 weeks of practice, amazing results!',
+                quoteZh: '多亏了CSCA Gateway，我进入了清华大学。三周的练习，成绩惊人！'
+              },
+              {
+                name: 'Nguyen Van An',
+                country: 'Vietnam',
+                flag: '🇻🇳',
+                score: 89,
+                subject: 'Mathematics',
+                subjectZh: '数学',
+                quote: 'CSCA Gateway helped me score top 5% in my batch. The bilingual explanations are perfect!',
+                quoteZh: 'CSCA Gateway帮助我在同批次中取得前5%的成绩。双语解释非常完美！'
+              },
+              {
+                name: 'Muhammad Bilal',
+                country: 'Pakistan',
+                flag: '🇵🇰',
+                score: 83,
+                subject: 'Physics',
+                subjectZh: '物理',
+                quote: 'Best platform for CSCA prep. Practiced 3 weeks and passed on first attempt at Peking University.',
+                quoteZh: 'CSCA备考的最佳平台。练习三周，第一次尝试就通过了北京大学的考试。'
+              },
+              {
+                name: 'Somchai Wipawan',
+                country: 'Thailand',
+                flag: '🇹🇭',
+                score: 86,
+                subject: 'Chemistry',
+                subjectZh: '化学',
+                quote: 'The topic distribution matches exactly what came out in the real CSCA exam. Highly recommend!',
+                quoteZh: '主题分布与真实CSCA考试完全匹配。强烈推荐！'
+              },
+              {
+                name: 'Chukwuemeka Obi',
+                country: 'Nigeria',
+                flag: '🇳🇬',
+                score: 78,
+                subject: 'Physics',
+                subjectZh: '物理',
+                quote: 'Affordable and effective. Much better than expensive tutoring centers. Got into BUCT!',
+                quoteZh: '价格实惠且有效。比昂贵的辅导中心好得多。被北京化工大学录取了！'
+              }
+            ].map((testimonial, index) => (
+              <div
+                key={index}
+                className="bg-white rounded-2xl p-6 border-2 border-[#D4AF37]/30 hover:border-[#D4AF37] hover:shadow-xl hover:shadow-[#D4AF37]/20 transition-all duration-300 flex flex-col"
+              >
+                <div className="flex flex-col items-center mb-4">
+                  <img
+                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${testimonial.name}`}
+                    alt={testimonial.name}
+                    className="w-20 h-20 rounded-full mb-3 border-4 border-[#D4AF37]/30"
+                  />
+                  <h3 className="font-bold text-[#212121] text-center">{testimonial.name}</h3>
+                  <div className="flex items-center gap-1 text-sm text-[#8D6E63] mt-1">
+                    <span>{testimonial.flag}</span>
+                    <span>{testimonial.country}</span>
+                  </div>
+                </div>
+
+                <div className="flex justify-center gap-1 mb-3">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap gap-2 justify-center mb-4">
+                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+                    {language === 'en' ? 'Score' : '分数'}: {testimonial.score}/100
+                  </span>
+                  <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">
+                    {language === 'en' ? testimonial.subject : testimonial.subjectZh}
+                  </span>
+                </div>
+
+                <p className="text-[#8D6E63] italic text-sm leading-relaxed text-center flex-grow">
+                  "{language === 'en' ? testimonial.quote : testimonial.quoteZh}"
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center p-6 bg-white/80 backdrop-blur-sm rounded-2xl border-2 border-[#D4AF37]/30 max-w-4xl mx-auto">
+            <div className="flex items-center justify-center gap-3 text-[#8D6E63]">
+              <span className="text-2xl">🌍</span>
+              <p className="text-lg font-medium">
+                {language === 'en'
+                  ? 'Trusted by students from 10+ countries including Indonesia, Vietnam, Pakistan, Thailand, Nigeria and more.'
+                  : '受到来自印度尼西亚、越南、巴基斯坦、泰国、尼日利亚等10多个国家学生的信赖。'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Pricing Section */}
       <div className="py-20" style={{ backgroundColor: '#FFFFFF' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -547,14 +908,14 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
                 {pkg.tier === 'serius' && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                     <div className="px-4 py-1 bg-[#D4AF37] text-white rounded-full text-sm font-bold shadow-lg">
-                      Terpopuler
+                      {language === 'en' ? 'Most Popular' : '最受欢迎'}
                     </div>
                   </div>
                 )}
                 {pkg.tier === 'lifetime' && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                     <div className="px-4 py-1 bg-[#C62828] text-white rounded-full text-sm font-bold shadow-lg">
-                      Best Value
+                      {language === 'en' ? 'Best Value' : '最超值'}
                     </div>
                   </div>
                 )}
@@ -619,7 +980,7 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
                   }`}
                 >
                   <MessageCircle className="w-5 h-5" />
-                  <span>Beli Sekarang</span>
+                  <span>{language === 'en' ? 'Buy Now' : '立即购买'}</span>
                 </button>
               </div>
             ))}
@@ -633,201 +994,48 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
         </div>
       </div>
 
-      {/* Gamification Preview */}
+      {/* FAQ Section */}
       <div className="py-20" style={{ backgroundColor: '#FFF8E7' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-4 mb-12">
-            <h2 className="text-4xl font-bold text-[#C62828]">
-              {language === 'en' ? 'Make Learning Addictive' : '让学习充满乐趣'}
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-[#C62828] mb-4">
+              {language === 'en' ? 'Frequently Asked Questions' : '常见问题'}
             </h2>
             <p className="text-xl text-[#8D6E63]">
               {language === 'en'
-                ? 'Fun and motivating learning experience'
-                : '让学习变得有趣且充满动力'}
+                ? 'Everything you need to know about CSCA Gateway'
+                : '关于CSCA Gateway您需要了解的一切'}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
-              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
-                <Flame className="w-12 h-12 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-[#212121] mb-2">
-                {language === 'en' ? 'Streaks' : '连胜'}
-              </h3>
-              <p className="text-[#8D6E63]">
-                {language === 'en'
-                  ? 'Build daily study habits and never break the chain'
-                  : '养成每日学习习惯，保持连胜不间断'}
-              </p>
-            </div>
-
-            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
-              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
-                <Sparkles className="w-12 h-12 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-[#212121] mb-2">
-                {language === 'en' ? 'XP Points' : '经验值'}
-              </h3>
-              <p className="text-[#8D6E63]">
-                {language === 'en'
-                  ? 'Level up as you master more questions and topics'
-                  : '掌握更多题目和主题，提升等级'}
-              </p>
-            </div>
-
-            <div className="text-center p-8 bg-white rounded-2xl border-2 border-[#D4AF37]">
-              <div className="inline-flex p-4 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl mb-4">
-                <Award className="w-12 h-12 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-[#212121] mb-2">
-                {language === 'en' ? 'Badges' : '徽章'}
-              </h3>
-              <p className="text-[#8D6E63]">
-                {language === 'en'
-                  ? 'Unlock achievements and show off your progress'
-                  : '解锁成就，展示你的进步'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Testimonials Section */}
-      <div className="py-20 bg-gradient-to-br from-[#F5E6CA] to-[#FFF8E7]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-4 mb-16">
-            <h2 className="text-4xl font-bold text-[#C62828]">
-              {language === 'en' ? 'Success Stories from Around the World' : '来自世界各地的成功故事'}
-            </h2>
-            <p className="text-xl text-[#8D6E63]">
-              {language === 'en'
-                ? 'Real students, real results, real universities'
-                : '真实学生，真实成绩，真实大学'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
-            {[
-              {
-                name: 'Rizky Aditya Putra',
-                country: 'Indonesia',
-                flag: '🇮🇩',
-                score: 91,
-                subject: 'Mathematics',
-                subjectZh: '数学',
-                quote: 'Soalnya sangat mirip ujian CSCA asli. Diterima di Fudan University jurusan Chemical Engineering!',
-                quoteEn: 'Questions are very similar to real CSCA exam. Accepted at Fudan University for Chemical Engineering!'
-              },
-              {
-                name: 'Keisha Ramadhani',
-                country: 'Indonesia',
-                flag: '🇮🇩',
-                score: 87,
-                subject: 'Chemistry',
-                subjectZh: '化学',
-                quote: 'Platform terbaik untuk persiapan CSCA! Penjelasan bilingual sangat membantu saya memahami soal.',
-                quoteEn: 'Best platform for CSCA preparation! Bilingual explanations really helped me understand the questions.'
-              },
-              {
-                name: 'Nathan Wijaya',
-                country: 'Indonesia',
-                flag: '🇮🇩',
-                score: 85,
-                subject: 'Physics',
-                subjectZh: '物理',
-                quote: 'Berkat CSCA Gateway saya lolos ke Tsinghua University. Latihan 3 minggu, hasilnya luar biasa!',
-                quoteEn: 'Thanks to CSCA Gateway I got into Tsinghua University. 3 weeks of practice, amazing results!'
-              },
-              {
-                name: 'Nguyen Van An',
-                country: 'Vietnam',
-                flag: '🇻🇳',
-                score: 89,
-                subject: 'Mathematics',
-                subjectZh: '数学',
-                quote: 'CSCA Gateway helped me score top 5% in my batch. The bilingual explanations are perfect!',
-                quoteEn: 'CSCA Gateway helped me score top 5% in my batch. The bilingual explanations are perfect!'
-              },
-              {
-                name: 'Muhammad Bilal',
-                country: 'Pakistan',
-                flag: '🇵🇰',
-                score: 83,
-                subject: 'Physics',
-                subjectZh: '物理',
-                quote: 'Best platform for CSCA prep. Practiced 3 weeks and passed on first attempt at Peking University.',
-                quoteEn: 'Best platform for CSCA prep. Practiced 3 weeks and passed on first attempt at Peking University.'
-              },
-              {
-                name: 'Somchai Wipawan',
-                country: 'Thailand',
-                flag: '🇹🇭',
-                score: 86,
-                subject: 'Chemistry',
-                subjectZh: '化学',
-                quote: 'The topic distribution matches exactly what came out in the real CSCA exam. Highly recommend!',
-                quoteEn: 'The topic distribution matches exactly what came out in the real CSCA exam. Highly recommend!'
-              },
-              {
-                name: 'Chukwuemeka Obi',
-                country: 'Nigeria',
-                flag: '🇳🇬',
-                score: 78,
-                subject: 'Physics',
-                subjectZh: '物理',
-                quote: 'Affordable and effective. Much better than expensive tutoring centers. Got into BUCT!',
-                quoteEn: 'Affordable and effective. Much better than expensive tutoring centers. Got into BUCT!'
-              }
-            ].map((testimonial, index) => (
+          <div className="space-y-4">
+            {FAQS.map((faq, index) => (
               <div
                 key={index}
-                className="bg-white rounded-2xl p-6 border-2 border-[#D4AF37]/30 hover:border-[#D4AF37] hover:shadow-xl hover:shadow-[#D4AF37]/20 transition-all duration-300 flex flex-col"
+                className="bg-white rounded-xl border-2 border-[#D4AF37]/30 overflow-hidden hover:border-[#D4AF37] transition-all"
               >
-                <div className="flex flex-col items-center mb-4">
-                  <img
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${testimonial.name}`}
-                    alt={testimonial.name}
-                    className="w-20 h-20 rounded-full mb-3 border-4 border-[#D4AF37]/30"
+                <button
+                  onClick={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
+                  className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+                >
+                  <span className="font-semibold text-[#212121] text-lg pr-4">
+                    {language === 'en' ? faq.question : faq.questionZh}
+                  </span>
+                  <ChevronDown
+                    className={`w-6 h-6 text-[#C62828] flex-shrink-0 transition-transform ${
+                      openFaqIndex === index ? 'rotate-180' : ''
+                    }`}
                   />
-                  <h3 className="font-bold text-[#212121] text-center">{testimonial.name}</h3>
-                  <div className="flex items-center gap-1 text-sm text-[#8D6E63] mt-1">
-                    <span>{testimonial.flag}</span>
-                    <span>{testimonial.country}</span>
+                </button>
+                {openFaqIndex === index && (
+                  <div className="px-6 pb-5 pt-2">
+                    <p className="text-[#8D6E63] leading-relaxed">
+                      {language === 'en' ? faq.answer : faq.answerZh}
+                    </p>
                   </div>
-                </div>
-
-                <div className="flex justify-center gap-1 mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 text-[#D4AF37] fill-[#D4AF37]" />
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-2 justify-center mb-4">
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
-                    {language === 'en' ? 'Score' : '分数'}: {testimonial.score}/100
-                  </span>
-                  <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">
-                    {language === 'en' ? testimonial.subject : testimonial.subjectZh}
-                  </span>
-                </div>
-
-                <p className="text-[#8D6E63] italic text-sm leading-relaxed text-center flex-grow">
-                  "{language === 'en' ? testimonial.quoteEn : testimonial.quote}"
-                </p>
+                )}
               </div>
             ))}
-          </div>
-
-          <div className="text-center p-6 bg-white/80 backdrop-blur-sm rounded-2xl border-2 border-[#D4AF37]/30 max-w-4xl mx-auto">
-            <div className="flex items-center justify-center gap-3 text-[#8D6E63]">
-              <span className="text-2xl">🌍</span>
-              <p className="text-lg font-medium">
-                {language === 'en'
-                  ? 'Trusted by students from 10+ countries including Indonesia, Vietnam, Pakistan, Thailand, Nigeria and more.'
-                  : '受到来自印度尼西亚、越南、巴基斯坦、泰国、尼日利亚等10多个国家学生的信赖。'}
-              </p>
-            </div>
           </div>
         </div>
       </div>
@@ -864,13 +1072,35 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
       {/* Footer */}
       <div className="py-12 bg-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-blue-400" />
-              <span className="text-white font-semibold text-lg">CSCA Prep Platform</span>
+          <div className="flex flex-col items-center gap-6 text-center">
+            <div className="flex items-center gap-3">
+              <BookOpen className="w-8 h-8 text-[#D4AF37]" />
+              <span className="text-white font-bold text-2xl">CSCA Gateway</span>
             </div>
-            <div className="text-gray-400 text-sm">
-              © 2024 CSCA Prep. Helping students reach their potential.
+
+            <div className="flex flex-wrap justify-center gap-6 text-gray-400 text-sm">
+              <a href="#" className="hover:text-white transition-colors">
+                {language === 'en' ? 'Privacy Policy' : '隐私政策'}
+              </a>
+              <a href="#" className="hover:text-white transition-colors">
+                {language === 'en' ? 'Terms of Service' : '服务条款'}
+              </a>
+              <a href="#" className="hover:text-white transition-colors">
+                {language === 'en' ? 'Refund Policy' : '退款政策'}
+              </a>
+              <a href="#" className="hover:text-white transition-colors">
+                {language === 'en' ? 'Contact Us' : '联系我们'}
+              </a>
+            </div>
+
+            <div className="text-gray-500 text-sm">
+              © 2026 CSCA Gateway. {language === 'en' ? 'All rights reserved.' : '版权所有。'}
+            </div>
+
+            <div className="flex items-center gap-3 text-gray-400 text-sm">
+              <span>WhatsApp: +62 811 395 415</span>
+              <span>•</span>
+              <span>Telegram: @cscagateway</span>
             </div>
           </div>
         </div>
