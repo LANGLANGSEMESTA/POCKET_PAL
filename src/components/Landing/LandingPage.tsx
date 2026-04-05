@@ -229,7 +229,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   const fetchPackages = async () => {
     const { data, error } = await supabase
       .from('subscription_packages')
-      .select('id, name, name_id, description, description_id, price, price_usd, original_price, language_mode, tier, sessions_per_subject, duration_days, is_active, display_order, is_popular')
+      .select('id, name, name_id, description, description_id, price_idr, price_usd, language_mode, tier, sessions_per_subject, duration_days, is_active, display_order')
       .eq('is_active', true)
       .order('display_order');
 
