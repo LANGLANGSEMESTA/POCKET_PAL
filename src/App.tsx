@@ -18,6 +18,7 @@ import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
 import { ReferralDashboard } from './components/Referral/ReferralDashboard';
 import LanguageSettings from './components/Settings/LanguageSettings';
 import { FreePracticeMode } from './components/FreeTrial/FreePracticeMode';
+import { FloatingContact } from './components/Contact/FloatingContact';
 
 type AppView = 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password' | 'dashboard' | 'exam' | 'results' | 'admin' | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary' | 'languages' | 'referrals' | 'free-practice';
 
@@ -230,6 +231,7 @@ function App() {
   return (
     <AuthProvider>
       <AppContent />
+      <FloatingContact />
     </AuthProvider>
   );
 }

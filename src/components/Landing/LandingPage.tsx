@@ -3,6 +3,7 @@ import { Sparkles, Target, Trophy, Zap, BookOpen, TrendingUp, Users, Award, Chev
 import { PromoDisplay } from '../Promo/PromoDisplay';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { supabase } from '../../lib/supabase';
+import { getUserCurrency, formatPrice as formatCurrencyPrice, getCurrencyFlag, type Currency } from '../../lib/currency';
 
 interface LandingPageProps {
   onNavigate?: (view: 'login' | 'register' | 'free-practice') => void;
@@ -73,6 +74,7 @@ interface SubscriptionPackage {
   description: string | null;
   description_id: string | null;
   price: number;
+  price_usd: number;
   original_price: number | null;
   language_mode: 'CN' | 'EN' | 'COMBO';
   tier: 'starter' | 'serius' | 'full_prep' | 'lifetime';
@@ -80,12 +82,14 @@ interface SubscriptionPackage {
   duration_days: number | null;
   is_active: boolean;
   display_order: number;
+  is_popular: boolean;
 }
 
 export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [showAllUniversities, setShowAllUniversities] = useState(false);
   const [pricingTab, setPricingTab] = useState<'CN' | 'EN' | 'COMBO'>('CN');
   const [packages, setPackages] = useState<SubscriptionPackage[]>([]);
+  const [currency, setCurrency] = useState<Currency>('USD');
   const { language, setLanguage } = useLanguage();
 
   const displayedUniversities = showAllUniversities
@@ -94,7 +98,13 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
   useEffect(() => {
     fetchPackages();
+    detectCurrency();
   }, []);
+
+  const detectCurrency = async () => {
+    const detectedCurrency = await getUserCurrency();
+    setCurrency(detectedCurrency);
+  };
 
   const fetchPackages = async () => {
     const { data, error } = await supabase
@@ -110,8 +120,8 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
   const filteredPackages = packages.filter(pkg => pkg.language_mode === pricingTab);
 
-  const formatPrice = (price: number) => {
-    return `Rp ${price.toLocaleString('id-ID')}`;
+  const formatPrice = (pkg: SubscriptionPackage) => {
+    return formatCurrencyPrice(pkg.price, pkg.price_usd, currency);
   };
 
   const getTierBadge = (tier: string, languageMode: string) => {
@@ -127,8 +137,9 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
   const handleBuyNow = (pkg: SubscriptionPackage) => {
     const packageName = language === 'en' ? pkg.name : pkg.name_id;
-    const whatsappMessage = `Hi! Saya tertarik dengan paket ${packageName} (${getTierBadge(pkg.tier, pkg.language_mode)}) seharga ${formatPrice(pkg.price)}`;
-    const whatsappUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(whatsappMessage)}`;
+    const priceStr = formatPrice(pkg);
+    const whatsappMessage = `Hi! Saya tertarik dengan paket ${packageName} (${getTierBadge(pkg.tier, pkg.language_mode)}) seharga ${priceStr}`;
+    const whatsappUrl = `https://wa.me/62811395415?text=${encodeURIComponent(whatsappMessage)}`;
     window.open(whatsappUrl, '_blank');
   };
 
@@ -457,7 +468,7 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
           </div>
 
           {/* Pricing Tabs */}
-          <div className="flex justify-center mb-12">
+          <div className="flex flex-col items-center gap-4 mb-12">
             <div className="inline-flex bg-gray-100 rounded-full p-1 gap-1">
               <button
                 onClick={() => setPricingTab('CN')}
@@ -489,6 +500,33 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
               >
                 COMBO
               </button>
+            </div>
+
+            {/* Currency Toggle */}
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-gray-600">💰 Showing prices in:</span>
+              <div className="inline-flex bg-white rounded-full border-2 border-gray-300 p-0.5">
+                <button
+                  onClick={() => setCurrency('IDR')}
+                  className={`px-4 py-1.5 rounded-full font-semibold transition-all ${
+                    currency === 'IDR'
+                      ? 'bg-[#C62828] text-white'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  IDR {getCurrencyFlag('IDR')}
+                </button>
+                <button
+                  onClick={() => setCurrency('USD')}
+                  className={`px-4 py-1.5 rounded-full font-semibold transition-all ${
+                    currency === 'USD'
+                      ? 'bg-[#C62828] text-white'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  USD {getCurrencyFlag('USD')}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -536,11 +574,11 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
                 {/* Price */}
                 <div className="mb-4">
                   <div className="text-3xl font-bold text-[#C62828]">
-                    {formatPrice(pkg.price)}
+                    {formatPrice(pkg)}
                   </div>
                   {pkg.original_price && (
                     <div className="text-sm text-gray-500 line-through">
-                      {formatPrice(pkg.original_price)}
+                      {formatCurrencyPrice(pkg.original_price, pkg.original_price / 15700, currency)}
                     </div>
                   )}
                 </div>

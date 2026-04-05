@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import { claimCoupon, getUserCoupons, calculateDiscountedPrice } from '../../lib/coupon';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { getUserCurrency, type Currency } from '../../lib/currency';
 
 interface SubscriptionPackage {
   id: string;
@@ -45,7 +46,7 @@ export function PaymentModal({ set, onClose, onSuccess }: PaymentModalProps) {
   const [showManualPayment, setShowManualPayment] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'bank_transfer' | 'e_wallet' | 'other'>('bank_transfer');
   const [paymentNotes, setPaymentNotes] = useState('');
-  const [selectedCurrency, setSelectedCurrency] = useState<'USD' | 'IDR'>('IDR');
+  const [selectedCurrency, setSelectedCurrency] = useState<Currency>('USD');
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<{ discount: number; code: string } | null>(null);
   const [couponError, setCouponError] = useState('');
@@ -56,7 +57,13 @@ export function PaymentModal({ set, onClose, onSuccess }: PaymentModalProps) {
   useEffect(() => {
     checkPurchaseEligibility();
     fetchPackages();
+    detectCurrency();
   }, [user, set]);
+
+  const detectCurrency = async () => {
+    const detectedCurrency = await getUserCurrency();
+    setSelectedCurrency(detectedCurrency);
+  };
 
   const fetchPackages = async () => {
     try {
