@@ -6,11 +6,11 @@ export type Currency = 'IDR' | 'USD';
  */
 export async function getUserCurrency(): Promise<Currency> {
   try {
-    const res = await fetch('https://ipapi.co/json/');
-    const data = await res.json();
-    return data.country_code === 'ID' ? 'IDR' : 'USD';
-  } catch (error) {
-    console.log('Currency detection failed, defaulting to USD');
+    const res = await fetch('https://www.cloudflare.com/cdn-cgi/trace');
+    const text = await res.text();
+    const country = text.match(/loc=([A-Z]+)/)?.[1];
+    return country === 'ID' ? 'IDR' : 'USD';
+  } catch {
     return 'USD';
   }
 }
