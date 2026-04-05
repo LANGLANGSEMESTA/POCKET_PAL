@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Sparkles, Target, Trophy, Zap, BookOpen, TrendingUp, Users, Award, ChevronRight, Star, Flame, Languages, Check, MessageCircle, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { supabase } from '../../lib/supabase';
-import { getUserCurrency, formatPrice as formatCurrencyPrice, getCurrencyFlag, type Currency } from '../../lib/currency';
+import { formatPrice as formatCurrencyPrice, getCurrencyFlag, type Currency } from '../../lib/currency';
 
 interface LandingPageProps {
   onNavigate?: (view: 'login' | 'register' | 'free-practice') => void;
@@ -221,8 +221,17 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
   }, [pricingTab]);
 
   const detectCurrency = async () => {
-    const detectedCurrency = await getUserCurrency();
-    setCurrency(detectedCurrency);
+    console.log('detectCurrency called');
+    try {
+      const res = await fetch('https://www.cloudflare.com/cdn-cgi/trace');
+      const text = await res.text();
+      const country = text.match(/loc=([A-Z]+)/)?.[1];
+      console.log('Country detected:', country);
+      setCurrency(country === 'ID' ? 'IDR' : 'USD');
+    } catch (err) {
+      console.log('Detection error:', err);
+      setCurrency('USD');
+    }
   };
 
   const fetchPackages = async () => {
