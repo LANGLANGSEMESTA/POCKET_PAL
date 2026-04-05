@@ -12,6 +12,11 @@ interface UserProfile {
   avg_score?: number;
   is_banned?: boolean;
   is_admin?: boolean;
+  package_name?: string;
+  language_mode?: string;
+  sessions_remaining?: number;
+  expires_at?: string | null;
+  free_questions_used?: number;
 }
 
 export function UserManagement() {
@@ -54,7 +59,24 @@ export function UserManagement() {
         .from('admin_users')
         .select('user_id');
 
+      const { data: subscriptions } = await supabase
+        .from('user_subscriptions')
+        .select('user_id, language_mode, sessions_remaining, expires_at, subscription_packages(name)')
+        .eq('status', 'active');
+
       const adminUserIds = new Set(adminUsers?.map(a => a.user_id) || []);
+
+      const subscriptionMap = new Map(
+        subscriptions?.map(sub => [
+          sub.user_id,
+          {
+            package_name: (sub.subscription_packages as any)?.name || 'Unknown',
+            language_mode: sub.language_mode,
+            sessions_remaining: sub.sessions_remaining,
+            expires_at: sub.expires_at
+          }
+        ]) || []
+      );
 
       const userStats = sessions?.reduce((acc: any, session) => {
         if (!acc[session.user_id]) {
@@ -67,6 +89,7 @@ export function UserManagement() {
 
       const enrichedUsers = profiles?.map(profile => {
         const stats = userStats?.[profile.id];
+        const subscription = subscriptionMap.get(profile.id);
         return {
           id: profile.id,
           email: profile.email || '',
@@ -76,6 +99,11 @@ export function UserManagement() {
           avg_score: stats ? stats.total / stats.count : 0,
           is_banned: false,
           is_admin: adminUserIds.has(profile.id),
+          package_name: subscription?.package_name,
+          language_mode: subscription?.language_mode,
+          sessions_remaining: subscription?.sessions_remaining,
+          expires_at: subscription?.expires_at,
+          free_questions_used: profile.free_questions_used || 0,
         };
       }) || [];
 
@@ -237,14 +265,14 @@ export function UserManagement() {
           <table className="w-full">
             <thead>
               <tr className="bg-gray-100 border-b-2 border-gray-300">
-                <th className="text-left p-4 font-bold text-gray-700">User</th>
-                <th className="text-left p-4 font-bold text-gray-700">Email</th>
-                <th className="text-left p-4 font-bold text-gray-700">Joined</th>
-                <th className="text-center p-4 font-bold text-gray-700">Sessions</th>
-                <th className="text-center p-4 font-bold text-gray-700">Avg Score</th>
-                <th className="text-center p-4 font-bold text-gray-700">Role</th>
-                <th className="text-center p-4 font-bold text-gray-700">Status</th>
-                <th className="text-center p-4 font-bold text-gray-700">Actions</th>
+                <th className="text-left p-3 font-bold text-gray-700 text-sm">Name</th>
+                <th className="text-left p-3 font-bold text-gray-700 text-sm">Email</th>
+                <th className="text-left p-3 font-bold text-gray-700 text-sm">Package</th>
+                <th className="text-center p-3 font-bold text-gray-700 text-sm">Mode</th>
+                <th className="text-center p-3 font-bold text-gray-700 text-sm">Sessions Left</th>
+                <th className="text-center p-3 font-bold text-gray-700 text-sm">Expires</th>
+                <th className="text-center p-3 font-bold text-gray-700 text-sm">Role</th>
+                <th className="text-center p-3 font-bold text-gray-700 text-sm">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -255,63 +283,82 @@ export function UserManagement() {
                   animate={{ opacity: 1 }}
                   className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
                 >
-                  <td className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-[#1a365d] rounded-full flex items-center justify-center text-white font-bold">
+                  <td className="p-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-[#1a365d] rounded-full flex items-center justify-center text-white font-bold text-sm">
                         {user.full_name.charAt(0).toUpperCase()}
                       </div>
-                      <span className="font-semibold text-gray-900">{user.full_name}</span>
+                      <span className="font-semibold text-gray-900 text-sm">{user.full_name}</span>
                     </div>
                   </td>
-                  <td className="p-4 text-gray-700">
-                    <div className="flex items-center gap-2">
-                      <Mail className="w-4 h-4 text-gray-400" />
+                  <td className="p-3 text-gray-700 text-sm">
+                    <div className="flex items-center gap-1">
+                      <Mail className="w-3 h-3 text-gray-400" />
                       {user.email}
                     </div>
                   </td>
-                  <td className="p-4 text-gray-600">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-gray-400" />
-                      {new Date(user.created_at).toLocaleDateString()}
-                    </div>
-                  </td>
-                  <td className="p-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-blue-500" />
-                      <span className="font-semibold text-gray-900">{user.total_sessions}</span>
-                    </div>
-                  </td>
-                  <td className="p-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <Award className="w-4 h-4 text-yellow-500" />
-                      <span className="font-semibold text-gray-900">
-                        {user.avg_score ? user.avg_score.toFixed(1) : '0.0'}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="p-4 text-center">
-                    {user.is_admin ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
-                        <Shield className="w-4 h-4" />
-                        Admin
-                      </span>
+                  <td className="p-3 text-sm">
+                    {user.package_name ? (
+                      <span className="font-medium text-gray-900">{user.package_name}</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-semibold">
-                        <User className="w-4 h-4" />
-                        User
+                      <span className="text-gray-500">
+                        Free: {user.free_questions_used || 0}/10
                       </span>
                     )}
                   </td>
-                  <td className="p-4 text-center">
-                    {user.is_banned ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-semibold">
-                        <Ban className="w-4 h-4" />
-                        Banned
+                  <td className="p-3 text-center text-sm">
+                    {user.language_mode ? (
+                      <span className={`px-2 py-1 rounded text-xs font-bold ${
+                        user.language_mode === 'CN'
+                          ? 'bg-red-100 text-red-800'
+                          : user.language_mode === 'EN'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-purple-100 text-purple-800'
+                      }`}>
+                        {user.language_mode}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">
-                        <CheckCircle className="w-4 h-4" />
-                        Active
+                      <span className="text-gray-400 text-xs">-</span>
+                    )}
+                  </td>
+                  <td className="p-3 text-center text-sm">
+                    {user.sessions_remaining !== undefined ? (
+                      <span className={`font-bold ${
+                        user.sessions_remaining === 9999
+                          ? 'text-green-600'
+                          : user.sessions_remaining > 5
+                          ? 'text-blue-600'
+                          : user.sessions_remaining > 0
+                          ? 'text-yellow-600'
+                          : 'text-red-600'
+                      }`}>
+                        {user.sessions_remaining === 9999 ? '∞' : user.sessions_remaining}
+                      </span>
+                    ) : (
+                      <span className="text-gray-400 text-xs">-</span>
+                    )}
+                  </td>
+                  <td className="p-3 text-center text-sm">
+                    {user.expires_at ? (
+                      <span className="text-gray-600">
+                        {new Date(user.expires_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
+                      </span>
+                    ) : user.package_name ? (
+                      <span className="text-green-600 font-medium">Never</span>
+                    ) : (
+                      <span className="text-gray-400 text-xs">-</span>
+                    )}
+                  </td>
+                  <td className="p-3 text-center">
+                    {user.is_admin ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">
+                        <Shield className="w-3 h-3" />
+                        Admin
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold">
+                        <User className="w-3 h-3" />
+                        User
                       </span>
                     )}
                   </td>
