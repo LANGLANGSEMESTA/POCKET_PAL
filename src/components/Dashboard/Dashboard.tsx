@@ -10,6 +10,7 @@ import { PaymentModal } from '../Payment/PaymentModal';
 import UserProfile from '../Profile/UserProfile';
 import { useGamification } from '../../hooks/useGamification';
 import { updateStreak } from '../../lib/gamification';
+import { getFreeQuestionsStatus } from '../../lib/freeTrialAccess';
 import { BookOpen, Clock, Lock, Trophy, LogOut, BarChart3, Calculator, Atom, FlaskConical, Shield, Gift, Languages, Library, CircleUser as UserCircle } from 'lucide-react';
 
 interface QuestionSet {
@@ -58,12 +59,16 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
   const [showPayment, setShowPayment] = useState(false);
   const [selectedSet, setSelectedSet] = useState<QuestionSet | null>(null);
   const [showProfile, setShowProfile] = useState(false);
+  const [freeQuestionsRemaining, setFreeQuestionsRemaining] = useState(0);
+  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
 
   useEffect(() => {
     if (user) {
       loadData();
       checkAdminStatus();
       updateStreak(user.id);
+      loadFreeQuestionsStatus();
+      checkSubscriptionStatus();
     }
   }, [user]);
 
@@ -125,6 +130,31 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
     } catch (err) {
       console.error('Exception during admin check:', err);
       setIsAdmin(false);
+    }
+  };
+
+  const loadFreeQuestionsStatus = async () => {
+    if (!user) return;
+
+    const status = await getFreeQuestionsStatus(user.id);
+    setFreeQuestionsRemaining(status.remaining);
+  };
+
+  const checkSubscriptionStatus = async () => {
+    if (!user) return;
+
+    const { data } = await supabase
+      .from('user_subscriptions')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .maybeSingle();
+
+    if (data) {
+      const isNotExpired =
+        data.expires_at === null ||
+        new Date(data.expires_at) > new Date();
+      setHasActiveSubscription(isNotExpired);
     }
   };
 
@@ -201,9 +231,21 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
       <nav className="bg-[#C62828] shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <Trophy className="w-8 h-8 text-[#D4AF37]" />
-              <h1 className="ml-3 text-xl font-bold text-white">CSCA Prep Platform</h1>
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center">
+                <Trophy className="w-8 h-8 text-[#D4AF37]" />
+                <h1 className="ml-3 text-xl font-bold text-white">CSCA Prep Platform</h1>
+              </div>
+              {!hasActiveSubscription && freeQuestionsRemaining > 0 && (
+                <div className="hidden sm:flex items-center px-3 py-1 bg-green-500 text-white rounded-full text-sm font-bold">
+                  Free: {freeQuestionsRemaining}/10
+                </div>
+              )}
+              {hasActiveSubscription && (
+                <div className="hidden sm:flex items-center px-3 py-1 bg-yellow-500 text-white rounded-full text-sm font-bold">
+                  PRO
+                </div>
+              )}
             </div>
             <div className="flex items-center space-x-4">
               {isAdmin && (
@@ -271,6 +313,27 @@ export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigate
             Master your exam with world-class question sets
           </p>
         </motion.div>
+
+        {!hasActiveSubscription && freeQuestionsRemaining > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl p-4 shadow-lg"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <Gift className="w-6 h-6" />
+                <div>
+                  <p className="font-bold">You have {freeQuestionsRemaining} free questions remaining</p>
+                  <p className="text-sm opacity-90">Practice now or upgrade for unlimited access</p>
+                </div>
+              </div>
+              <div className="text-2xl font-bold">
+                {freeQuestionsRemaining}/10
+              </div>
+            </div>
+          </motion.div>
+        )}
 
         <div className="mb-8 flex justify-center gap-4">
           {subjects.map((subject) => (

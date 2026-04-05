@@ -5,7 +5,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { supabase } from '../../lib/supabase';
 
 interface LandingPageProps {
-  onNavigate?: (view: 'login' | 'register') => void;
+  onNavigate?: (view: 'login' | 'register' | 'free-practice') => void;
 }
 
 const C9_UNIVERSITIES = [
@@ -225,8 +225,17 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
                 : '加入数千名学生，为中国最负盛名的大学做准备。使用真实考试模式练习，跟踪你的进度，实现你的梦想分数。'}
             </p>
 
+            {/* Free Trial Badge */}
+            <div className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full shadow-lg">
+              <Star className="w-5 h-5" />
+              <span className="font-bold text-lg">
+                {language === 'en' ? 'Get 10 Free Questions After Registration' : '注册后获得10个免费问题'}
+              </span>
+              <Star className="w-5 h-5" />
+            </div>
+
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-8">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-6">
               <button
                 onClick={() => onNavigate?.('register')}
                 className="group px-8 py-4 bg-[#C62828] text-white rounded-xl font-semibold shadow-lg shadow-[#C62828]/30 hover:shadow-xl hover:shadow-[#C62828]/50 hover:scale-105 hover:bg-[#A61F1F] transition-all duration-200 flex items-center gap-2"
@@ -254,6 +263,75 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Sample Question Preview */}
+      <div className="py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">
+              {language === 'en' ? 'Try a Sample Question' : '尝试样题'}
+            </h2>
+            <p className="text-gray-600">
+              {language === 'en'
+                ? 'See the type of questions you\'ll practice with'
+                : '查看您将练习的题目类型'}
+            </p>
+          </div>
+
+          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 shadow-lg border-2 border-blue-200">
+            <div className="mb-6">
+              <div className="text-sm text-blue-600 font-medium mb-2">Sample Question - Algebra</div>
+              <h3 className="text-xl font-bold text-gray-900 mb-4">
+                If 2x + 5 = 13, what is the value of x?
+              </h3>
+            </div>
+
+            <div className="space-y-3 mb-6">
+              {[
+                { key: 'A', text: 'x = 3' },
+                { key: 'B', text: 'x = 4' },
+                { key: 'C', text: 'x = 5' },
+                { key: 'D', text: 'x = 6' }
+              ].map((option) => (
+                <div
+                  key={option.key}
+                  className="p-4 bg-white rounded-lg border-2 border-gray-200 cursor-not-allowed opacity-75"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-700 flex items-center justify-center font-bold">
+                      {option.key}
+                    </div>
+                    <span className="text-gray-900">{option.text}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="relative bg-white rounded-lg p-6 border-2 border-blue-300">
+              <div className="absolute inset-0 bg-white/90 backdrop-blur-sm flex items-center justify-center rounded-lg z-10">
+                <div className="text-center px-6">
+                  <div className="text-2xl mb-2">🔒</div>
+                  <p className="text-gray-900 font-bold mb-1">
+                    {language === 'en' ? 'Login to check your answer' : '登录查看答案'}
+                  </p>
+                  <button
+                    onClick={() => onNavigate?.('register')}
+                    className="mt-3 px-6 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                  >
+                    {language === 'en' ? 'Get 10 Free Questions →' : '获得10个免费问题 →'}
+                  </button>
+                </div>
+              </div>
+              <div className="blur-sm select-none">
+                <p className="text-gray-700">
+                  <strong>Answer: B (x = 4)</strong><br/>
+                  Explanation: Subtract 5 from both sides: 2x = 8, then divide by 2: x = 4
+                </p>
+              </div>
             </div>
           </div>
         </div>
