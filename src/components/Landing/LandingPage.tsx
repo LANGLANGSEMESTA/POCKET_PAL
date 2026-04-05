@@ -264,7 +264,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
   const handleBuyNow = (pkg: SubscriptionPackage) => {
     const packageName = language === 'en' ? pkg.name : pkg.name_id;
-    const priceStr = formatPrice(pkg);
+    const priceStr = formatPrice(pkg, currency);
     const whatsappMessage = language === 'en'
       ? `Hi! I'm interested in the ${packageName} package (${getTierBadge(pkg.tier, pkg.language_mode)}) for ${priceStr}`
       : `您好！我对${packageName}套餐（${getTierBadge(pkg.tier, pkg.language_mode)}）感兴趣，价格为${priceStr}`;
@@ -950,7 +950,7 @@ className="w-80 h-80 object-contain drop-shadow-2xl mx-auto mb-6"
                 {/* Price */}
                 <div className="mb-4">
                   <div className="text-3xl font-bold text-[#C62828]">
-                    {formatPrice(pkg)}
+                    {formatPrice(pkg, currency)}
                   </div>
                   {pkg.original_price && (
                     <div className="text-sm text-gray-500 line-through">
