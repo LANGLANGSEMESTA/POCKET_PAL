@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { supabase } from './lib/supabase';
 import LandingPage from './components/Landing/LandingPage';
@@ -26,6 +26,13 @@ function AppContent() {
   const [currentSubject, setCurrentSubject] = useState<'Mathematics' | 'Chemistry' | 'Physics'>('Mathematics');
   const [currentSessionId, setCurrentSessionId] = useState<string>('');
 
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash.includes('type=recovery')) {
+      setView('reset-password');
+    }
+  }, []);
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setView('landing');
@@ -39,13 +46,11 @@ function AppContent() {
     );
   }
 
-  // Public pages
   if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'terms') return (<><TermsOfService /><Footer onNavigate={setView} /></>);
   if (view === 'refund') return (<><RefundPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'contact') return (<><ContactUs /><Footer onNavigate={setView} /></>);
 
-  // Not logged in
   if (!user) {
     if (view === 'login') {
       return (
@@ -74,7 +79,6 @@ function AppContent() {
     );
   }
 
-  // Logged in
   if (view === 'forgot-password') return <ForgotPassword onBack={() => setView('login')} />;
   if (view === 'reset-password') return <ResetPassword onSuccess={() => setView('login')} />;
 
@@ -132,7 +136,6 @@ function AppContent() {
     );
   }
 
-  // Default: dashboard
   return (
     <>
       <Dashboard
