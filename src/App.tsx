@@ -27,11 +27,14 @@ function AppContent() {
   const [currentSessionId, setCurrentSessionId] = useState<string>('');
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.includes('type=recovery')) {
+  const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
       setView('reset-password');
     }
-  }, []);
+  });
+  
+  return () => subscription.unsubscribe();
+}, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
