@@ -23,9 +23,8 @@ interface Profile {
 
 interface ExamSession {
   id: string;
-  subject: string;
-  score: number;
-  completed_at: string;
+  score_percentage: number;
+  submitted_at: string | null;
   total_questions: number;
   correct_answers: number;
 }
@@ -65,10 +64,10 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
         .maybeSingle();
       if (profileData) setProfile(profileData);
 
-      // Load active subscription - use maybeSingle to avoid error when no subscription
+      // Load active subscription
       const { data: subData } = await supabase
         .from('user_subscriptions')
-        .select('*')
+        .select('id, package_id, status, starts_at, expires_at, sessions_remaining, language_mode, activated_at')
         .eq('user_id', user!.id)
         .eq('status', 'active')
         .order('created_at', { ascending: false })
@@ -79,9 +78,10 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
       // Load recent exam sessions
       const { data: sessionsData } = await supabase
         .from('exam_sessions')
-        .select('id, subject, score, completed_at, total_questions, correct_answers')
+        .select('id, score_percentage, submitted_at, total_questions, correct_answers')
         .eq('user_id', user!.id)
-        .order('completed_at', { ascending: false })
+        .not('submitted_at', 'is', null)
+        .order('submitted_at', { ascending: false })
         .limit(5);
       if (sessionsData) setRecentSessions(sessionsData);
 
@@ -93,7 +93,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
   };
 
   const getFreeQuestionsRemaining = () => {
-    if (!profile) return 10; // default 10 if profile not loaded yet
+    if (!profile) return 10;
     return Math.max(0, 10 - (profile.free_questions_used || 0));
   };
 
@@ -120,12 +120,9 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
     return getFreeQuestionsRemaining() > 0;
   };
 
-  const getSubjectSessionCount = (subject: string) => recentSessions.filter(s => s.subject === subject).length;
-
-  const getSubjectAvgScore = (subject: string) => {
-    const sessions = recentSessions.filter(s => s.subject === subject);
-    if (sessions.length === 0) return null;
-    return Math.round(sessions.reduce((acc, s) => acc + s.score, 0) / sessions.length);
+  const getAvgScore = () => {
+    if (recentSessions.length === 0) return null;
+    return Math.round(recentSessions.reduce((acc, s) => acc + (s.score_percentage || 0), 0) / recentSessions.length);
   };
 
   if (loading) {
@@ -142,6 +139,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
   const langBadge = getLanguageBadge();
   const daysRemaining = getDaysRemaining();
   const freeRemaining = getFreeQuestionsRemaining();
+  const avgScore = getAvgScore();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -174,10 +172,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
                 <span>Admin Panel</span>
               </button>
             )}
-            <button
-              onClick={onLogout}
-              className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
-            >
+            <button onClick={onLogout} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all">
               <LogOut className="w-4 h-4" />
               <span>Logout</span>
             </button>
@@ -187,7 +182,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
 
       <div className="max-w-6xl mx-auto px-4 py-8">
 
-        {/* Subscription Status */}
+        {/* Subscription / Free Trial Status */}
         {subscription ? (
           <div className="bg-white rounded-2xl border-2 border-[#D4AF37]/30 p-6 mb-6 shadow-sm">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -201,7 +196,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-4 text-sm text-gray-600">
+                <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
                   {subscription.sessions_remaining !== null && (
                     <span className="flex items-center gap-1">
                       <Star className="w-4 h-4 text-[#D4AF37]" />
@@ -222,6 +217,14 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
                   )}
                 </div>
               </div>
+              {avgScore !== null && (
+                <div className="text-center">
+                  <div className={`text-3xl font-bold ${avgScore >= 80 ? 'text-green-600' : avgScore >= 60 ? 'text-yellow-600' : 'text-red-600'}`}>
+                    {avgScore}%
+                  </div>
+                  <p className="text-xs text-gray-500">Avg Score</p>
+                </div>
+              )}
             </div>
           </div>
         ) : (
@@ -257,8 +260,6 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {SUBJECTS.map((subject) => {
             const Icon = subject.icon;
-            const avgScore = getSubjectAvgScore(subject.key);
-            const sessionCount = getSubjectSessionCount(subject.key);
             const locked = !canStartExam();
 
             return (
@@ -277,7 +278,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
                 <div className="p-4">
                   <div className="flex items-center justify-between mb-4">
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-[#212121]">{sessionCount}</div>
+                      <div className="text-2xl font-bold text-[#212121]">{recentSessions.length}</div>
                       <div className="text-xs text-gray-500">Sessions</div>
                     </div>
                     <div className="text-center">
@@ -305,15 +306,9 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
                     }`}
                   >
                     {locked ? (
-                      <>
-                        <Lock className="w-4 h-4" />
-                        <span>Upgrade to Access</span>
-                      </>
+                      <><Lock className="w-4 h-4" /><span>Upgrade to Access</span></>
                     ) : (
-                      <>
-                        <span>Start Exam</span>
-                        <ChevronRight className="w-4 h-4" />
-                      </>
+                      <><span>Start Exam</span><ChevronRight className="w-4 h-4" /></>
                     )}
                   </button>
                 </div>
@@ -323,7 +318,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
         </div>
 
         {/* Recent Sessions */}
-        {recentSessions.length > 0 && (
+        {recentSessions.length > 0 ? (
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
             <h2 className="text-xl font-bold text-[#212121] mb-4 flex items-center gap-2">
               <Clock className="w-5 h-5 text-[#C62828]" />
@@ -333,27 +328,24 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
               {recentSessions.map((session) => (
                 <div key={session.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                      session.subject === 'Mathematics' ? 'bg-blue-100' :
-                      session.subject === 'Chemistry' ? 'bg-green-100' : 'bg-purple-100'
-                    }`}>
-                      {session.subject === 'Mathematics' && <Calculator className="w-4 h-4 text-blue-600" />}
-                      {session.subject === 'Chemistry' && <FlaskConical className="w-4 h-4 text-green-600" />}
-                      {session.subject === 'Physics' && <Atom className="w-4 h-4 text-purple-600" />}
+                    <div className="w-8 h-8 rounded-lg bg-[#C62828]/10 flex items-center justify-center">
+                      <BookOpen className="w-4 h-4 text-[#C62828]" />
                     </div>
                     <div>
-                      <p className="font-semibold text-[#212121] text-sm">{session.subject}</p>
+                      <p className="font-semibold text-[#212121] text-sm">Exam Session</p>
                       <p className="text-xs text-gray-500">
-                        {new Date(session.completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {session.submitted_at
+                          ? new Date(session.submitted_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                          : 'In Progress'}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className={`text-lg font-bold ${
-                      session.score >= 80 ? 'text-green-600' :
-                      session.score >= 60 ? 'text-yellow-600' : 'text-red-600'
+                      (session.score_percentage || 0) >= 80 ? 'text-green-600' :
+                      (session.score_percentage || 0) >= 60 ? 'text-yellow-600' : 'text-red-600'
                     }`}>
-                      {Math.round(session.score)}%
+                      {Math.round(session.score_percentage || 0)}%
                     </div>
                     <p className="text-xs text-gray-500">{session.correct_answers}/{session.total_questions} correct</p>
                   </div>
@@ -361,9 +353,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
               ))}
             </div>
           </div>
-        )}
-
-        {recentSessions.length === 0 && (
+        ) : (
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center">
             <Flame className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <h3 className="text-lg font-semibold text-gray-600 mb-1">No sessions yet</h3>
