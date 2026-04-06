@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, Lock, ChevronRight, User, Shield } from 'lucide-react';
+
 interface Subscription {
   id: string;
   package_id: string;
@@ -33,15 +34,16 @@ interface DashboardProps {
   onStartExam: (subject: 'Mathematics' | 'Chemistry' | 'Physics') => void;
   onLogout: () => void;
   onAdminPanel?: () => void;
+  onGlossary?: () => void;
 }
 
 const SUBJECTS = [
-  { key: 'Mathematics', label: 'Mathematics', labelZh: '数学', icon: Calculator, color: 'from-blue-500 to-blue-600', bg: 'bg-blue-50', border: 'border-blue-200' },
-  { key: 'Chemistry', label: 'Chemistry', labelZh: '化学', icon: FlaskConical, color: 'from-green-500 to-green-600', bg: 'bg-green-50', border: 'border-green-200' },
-  { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', bg: 'bg-purple-50', border: 'border-purple-200' },
+  { key: 'Mathematics', label: 'Mathematics', labelZh: '数学', icon: Calculator, color: 'from-blue-500 to-blue-600', border: 'border-blue-200' },
+  { key: 'Chemistry', label: 'Chemistry', labelZh: '化学', icon: FlaskConical, color: 'from-green-500 to-green-600', border: 'border-green-200' },
+  { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
 ];
 
-export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProps) {
+export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: DashboardProps) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
@@ -49,9 +51,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProp
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user) {
-      loadData();
-    }
+    if (user) loadData();
   }, [user]);
 
   const loadData = async () => {
@@ -62,10 +62,10 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProp
         .from('profiles')
         .select('full_name, email, free_questions_used, role')
         .eq('id', user!.id)
-        .single();
+        .maybeSingle();
       if (profileData) setProfile(profileData);
 
-      // Load active subscription
+      // Load active subscription - use maybeSingle to avoid error when no subscription
       const { data: subData } = await supabase
         .from('user_subscriptions')
         .select('*')
@@ -73,7 +73,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProp
         .eq('status', 'active')
         .order('created_at', { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
       if (subData) setSubscription(subData);
 
       // Load recent exam sessions
@@ -93,7 +93,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProp
   };
 
   const getFreeQuestionsRemaining = () => {
-    if (!profile) return 0;
+    if (!profile) return 10; // default 10 if profile not loaded yet
     return Math.max(0, 10 - (profile.free_questions_used || 0));
   };
 
@@ -113,16 +113,14 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProp
   };
 
   const canStartExam = () => {
-    if (subscription && subscription.status === 'active') {
-      if (!subscription.expires_at) return true; // lifetime
+    if (subscription?.status === 'active') {
+      if (!subscription.expires_at) return true;
       return new Date(subscription.expires_at) > new Date();
     }
     return getFreeQuestionsRemaining() > 0;
   };
 
-  const getSubjectSessionCount = (subject: string) => {
-    return recentSessions.filter(s => s.subject === subject).length;
-  };
+  const getSubjectSessionCount = (subject: string) => recentSessions.filter(s => s.subject === subject).length;
 
   const getSubjectAvgScore = (subject: string) => {
     const sessions = recentSessions.filter(s => s.subject === subject);
@@ -164,12 +162,18 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProp
               <User className="w-4 h-4" />
               <span>{profile?.full_name || user?.email}</span>
             </div>
-            {profile?.role === 'admin' && (
-  <button onClick={onAdminPanel} className="flex items-center gap-1 px-3 py-2 text-sm text-white bg-[#C62828] rounded-lg hover:bg-[#A61F1F] transition-all">
-  <Shield className="w-4 h-4" />
-  <span>Admin Panel</span>
-</button>
-)}
+            {onGlossary && (
+              <button onClick={onGlossary} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-[#C62828] hover:bg-red-50 rounded-lg transition-all">
+                <BookOpen className="w-4 h-4" />
+                <span>Glossary</span>
+              </button>
+            )}
+            {profile?.role === 'admin' && onAdminPanel && (
+              <button onClick={onAdminPanel} className="flex items-center gap-1 px-3 py-2 text-sm text-white bg-[#C62828] rounded-lg hover:bg-[#A61F1F] transition-all">
+                <Shield className="w-4 h-4" />
+                <span>Admin Panel</span>
+              </button>
+            )}
             <button
               onClick={onLogout}
               className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
@@ -359,7 +363,6 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProp
           </div>
         )}
 
-        {/* No sessions yet */}
         {recentSessions.length === 0 && (
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center">
             <Flame className="w-12 h-12 text-gray-300 mx-auto mb-3" />
