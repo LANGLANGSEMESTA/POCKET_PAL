@@ -343,26 +343,39 @@ export async function initializeExam(
     throw new Error('Failed to fetch subscription');
   }
 
+  // Check free trial if no subscription
+  let isFreeTrialMode = false;
   if (!subscription) {
-    throw new Error('No active subscription found');
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('free_questions_used')
+      .eq('id', userId)
+      .single();
+
+    if (!profile || profile.free_questions_used >= 10) {
+      throw new Error('No active subscription found');
+    }
+    isFreeTrialMode = true;
   }
 
-  if (subscription.sets_remaining !== null && subscription.sets_remaining <= 0) {
-    throw new Error('No sessions remaining');
-  }
+  if (!isFreeTrialMode) {
+    if (subscription.sets_remaining !== null && subscription.sets_remaining <= 0) {
+      throw new Error('No sessions remaining');
+    }
 
-  if (subscription.expires_at) {
-    const expiryDate = new Date(subscription.expires_at);
-    if (new Date() > expiryDate) {
-      await supabase
-        .from('user_subscriptions')
-        .update({ status: 'expired' })
-        .eq('id', subscription.id);
-      throw new Error('Subscription has expired');
+    if (subscription.expires_at) {
+      const expiryDate = new Date(subscription.expires_at);
+      if (new Date() > expiryDate) {
+        await supabase
+          .from('user_subscriptions')
+          .update({ status: 'expired' })
+          .eq('id', subscription.id);
+        throw new Error('Subscription has expired');
+      }
     }
   }
 
-  const userLanguageMode: LanguageMode = subscription.language_mode || 'CN';
+  const userLanguageMode: LanguageMode = isFreeTrialMode ? 'CN' : (subscription.language_mode || 'CN');
 
   let effectiveLanguageMode: LanguageMode = userLanguageMode;
   if (userLanguageMode === 'COMBO' && selectedLanguageMode) {
@@ -381,7 +394,7 @@ export async function initializeExam(
     .from('exam_sessions')
     .insert({
       user_id: userId,
-      set_id: subscription.package_id,
+      set_id: isFreeTrialMode ? null : subscription.package_id,
       time_limit_minutes: 60,
       total_questions: questions.length,
       completed: false,
@@ -393,7 +406,9 @@ export async function initializeExam(
     throw new Error('Failed to create exam session');
   }
 
-  await decrementUserSessions(userId);
+  if (!isFreeTrialMode) {
+    await decrementUserSessions(userId);
+  }
 
   return {
     questions: questions as ExamQuestion[],
