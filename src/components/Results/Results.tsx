@@ -205,20 +205,44 @@ export function Results({ sessionId, onBack }: ResultsProps) {
                 <p className="text-sm text-gray-600 mb-3">
                   I scored {score}% on CSCA Gateway! 🎯 Practice for CSCA exam at cscagateway.com
                 </p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`I scored ${score}% on CSCA Gateway! 🎯 Practice for CSCA exam at https://cscagateway.com`)}`, '_blank')}
-                    className="px-4 py-2 bg-green-500 text-white rounded-lg text-sm font-semibold hover:bg-green-600 transition-colors"
-                  >
-                    📱 WhatsApp
-                  </button>
-                  <button
-                    onClick={() => navigator.clipboard.writeText(`I scored ${score}% on CSCA Gateway! 🎯 https://cscagateway.com`)}
-                    className="px-4 py-2 bg-[#C62828] text-white rounded-lg text-sm font-semibold hover:bg-[#A61F1F] transition-colors"
-                  >
-                    📋 Copy Link
-                  </button>
-                </div>
+                <div className="flex flex-wrap gap-2">
+  <button
+    onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`I scored ${score}% on CSCA Gateway! 🎯 Practice for CSCA exam at https://cscagateway.com`)}`, '_blank')}
+    className="px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-semibold hover:bg-green-600"
+  >
+    📱 WhatsApp
+  </button>
+  <button
+    onClick={() => window.open(`https://t.me/share/url?url=https://cscagateway.com&text=${encodeURIComponent(`I scored ${score}% on CSCA Gateway! 🎯`)}`, '_blank')}
+    className="px-3 py-2 bg-sky-500 text-white rounded-lg text-sm font-semibold hover:bg-sky-600"
+  >
+    ✈️ Telegram
+  </button>
+  <button
+    onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=https://cscagateway.com&quote=${encodeURIComponent(`I scored ${score}% on CSCA Gateway! 🎯`)}`, '_blank')}
+    className="px-3 py-2 bg-blue-700 text-white rounded-lg text-sm font-semibold hover:bg-blue-800"
+  >
+    📘 Facebook
+  </button>
+  <button
+    onClick={() => window.open(`https://www.instagram.com/`, '_blank')}
+    className="px-3 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg text-sm font-semibold hover:opacity-90"
+  >
+    📸 Instagram
+  </button>
+  <button
+    onClick={() => window.open(`https://www.tiktok.com/`, '_blank')}
+    className="px-3 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-gray-800"
+  >
+    🎵 TikTok
+  </button>
+  <button
+    onClick={() => navigator.clipboard.writeText(`I scored ${score}% on CSCA Gateway! 🎯 https://cscagateway.com`).then(() => alert('Copied!'))}
+    className="px-3 py-2 bg-[#C62828] text-white rounded-lg text-sm font-semibold hover:bg-[#A61F1F]"
+  >
+    📋 Copy
+  </button>
+</div>
               </div>
             </div>
           </div>
