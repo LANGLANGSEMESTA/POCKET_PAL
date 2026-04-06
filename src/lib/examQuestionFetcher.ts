@@ -42,12 +42,7 @@ export interface ExamInitResult {
 
 export interface FormattedQuestion {
   questionText: string;
-  options: {
-    A: string;
-    B: string;
-    C: string;
-    D: string;
-  };
+  options: { A: string; B: string; C: string; D: string };
   explanation: string;
 }
 
@@ -70,11 +65,7 @@ const TOTAL_QUESTIONS = 48;
 const FREE_TRIAL_QUESTIONS = 10;
 const FREE_TRIAL_QUESTIONS_LIMIT = 10;
 
-const DIFFICULTY_DISTRIBUTION: DifficultyDistribution = {
-  Easy: 14,
-  Medium: 24,
-  Hard: 10,
-};
+const DIFFICULTY_DISTRIBUTION: DifficultyDistribution = { Easy: 14, Medium: 24, Hard: 10 };
 
 const TOPIC_DISTRIBUTIONS: Record<string, TopicDistribution[]> = {
   Mathematics: [
@@ -99,7 +90,7 @@ const TOPIC_DISTRIBUTIONS: Record<string, TopicDistribution[]> = {
 };
 
 // ============================================================
-// HELPER FUNCTIONS
+// HELPERS
 // ============================================================
 
 function calculateDifficultyDistributionForTopic(topicCount: number): DifficultyDistribution {
@@ -111,7 +102,6 @@ function calculateDifficultyDistributionForTopic(topicCount: number): Difficulty
   let medium = Math.round(topicCount * mediumRatio);
   let hard = Math.round(topicCount * hardRatio);
 
-  // Fix rounding errors
   const total = easy + medium + hard;
   const diff = topicCount - total;
   if (diff > 0) medium += diff;
@@ -145,34 +135,28 @@ async function fetchQuestionsByTopicAndDifficulty(
   const { data, error } = await query.limit(count * 3);
 
   if (error) {
-    console.error(`Error fetching questions for ${subject}/${topic}/${difficulty}:`, error);
+    console.error(`Error fetching ${subject}/${topic}/${difficulty}:`, error);
     return [];
   }
 
   if (!data || data.length === 0) {
-    console.warn(`No questions found for ${subject}/${topic}/${difficulty}. Needed: ${count}`);
+    console.warn(`No questions for ${subject}/${topic}/${difficulty}. Needed: ${count}`);
     return [];
   }
 
-  const shuffled = data.sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count);
+  return data.sort(() => Math.random() - 0.5).slice(0, count);
 }
 
-export async function getPreviouslySeenQuestionIds(
-  userId: string,
-  subject: string
-): Promise<bigint[]> {
+export async function getPreviouslySeenQuestionIds(userId: string, subject: string): Promise<bigint[]> {
   const { data, error } = await supabase
     .from('user_answers')
-    .select(`
-      question_id,
-      exam_sessions!inner(user_id)
-    `)
+    .select('question_id, exam_sessions!inner(user_id)')
     .eq('exam_sessions.user_id', userId);
 
   if (error || !data || data.length === 0) return [];
 
-  const questionIds = data.map((answer: any) => answer.question_id).filter(Boolean);
+  const questionIds = data.map((a: any) => a.question_id).filter(Boolean);
+  if (questionIds.length === 0) return [];
 
   const { data: subjectQuestions } = await supabase
     .from('question_bank')
@@ -184,59 +168,41 @@ export async function getPreviouslySeenQuestionIds(
 }
 
 // ============================================================
-// MAIN FETCH FUNCTION
+// FETCH QUESTIONS
 // ============================================================
 
-export async function fetchExamQuestions(
-  userId: string,
-  subject: string,
-  maxQuestions?: number
-): Promise<any[]> {
+export async function fetchExamQuestions(userId: string, subject: string, maxQuestions?: number): Promise<any[]> {
   const topicDistribution = TOPIC_DISTRIBUTIONS[subject];
-
-  if (!topicDistribution) {
-    throw new Error(`Invalid subject: ${subject}. Must be Mathematics, Chemistry, or Physics.`);
-  }
+  if (!topicDistribution) throw new Error(`Invalid subject: ${subject}`);
 
   const totalNeeded = maxQuestions || TOTAL_QUESTIONS;
   const previouslySeenIds = await getPreviouslySeenQuestionIds(userId, subject);
-  console.log(`User ${userId} has seen ${previouslySeenIds.length} ${subject} questions before`);
+  console.log(`Seen ${previouslySeenIds.length} ${subject} questions. Fetching ${totalNeeded}.`);
 
   const allQuestions: any[] = [];
 
   for (const { topic, count } of topicDistribution) {
-    // Scale count proportionally to totalNeeded
     const adjustedCount = Math.max(1, Math.round((count / TOTAL_QUESTIONS) * totalNeeded));
     const difficultyDist = calculateDifficultyDistributionForTopic(adjustedCount);
 
     for (const [difficulty, diffCount] of Object.entries(difficultyDist)) {
       if (diffCount === 0) continue;
-      const questions = await fetchQuestionsByTopicAndDifficulty(
-        subject, topic, difficulty, diffCount, previouslySeenIds
-      );
+      const questions = await fetchQuestionsByTopicAndDifficulty(subject, topic, difficulty, diffCount, previouslySeenIds);
       allQuestions.push(...questions);
     }
   }
 
-  console.log(`Total questions fetched: ${allQuestions.length} out of ${totalNeeded} needed`);
+  console.log(`Fetched ${allQuestions.length} / ${totalNeeded} questions`);
+  if (allQuestions.length === 0) return [];
 
-  if (allQuestions.length === 0) {
-    console.error('No questions fetched at all');
-    return [];
-  }
-
-  const shuffled = allQuestions.sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, totalNeeded);
+  return allQuestions.sort(() => Math.random() - 0.5).slice(0, totalNeeded);
 }
 
 // ============================================================
-// FORMAT QUESTION BY LANGUAGE MODE
+// FORMAT QUESTION
 // ============================================================
 
-export function formatQuestionByLanguageMode(
-  question: ExamQuestion,
-  mode: LanguageMode
-): FormattedQuestion {
+export function formatQuestionByLanguageMode(question: ExamQuestion, mode: LanguageMode): FormattedQuestion {
   if (mode === 'EN') {
     return {
       questionText: question.question_en || question.question_zh,
@@ -250,33 +216,33 @@ export function formatQuestionByLanguageMode(
     };
   }
 
-  // CN mode (default) — trilingual stacked
-  const questionParts: string[] = [];
-  if (question.question_zh) questionParts.push(question.question_zh);
-  if (question.question_py) questionParts.push(`(${question.question_py})`);
-  if (question.question_en) questionParts.push(`\n${question.question_en}`);
+  // CN mode — trilingual stacked
+  const qParts: string[] = [];
+  if (question.question_zh) qParts.push(question.question_zh);
+  if (question.question_py) qParts.push(`(${question.question_py})`);
+  if (question.question_en) qParts.push(`\n${question.question_en}`);
 
-  const formatOption = (zh: string, py: string | null, en: string | null) => {
-    const parts: string[] = [zh];
-    if (py) parts.push(`(${py})`);
-    if (en) parts.push(`- ${en}`);
-    return parts.join(' ');
+  const fmtOpt = (zh: string, py: string | null, en: string | null) => {
+    const p = [zh];
+    if (py) p.push(`(${py})`);
+    if (en) p.push(`- ${en}`);
+    return p.join(' ');
   };
 
-  const explanationParts: string[] = [];
-  if (question.explanation_zh) explanationParts.push(question.explanation_zh);
-  if (question.explanation_py) explanationParts.push(`\n(${question.explanation_py})`);
-  if (question.explanation_en) explanationParts.push(`\n${question.explanation_en}`);
+  const eParts: string[] = [];
+  if (question.explanation_zh) eParts.push(question.explanation_zh);
+  if (question.explanation_py) eParts.push(`\n(${question.explanation_py})`);
+  if (question.explanation_en) eParts.push(`\n${question.explanation_en}`);
 
   return {
-    questionText: questionParts.join('\n'),
+    questionText: qParts.join('\n'),
     options: {
-      A: formatOption(question.opt_a_zh, question.opt_a_py, question.opt_a_en),
-      B: formatOption(question.opt_b_zh, question.opt_b_py, question.opt_b_en),
-      C: formatOption(question.opt_c_zh, question.opt_c_py, question.opt_c_en),
-      D: formatOption(question.opt_d_zh, question.opt_d_py, question.opt_d_en),
+      A: fmtOpt(question.opt_a_zh, question.opt_a_py, question.opt_a_en),
+      B: fmtOpt(question.opt_b_zh, question.opt_b_py, question.opt_b_en),
+      C: fmtOpt(question.opt_c_zh, question.opt_c_py, question.opt_c_en),
+      D: fmtOpt(question.opt_d_zh, question.opt_d_py, question.opt_d_en),
     },
-    explanation: explanationParts.join('\n'),
+    explanation: eParts.join('\n'),
   };
 }
 
@@ -285,37 +251,25 @@ export function formatQuestionByLanguageMode(
 // ============================================================
 
 export async function decrementUserSessions(userId: string): Promise<void> {
-  const { data: subscription, error: fetchError } = await supabase
+  const { data: subscription } = await supabase
     .from('user_subscriptions')
     .select('id, sessions_remaining')
     .eq('user_id', userId)
     .eq('status', 'active')
     .maybeSingle();
 
-  if (fetchError) {
-    console.error('Error fetching user subscription:', fetchError);
-    return;
-  }
-
-  if (!subscription) {
-    console.warn('No active subscription found for user — skipping decrement');
-    return;
-  }
+  if (!subscription) return;
 
   const newRemaining = (subscription.sessions_remaining || 1) - 1;
   const updateData: any = { sessions_remaining: newRemaining };
   if (newRemaining <= 0) updateData.status = 'expired';
 
-  await supabase
-    .from('user_subscriptions')
-    .update(updateData)
-    .eq('id', subscription.id);
-
-  console.log(`Sessions decremented: ${subscription.sessions_remaining} -> ${newRemaining}`);
+  await supabase.from('user_subscriptions').update(updateData).eq('id', subscription.id);
+  console.log(`Sessions: ${subscription.sessions_remaining} -> ${newRemaining}`);
 }
 
 // ============================================================
-// INCREMENT FREE QUESTIONS USED
+// INCREMENT FREE QUESTIONS
 // ============================================================
 
 export async function incrementFreeQuestionsUsed(userId: string, count: number): Promise<void> {
@@ -323,15 +277,12 @@ export async function incrementFreeQuestionsUsed(userId: string, count: number):
     .from('profiles')
     .select('free_questions_used')
     .eq('id', userId)
-    .single();
+    .maybeSingle();
 
   if (!profile) return;
 
   const newCount = Math.min(FREE_TRIAL_QUESTIONS_LIMIT, (profile.free_questions_used || 0) + count);
-  await supabase
-    .from('profiles')
-    .update({ free_questions_used: newCount })
-    .eq('id', userId);
+  await supabase.from('profiles').update({ free_questions_used: newCount }).eq('id', userId);
 }
 
 // ============================================================
@@ -344,15 +295,13 @@ export async function initializeExam(
   selectedLanguageMode?: LanguageMode
 ): Promise<ExamInitResult> {
 
-  // 1. Check subscription
-  const { data: subscription, error: subError } = await supabase
+  // 1. Check subscription — only select columns we need, no join
+  const { data: subscription } = await supabase
     .from('user_subscriptions')
-    .select('*, subscription_packages(*)')
+    .select('id, package_id, status, expires_at, sessions_remaining, language_mode')
     .eq('user_id', userId)
     .eq('status', 'active')
     .maybeSingle();
-
-  if (subError) throw new Error('Failed to fetch subscription');
 
   // 2. Check free trial if no subscription
   let isFreeTrialMode = false;
@@ -361,7 +310,9 @@ export async function initializeExam(
       .from('profiles')
       .select('free_questions_used')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
+
+    console.log('Free trial check - profile:', profile);
 
     if (!profile || (profile.free_questions_used || 0) >= FREE_TRIAL_QUESTIONS_LIMIT) {
       throw new Error('No active subscription found. Please upgrade to continue.');
@@ -369,7 +320,7 @@ export async function initializeExam(
     isFreeTrialMode = true;
   }
 
-  // 3. Validate subscription (not free trial)
+  // 3. Validate subscription
   if (!isFreeTrialMode && subscription) {
     if (subscription.sessions_remaining !== null && subscription.sessions_remaining <= 0) {
       throw new Error('No sessions remaining. Please contact admin.');
@@ -380,16 +331,14 @@ export async function initializeExam(
     }
   }
 
-  // 4. Determine language mode
+  // 4. Language mode
   const userLanguageMode: LanguageMode = isFreeTrialMode ? 'CN' : (subscription?.language_mode || 'CN');
   let effectiveLanguageMode: LanguageMode = userLanguageMode;
-  if (userLanguageMode === 'COMBO' && selectedLanguageMode) {
-    if (selectedLanguageMode === 'CN' || selectedLanguageMode === 'EN') {
-      effectiveLanguageMode = selectedLanguageMode;
-    }
+  if (userLanguageMode === 'COMBO' && selectedLanguageMode && (selectedLanguageMode === 'CN' || selectedLanguageMode === 'EN')) {
+    effectiveLanguageMode = selectedLanguageMode;
   }
 
-  // 5. Fetch questions (10 for free trial, 48 for subscription)
+  // 5. Fetch questions
   const questionsToFetch = isFreeTrialMode ? FREE_TRIAL_QUESTIONS : TOTAL_QUESTIONS;
   const questions = await fetchExamQuestions(userId, subject, questionsToFetch);
 
@@ -402,6 +351,7 @@ export async function initializeExam(
     .from('exam_sessions')
     .insert({
       user_id: userId,
+      subject: subject,
       set_id: isFreeTrialMode ? null : subscription?.package_id,
       time_limit_minutes: isFreeTrialMode ? 20 : 60,
       total_questions: questions.length,
@@ -410,9 +360,12 @@ export async function initializeExam(
     .select()
     .single();
 
-  if (sessionError || !session) throw new Error('Failed to create exam session');
+  if (sessionError || !session) {
+    console.error('Session error:', sessionError);
+    throw new Error('Failed to create exam session');
+  }
 
-  // 7. Decrement sessions (subscription only)
+  // 7. Decrement sessions for paid users
   if (!isFreeTrialMode) {
     await decrementUserSessions(userId);
   }
