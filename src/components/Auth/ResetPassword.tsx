@@ -17,15 +17,26 @@ export function ResetPassword({ onSuccess }: ResetPasswordProps) {
   const [isValidToken, setIsValidToken] = useState(false);
 
   useEffect(() => {
-    const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    const accessToken = hashParams.get('access_token');
-
-    if (accessToken) {
+  // Supabase auto-handles recovery tokens via onAuthStateChange
+  const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
       setIsValidToken(true);
-    } else {
-      setError('Invalid or expired reset link. Please request a new one.');
     }
-  }, []);
+  });
+
+  // Also check hash directly as fallback
+  const hashParams = new URLSearchParams(window.location.hash.substring(1));
+  const accessToken = hashParams.get('access_token');
+  const type = hashParams.get('type');
+  
+  if (accessToken && type === 'recovery') {
+    setIsValidToken(true);
+  } else if (!accessToken) {
+    setError('Invalid or expired reset link. Please request a new one.');
+  }
+
+  return () => subscription.unsubscribe();
+}, []);
 
   const validatePassword = () => {
     if (password.length < 6) {
