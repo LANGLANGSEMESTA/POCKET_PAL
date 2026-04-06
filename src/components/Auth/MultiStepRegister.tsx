@@ -149,7 +149,7 @@ export function MultiStepRegister({ onToggleMode }: MultiStepRegisterProps) {
         if (Object.keys(updateData).length > 0) {
           const supabase = (await import('../../lib/supabase')).supabase;
           await supabase
-            .from('user_profiles')
+            .from('profiles')
             .update(updateData)
             .eq('id', data.user.id);
         }

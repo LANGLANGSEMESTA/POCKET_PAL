@@ -1,539 +1,373 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { motion } from 'framer-motion';
-import Leaderboard from '../Leaderboard/Leaderboard';
-import { XPBar } from '../Gamification/XPBar';
-import { StreakDisplay } from '../Gamification/StreakDisplay';
-import { BadgeShowcase } from '../Gamification/BadgeShowcase';
-import { PaymentModal } from '../Payment/PaymentModal';
-import UserProfile from '../Profile/UserProfile';
-import { useGamification } from '../../hooks/useGamification';
-import { updateStreak } from '../../lib/gamification';
-import { getFreeQuestionsStatus } from '../../lib/freeTrialAccess';
-import { BookOpen, Clock, Lock, Trophy, LogOut, BarChart3, Calculator, Atom, FlaskConical, Shield, Gift, Languages, Library, CircleUser as UserCircle } from 'lucide-react';
-
-interface QuestionSet {
+import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, Lock, ChevronRight, User, Shield } from 'lucide-react';
+interface Subscription {
   id: string;
-  set_number: number;
-  title: string;
-  description: string;
-  category: string;
-  subject: string;
-  is_free: boolean;
-  is_coming_soon: boolean;
-  price_usd: number;
-  price_idr: number;
-  question_count: number;
-  time_limit_minutes: number;
-  difficulty_level: string;
-  composition_algebra_pct?: number;
-  composition_geometry_pct?: number;
-  composition_arithmetic_pct?: number;
-  composition_statistics_pct?: number;
+  package_id: string;
+  status: string;
+  starts_at: string;
+  expires_at: string | null;
+  sessions_remaining: number;
+  language_mode: string;
+  activated_at: string | null;
 }
 
-interface UserAccess {
-  set_id: string;
-  has_access: boolean;
+interface Profile {
+  full_name: string;
+  email: string;
+  free_questions_used: number;
+  role: string;
+}
+
+interface ExamSession {
+  id: string;
+  subject: string;
+  score: number;
+  completed_at: string;
+  total_questions: number;
+  correct_answers: number;
 }
 
 interface DashboardProps {
-  onStartExam: (setId: string, setNumber: number) => void;
-  onViewResults: () => void;
-  onAdminPanel: () => void;
-  onNavigateGlossary?: () => void;
-  onNavigateLanguages?: () => void;
-  onNavigateReferrals?: () => void;
+  onStartExam: (subject: 'Mathematics' | 'Chemistry' | 'Physics') => void;
+  onLogout: () => void;
+  onAdminPanel?: () => void;
 }
 
-export function Dashboard({ onStartExam, onViewResults, onAdminPanel, onNavigateGlossary, onNavigateLanguages, onNavigateReferrals }: DashboardProps) {
-  const { user, signOut } = useAuth();
-  const { stats, loading: gamificationLoading } = useGamification();
-  const [questionSets, setQuestionSets] = useState<QuestionSet[]>([]);
-  const [userAccess, setUserAccess] = useState<UserAccess[]>([]);
-  const [latestSessionId, setLatestSessionId] = useState<string | null>(null);
-  const [selectedSubject, setSelectedSubject] = useState<string>('Mathematics');
-  const [isAdmin, setIsAdmin] = useState(false);
+const SUBJECTS = [
+  { key: 'Mathematics', label: 'Mathematics', labelZh: '数学', icon: Calculator, color: 'from-blue-500 to-blue-600', bg: 'bg-blue-50', border: 'border-blue-200' },
+  { key: 'Chemistry', label: 'Chemistry', labelZh: '化学', icon: FlaskConical, color: 'from-green-500 to-green-600', bg: 'bg-green-50', border: 'border-green-200' },
+  { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', bg: 'bg-purple-50', border: 'border-purple-200' },
+];
+
+export function Dashboard({ onStartExam, onLogout, onAdminPanel }: DashboardProps) {
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [recentSessions, setRecentSessions] = useState<ExamSession[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showPayment, setShowPayment] = useState(false);
-  const [selectedSet, setSelectedSet] = useState<QuestionSet | null>(null);
-  const [showProfile, setShowProfile] = useState(false);
-  const [freeQuestionsRemaining, setFreeQuestionsRemaining] = useState(0);
-  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
 
   useEffect(() => {
     if (user) {
       loadData();
-      checkAdminStatus();
-      updateStreak(user.id);
-      loadFreeQuestionsStatus();
-      checkSubscriptionStatus();
     }
   }, [user]);
 
   const loadData = async () => {
-    if (!user) return;
-
-    const { data: sets } = await supabase
-      .from('question_sets')
-      .select('*')
-      .eq('is_active', true)
-      .order('set_number');
-
-    const { data: access } = await supabase
-      .from('user_set_access')
-      .select('set_id, has_access')
-      .eq('user_id', user.id);
-
-    const { data: latestSession } = await supabase
-      .from('exam_sessions')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('completed', true)
-      .order('submitted_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    setQuestionSets(sets || []);
-    setUserAccess(access || []);
-    setLatestSessionId(latestSession?.id || null);
-    setLoading(false);
-  };
-
-  const checkAdminStatus = async () => {
-    if (!user) {
-      console.log('No user, skipping admin check');
-      return;
-    }
-
-    console.log('=== ADMIN CHECK START ===');
-    console.log('User ID:', user.id);
-    console.log('User email:', user.email);
-
+    setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('admin_users')
-        .select('user_id')
-        .eq('user_id', user.id)
-        .maybeSingle();
+      // Load profile
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('full_name, email, free_questions_used, role')
+        .eq('id', user!.id)
+        .single();
+      if (profileData) setProfile(profileData);
 
-      console.log('Query result:', { data, error });
-      console.log('Is admin:', !!data);
-      console.log('=== ADMIN CHECK END ===');
+      // Load active subscription
+      const { data: subData } = await supabase
+        .from('user_subscriptions')
+        .select('*')
+        .eq('user_id', user!.id)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+      if (subData) setSubscription(subData);
 
-      if (error) {
-        console.error('Admin check error:', error);
-      }
+      // Load recent exam sessions
+      const { data: sessionsData } = await supabase
+        .from('exam_sessions')
+        .select('id, subject, score, completed_at, total_questions, correct_answers')
+        .eq('user_id', user!.id)
+        .order('completed_at', { ascending: false })
+        .limit(5);
+      if (sessionsData) setRecentSessions(sessionsData);
 
-      setIsAdmin(!!data);
     } catch (err) {
-      console.error('Exception during admin check:', err);
-      setIsAdmin(false);
+      console.error('Error loading dashboard:', err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const loadFreeQuestionsStatus = async () => {
-    if (!user) return;
-
-    const status = await getFreeQuestionsStatus(user.id);
-    setFreeQuestionsRemaining(status.remaining);
+  const getFreeQuestionsRemaining = () => {
+    if (!profile) return 0;
+    return Math.max(0, 10 - (profile.free_questions_used || 0));
   };
 
-  const checkSubscriptionStatus = async () => {
-    if (!user) return;
-
-    const { data } = await supabase
-      .from('user_subscriptions')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('status', 'active')
-      .maybeSingle();
-
-    if (data) {
-      const isNotExpired =
-        data.expires_at === null ||
-        new Date(data.expires_at) > new Date();
-      setHasActiveSubscription(isNotExpired);
-    }
+  const getDaysRemaining = () => {
+    if (!subscription?.expires_at) return null;
+    const diff = new Date(subscription.expires_at).getTime() - new Date().getTime();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
   };
 
-  const hasAccess = (setId: string, isFree: boolean) => {
-    if (isFree) return true;
-    return userAccess.some((a) => a.set_id === setId && a.has_access);
+  const getLanguageBadge = () => {
+    if (!subscription) return null;
+    const mode = subscription.language_mode;
+    if (mode === 'CN') return { label: '🇨🇳 Mandarin (CN)', color: 'bg-red-100 text-red-700' };
+    if (mode === 'EN') return { label: '🌍 English (EN)', color: 'bg-blue-100 text-blue-700' };
+    if (mode === 'COMBO') return { label: '⭐ COMBO (CN + EN)', color: 'bg-yellow-100 text-yellow-700' };
+    return null;
   };
 
-  const handleSetClick = (set: QuestionSet) => {
-    if (set.is_coming_soon) {
-      alert('Subject ini akan segera tersedia. Stay tuned!');
-      return;
+  const canStartExam = () => {
+    if (subscription && subscription.status === 'active') {
+      if (!subscription.expires_at) return true; // lifetime
+      return new Date(subscription.expires_at) > new Date();
     }
-    if (hasAccess(set.id, set.is_free)) {
-      onStartExam(set.id, set.set_number);
-    } else {
-      setSelectedSet(set);
-      setShowPayment(true);
-    }
+    return getFreeQuestionsRemaining() > 0;
   };
 
-  const getSubjectIcon = (subject: string) => {
-    switch (subject) {
-      case 'Mathematics':
-        return <Calculator className="w-6 h-6" />;
-      case 'Physics':
-        return <Atom className="w-6 h-6" />;
-      case 'Chemistry':
-        return <FlaskConical className="w-6 h-6" />;
-      default:
-        return <BookOpen className="w-6 h-6" />;
-    }
+  const getSubjectSessionCount = (subject: string) => {
+    return recentSessions.filter(s => s.subject === subject).length;
   };
 
-  const subjects = [
-    { name: 'Mathematics', icon: Calculator, available: true },
-    { name: 'Physics', icon: Atom, available: false },
-    { name: 'Chemistry', icon: FlaskConical, available: false },
-  ];
-
-  const filteredSets = questionSets.filter(set => set.subject === selectedSubject);
-
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty.toLowerCase()) {
-      case 'easy':
-        return 'text-green-600 bg-green-50';
-      case 'medium':
-        return 'text-yellow-600 bg-yellow-50';
-      case 'hard':
-        return 'text-red-600 bg-red-50';
-      default:
-        return 'text-gray-600 bg-gray-50';
-    }
+  const getSubjectAvgScore = (subject: string) => {
+    const sessions = recentSessions.filter(s => s.subject === subject);
+    if (sessions.length === 0) return null;
+    return Math.round(sessions.reduce((acc, s) => acc + s.score, 0) / sessions.length);
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-gray-900 text-xl">Loading...</div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-[#C62828] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
       </div>
     );
   }
 
+  const langBadge = getLanguageBadge();
+  const daysRemaining = getDaysRemaining();
+  const freeRemaining = getFreeQuestionsRemaining();
+
   return (
-    <div className="min-h-screen relative" style={{ backgroundColor: '#FFF8E7' }}>
-      <div className="fixed inset-0 opacity-20 pointer-events-none">
-        <img
-          src="https://images.pexels.com/photos/1454360/pexels-photo-1454360.jpeg"
-          alt="University background"
-          className="w-full h-full object-cover"
-        />
-      </div>
-      <div className="relative z-10">
-      <nav className="bg-[#C62828] shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center">
-                <Trophy className="w-8 h-8 text-[#D4AF37]" />
-                <h1 className="ml-3 text-xl font-bold text-white">CSCA Prep Platform</h1>
-              </div>
-              {!hasActiveSubscription && freeQuestionsRemaining > 0 && (
-                <div className="hidden sm:flex items-center px-3 py-1 bg-green-500 text-white rounded-full text-sm font-bold">
-                  Free: {freeQuestionsRemaining}/10
-                </div>
-              )}
-              {hasActiveSubscription && (
-                <div className="hidden sm:flex items-center px-3 py-1 bg-yellow-500 text-white rounded-full text-sm font-bold">
-                  PRO
-                </div>
-              )}
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-xl flex items-center justify-center">
+              <BookOpen className="w-5 h-5 text-white" />
             </div>
-            <div className="flex items-center space-x-4">
-              {isAdmin && (
-                <button
-                  onClick={onAdminPanel}
-                  className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
-                >
-                  <Shield className="w-5 h-5" />
-                  <span>Admin Panel</span>
-                </button>
-              )}
-              <button
-                onClick={onNavigateGlossary}
-                className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
-              >
-                <Library className="w-5 h-5" />
-                <span>Glossary</span>
-              </button>
-              <button
-                onClick={onNavigateLanguages}
-                className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
-              >
-                <Languages className="w-5 h-5" />
-                <span>Languages</span>
-              </button>
-              <button
-                onClick={onNavigateReferrals}
-                className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
-              >
-                <Gift className="w-5 h-5" />
-                <span>Referrals</span>
-              </button>
-              <button
-                onClick={onViewResults}
-                className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
-              >
-                <BarChart3 className="w-5 h-5" />
-                <span>My Progress</span>
-              </button>
-              <button
-                onClick={() => {
-                  console.log('Profile button clicked');
-                  setShowProfile(true);
-                }}
-                className="flex items-center space-x-2 text-white hover:text-[#D4AF37] transition-colors"
-              >
-                <UserCircle className="w-5 h-5" />
-                <span>Profile</span>
-              </button>
+            <div>
+              <h1 className="font-bold text-[#212121] text-lg">CSCA Gateway</h1>
+              <p className="text-xs text-gray-500">Exam Practice Platform</p>
             </div>
           </div>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <User className="w-4 h-4" />
+              <span>{profile?.full_name || user?.email}</span>
+            </div>
+            {profile?.role === 'admin' && (
+  <button onClick={onAdminPanel} className="flex items-center gap-1 px-3 py-2 text-sm text-white bg-[#C62828] rounded-lg hover:bg-[#A61F1F] transition-all">
+  <Shield className="w-4 h-4" />
+  <span>Admin Panel</span>
+</button>
+)}
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
-      </nav>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
-        >
-          <h2 className="text-4xl font-bold text-black mb-4">
-            Welcome to Elite CSCA Preparation
-          </h2>
-          <p className="text-xl text-gray-700">
-            Master your exam with world-class question sets
-          </p>
-        </motion.div>
+      <div className="max-w-6xl mx-auto px-4 py-8">
 
-        {!hasActiveSubscription && freeQuestionsRemaining > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl p-4 shadow-lg"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <Gift className="w-6 h-6" />
-                <div>
-                  <p className="font-bold">You have {freeQuestionsRemaining} free questions remaining</p>
-                  <p className="text-sm opacity-90">Practice now or upgrade for unlimited access</p>
+        {/* Subscription Status */}
+        {subscription ? (
+          <div className="bg-white rounded-2xl border-2 border-[#D4AF37]/30 p-6 mb-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <CheckCircle className="w-5 h-5 text-green-600" />
+                  <span className="font-bold text-green-700">Active Subscription</span>
+                  {langBadge && (
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${langBadge.color}`}>
+                      {langBadge.label}
+                    </span>
+                  )}
                 </div>
-              </div>
-              <div className="text-2xl font-bold">
-                {freeQuestionsRemaining}/10
+                <div className="flex items-center gap-4 text-sm text-gray-600">
+                  {subscription.sessions_remaining !== null && (
+                    <span className="flex items-center gap-1">
+                      <Star className="w-4 h-4 text-[#D4AF37]" />
+                      {subscription.sessions_remaining >= 9999 ? 'Unlimited sessions' : `${subscription.sessions_remaining} sessions remaining`}
+                    </span>
+                  )}
+                  {daysRemaining !== null && (
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-4 h-4 text-blue-500" />
+                      {daysRemaining} days remaining
+                    </span>
+                  )}
+                  {!subscription.expires_at && (
+                    <span className="flex items-center gap-1">
+                      <Trophy className="w-4 h-4 text-[#D4AF37]" />
+                      Lifetime Access
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
-          </motion.div>
+          </div>
+        ) : (
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200 p-6 mb-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Star className="w-5 h-5 text-amber-500" />
+                  <span className="font-bold text-amber-800">Free Trial</span>
+                </div>
+                <p className="text-sm text-amber-700">
+                  {freeRemaining > 0
+                    ? `${freeRemaining} free questions remaining`
+                    : 'Free questions used up — upgrade to continue'}
+                </p>
+              </div>
+              <div className="text-right">
+                <div className="text-3xl font-bold text-amber-600">{freeRemaining}/10</div>
+                <p className="text-xs text-amber-600">questions left</p>
+              </div>
+            </div>
+            {freeRemaining === 0 && (
+              <div className="mt-4 p-3 bg-white rounded-xl border border-amber-200">
+                <p className="text-sm text-gray-700 font-medium">Contact admin to upgrade:</p>
+                <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 395 415 | Telegram: @cscagateway</p>
+              </div>
+            )}
+          </div>
         )}
 
-        <div className="mb-8 flex justify-center gap-4">
-          {subjects.map((subject) => (
-            <motion.button
-              key={subject.name}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setSelectedSubject(subject.name)}
-              className={`flex items-center gap-3 px-6 py-4 rounded-xl font-semibold transition-all ${
-                selectedSubject === subject.name
-                  ? 'bg-[#C8102E] text-white shadow-xl'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              } ${!subject.available ? 'opacity-60' : ''}`}
-            >
-              <subject.icon className="w-6 h-6" />
-              <div className="text-left">
-                <div>{subject.name}</div>
-                {!subject.available && (
-                  <div className="text-xs text-gray-500">Coming Soon</div>
-                )}
-              </div>
-            </motion.button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {filteredSets.map((set, index) => {
-            const accessible = hasAccess(set.id, set.is_free);
+        {/* Subject Cards */}
+        <h2 className="text-2xl font-bold text-[#212121] mb-4">Choose Subject</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          {SUBJECTS.map((subject) => {
+            const Icon = subject.icon;
+            const avgScore = getSubjectAvgScore(subject.key);
+            const sessionCount = getSubjectSessionCount(subject.key);
+            const locked = !canStartExam();
 
             return (
-              <motion.div
-                key={set.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className={`bg-white border border-[#E0E0E0] rounded-lg shadow-md overflow-hidden ${
-                  set.is_coming_soon ? 'opacity-60' : accessible ? 'cursor-pointer hover:shadow-xl' : 'opacity-75'
-                } transition-all duration-300`}
-                onClick={() => handleSetClick(set)}
+              <div
+                key={subject.key}
+                className={`bg-white rounded-2xl border-2 ${subject.border} shadow-sm overflow-hidden transition-all duration-300 ${locked ? 'opacity-60' : 'hover:shadow-xl hover:scale-[1.02]'}`}
               >
-                <div className={`h-2 ${set.is_coming_soon ? 'bg-gray-300' : accessible ? 'bg-[#d4af37]' : 'bg-gray-400'}`} />
-
-                <div className="p-6">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex items-center">
-                      <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                          set.is_coming_soon ? 'bg-gray-300' : accessible ? 'bg-[#C8102E]' : 'bg-gray-400'
-                        }`}
-                      >
-                        {set.is_coming_soon ? (
-                          <Clock className="w-6 h-6 text-white" />
-                        ) : accessible ? (
-                          <BookOpen className="w-6 h-6 text-white" />
-                        ) : (
-                          <Lock className="w-6 h-6 text-white" />
-                        )}
-                      </div>
-                      <div className="ml-3">
-                        <h3 className="text-lg font-bold text-black">
-                          {set.is_coming_soon ? 'Coming Soon' : `Set ${set.set_number}`}
-                        </h3>
-                        {!set.is_coming_soon && (
-                          <span
-                            className={`text-xs px-2 py-1 rounded-full ${getDifficultyColor(
-                              set.difficulty_level
-                            )}`}
-                          >
-                            {set.difficulty_level}
-                          </span>
-                        )}
-                      </div>
+                <div className={`bg-gradient-to-r ${subject.color} p-6`}>
+                  <div className="flex items-center justify-between">
+                    <Icon className="w-10 h-10 text-white" />
+                    {locked && <Lock className="w-5 h-5 text-white/70" />}
+                  </div>
+                  <h3 className="text-xl font-bold text-white mt-3">{subject.label}</h3>
+                  <p className="text-white/80 text-sm">{subject.labelZh}</p>
+                </div>
+                <div className="p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-[#212121]">{sessionCount}</div>
+                      <div className="text-xs text-gray-500">Sessions</div>
                     </div>
-                    {set.is_free && !set.is_coming_soon && (
-                      <span className="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded">
-                        FREE
-                      </span>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-[#212121]">
+                        {avgScore !== null ? `${avgScore}%` : '-'}
+                      </div>
+                      <div className="text-xs text-gray-500">Avg Score</div>
+                    </div>
+                    {subscription && (
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-[#C62828]">
+                          {subscription.sessions_remaining >= 9999 ? '∞' : subscription.sessions_remaining}
+                        </div>
+                        <div className="text-xs text-gray-500">Left</div>
+                      </div>
                     )}
                   </div>
-
-                  <h4 className="text-xl font-semibold text-gray-900 mb-2">{set.title}</h4>
-                  <p className="text-gray-600 text-sm mb-4">{set.description}</p>
-
-                  {!set.is_coming_soon && set.subject === 'Mathematics' && (
-                    <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                      <div className="text-xs font-semibold text-blue-900 mb-2">Komposisi Soal:</div>
-                      <div className="space-y-1 text-xs text-blue-800">
-                        <div className="flex justify-between">
-                          <span>🔢 Algebra</span>
-                          <span className="font-semibold">{set.composition_algebra_pct || 35}%</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>📐 Geometry</span>
-                          <span className="font-semibold">{set.composition_geometry_pct || 30}%</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>➗ Number & Arithmetic</span>
-                          <span className="font-semibold">{set.composition_arithmetic_pct || 20}%</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>📊 Statistics & Probability</span>
-                          <span className="font-semibold">{set.composition_statistics_pct || 15}%</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {!set.is_coming_soon && (
-                    <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
-                      <div className="flex items-center">
-                        <BookOpen className="w-4 h-4 mr-1" />
-                        <span>{set.question_count} Questions</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="w-4 h-4 mr-1" />
-                        <span>{set.time_limit_minutes} mins</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {set.is_coming_soon ? (
-                    <button className="w-full bg-gray-300 text-gray-600 py-3 rounded-lg font-semibold cursor-not-allowed">
-                      Coming Soon
-                    </button>
-                  ) : accessible ? (
-                    <button className="w-full bg-[#C8102E] text-white py-3 rounded-lg font-semibold hover:bg-[#E63946] transition-colors">
-                      Start Practice
-                    </button>
-                  ) : (
-                    <div className="text-center">
-                      <p className="text-gray-700 font-semibold mb-2">
-                        ${set.price_usd} USD / Rp {set.price_idr.toLocaleString()}
-                      </p>
-                      <button className="w-full bg-[#d4af37] text-white py-3 rounded-lg font-semibold hover:bg-[#c19b2f] transition-colors">
-                        Unlock Set
-                      </button>
-                    </div>
-                  )}
+                  <button
+                    onClick={() => !locked && onStartExam(subject.key as 'Mathematics' | 'Chemistry' | 'Physics')}
+                    disabled={locked}
+                    className={`w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${
+                      locked
+                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                        : `bg-gradient-to-r ${subject.color} text-white hover:opacity-90 shadow-md`
+                    }`}
+                  >
+                    {locked ? (
+                      <>
+                        <Lock className="w-4 h-4" />
+                        <span>Upgrade to Access</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Start Exam</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
 
-        {!gamificationLoading && stats && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mb-12"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-              <XPBar totalXP={stats.totalXP} level={stats.level} />
-              <StreakDisplay
-                currentStreak={stats.currentStreak}
-                longestStreak={stats.longestStreak}
-              />
-              <div className="bg-white rounded-xl p-6 border-2 border-blue-100 shadow-sm">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-gray-900 mb-2">
-                    {stats.accuracyRate.toFixed(1)}%
+        {/* Recent Sessions */}
+        {recentSessions.length > 0 && (
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+            <h2 className="text-xl font-bold text-[#212121] mb-4 flex items-center gap-2">
+              <Clock className="w-5 h-5 text-[#C62828]" />
+              Recent Sessions
+            </h2>
+            <div className="space-y-3">
+              {recentSessions.map((session) => (
+                <div key={session.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                      session.subject === 'Mathematics' ? 'bg-blue-100' :
+                      session.subject === 'Chemistry' ? 'bg-green-100' : 'bg-purple-100'
+                    }`}>
+                      {session.subject === 'Mathematics' && <Calculator className="w-4 h-4 text-blue-600" />}
+                      {session.subject === 'Chemistry' && <FlaskConical className="w-4 h-4 text-green-600" />}
+                      {session.subject === 'Physics' && <Atom className="w-4 h-4 text-purple-600" />}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-[#212121] text-sm">{session.subject}</p>
+                      <p className="text-xs text-gray-500">
+                        {new Date(session.completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-sm text-gray-600">Overall Accuracy</div>
-                  <div className="mt-4 text-xs text-gray-500">
-                    {stats.totalCorrectAnswers} / {stats.totalQuestionsAnswered} correct
+                  <div className="text-right">
+                    <div className={`text-lg font-bold ${
+                      session.score >= 80 ? 'text-green-600' :
+                      session.score >= 60 ? 'text-yellow-600' : 'text-red-600'
+                    }`}>
+                      {Math.round(session.score)}%
+                    </div>
+                    <p className="text-xs text-gray-500">{session.correct_answers}/{session.total_questions} correct</p>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
-            <BadgeShowcase />
-          </motion.div>
+          </div>
         )}
 
-        <div className="mt-12">
-          <Leaderboard currentUserId={user?.id} currentUserSessionId={latestSessionId || undefined} />
-        </div>
-      </div>
+        {/* No sessions yet */}
+        {recentSessions.length === 0 && (
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center">
+            <Flame className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+            <h3 className="text-lg font-semibold text-gray-600 mb-1">No sessions yet</h3>
+            <p className="text-gray-500 text-sm">Start your first exam to track progress!</p>
+          </div>
+        )}
 
-      {showPayment && selectedSet && (
-        <PaymentModal
-          set={selectedSet}
-          onClose={() => {
-            setShowPayment(false);
-            setSelectedSet(null);
-          }}
-          onSuccess={() => {
-            loadData();
-          }}
-        />
-      )}
-
-      {showProfile && (
-        <UserProfile
-          onClose={() => {
-            console.log('Closing profile');
-            setShowProfile(false);
-          }}
-          onAdminPanel={isAdmin ? onAdminPanel : undefined}
-        />
-      )}
       </div>
     </div>
   );

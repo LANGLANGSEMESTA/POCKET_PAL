@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { supabase } from './lib/supabase';
 import LandingPage from './components/Landing/LandingPage';
 import { Login } from './components/Auth/Login';
 import { MultiStepRegister } from './components/Auth/MultiStepRegister';
 import { ForgotPassword } from './components/Auth/ForgotPassword';
 import { ResetPassword } from './components/Auth/ResetPassword';
 import { Dashboard } from './components/Dashboard/Dashboard';
-import { Exam } from './components/Exam/Exam';
+import { SubjectExam } from './components/Exam/SubjectExam';
 import { Results } from './components/Results/Results';
 import { AdminPanel } from './components/Admin/AdminPanel';
 import PrivacyPolicy from './components/Legal/PrivacyPolicy';
@@ -15,111 +16,72 @@ import RefundPolicy from './components/Legal/RefundPolicy';
 import ContactUs from './components/Contact/ContactUs';
 import Footer from './components/Footer/Footer';
 import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
-import { ReferralDashboard } from './components/Referral/ReferralDashboard';
-import LanguageSettings from './components/Settings/LanguageSettings';
-import { FreePracticeMode } from './components/FreeTrial/FreePracticeMode';
 import { FloatingContact } from './components/Contact/FloatingContact';
 
-type AppView = 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password' | 'dashboard' | 'exam' | 'results' | 'admin' | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary' | 'languages' | 'referrals' | 'free-practice';
+type AppView = 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password' | 'dashboard' | 'exam' | 'results' | 'admin' | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary';
 
 function AppContent() {
   const { user, loading } = useAuth();
   const [view, setView] = useState<AppView>('landing');
-  const [currentSetId, setCurrentSetId] = useState<string>('');
-  const [currentSetNumber, setCurrentSetNumber] = useState<number>(0);
+  const [currentSubject, setCurrentSubject] = useState<'Mathematics' | 'Chemistry' | 'Physics'>('Mathematics');
   const [currentSessionId, setCurrentSessionId] = useState<string>('');
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setView('landing');
+  };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-600 to-cyan-600 flex items-center justify-center">
-        <div className="text-white text-2xl font-semibold">Loading CSCA Platform...</div>
+      <div className="min-h-screen bg-gradient-to-br from-[#C62828] to-[#D4AF37] flex items-center justify-center">
+        <div className="text-white text-2xl font-semibold">Loading CSCA Gateway...</div>
       </div>
     );
   }
 
-  // Public pages accessible without login
-  if (view === 'privacy') {
-    return (
-      <>
-        <PrivacyPolicy />
-        <Footer onNavigate={setView} />
-      </>
-    );
-  }
+  // Public pages
+  if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
+  if (view === 'terms') return (<><TermsOfService /><Footer onNavigate={setView} /></>);
+  if (view === 'refund') return (<><RefundPolicy /><Footer onNavigate={setView} /></>);
+  if (view === 'contact') return (<><ContactUs /><Footer onNavigate={setView} /></>);
 
-  if (view === 'terms') {
-    return (
-      <>
-        <TermsOfService />
-        <Footer onNavigate={setView} />
-      </>
-    );
-  }
-
-  if (view === 'refund') {
-    return (
-      <>
-        <RefundPolicy />
-        <Footer onNavigate={setView} />
-      </>
-    );
-  }
-
-  if (view === 'contact') {
-    return (
-      <>
-        <ContactUs />
-        <Footer onNavigate={setView} />
-      </>
-    );
-  }
-
-  if (!user && view === 'landing') {
-    return (
-      <>
-        <LandingPage onNavigate={(newView) => setView(newView)} />
-        <Footer onNavigate={setView} />
-      </>
-    );
-  }
-
-  if (!user && view === 'login') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center p-4">
-        <Login
-          onToggleMode={() => setView('register')}
-          onForgotPassword={() => setView('forgot-password')}
-        />
-      </div>
-    );
-  }
-
-  if (!user && view === 'register') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center p-4">
-        <MultiStepRegister onToggleMode={() => setView('login')} />
-      </div>
-    );
-  }
-
-  if (view === 'forgot-password') {
-    return <ForgotPassword onBack={() => setView('login')} />;
-  }
-
-  if (view === 'reset-password') {
-    return <ResetPassword onSuccess={() => setView('login')} />;
-  }
-
+  // Not logged in
   if (!user) {
-    setView('landing');
-    return null;
+    if (view === 'login') {
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center p-4">
+          <Login
+            onToggleMode={() => setView('register')}
+            onForgotPassword={() => setView('forgot-password')}
+          />
+        </div>
+      );
+    }
+    if (view === 'register') {
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 to-blue-900 flex items-center justify-center p-4">
+          <MultiStepRegister onToggleMode={() => setView('login')} />
+        </div>
+      );
+    }
+    if (view === 'forgot-password') return <ForgotPassword onBack={() => setView('login')} />;
+    if (view === 'reset-password') return <ResetPassword onSuccess={() => setView('login')} />;
+    return (
+      <>
+        <LandingPage onNavigate={(newView) => setView(newView as AppView)} />
+        <Footer onNavigate={setView} />
+      </>
+    );
   }
+
+  // Logged in
+  if (view === 'forgot-password') return <ForgotPassword onBack={() => setView('login')} />;
+  if (view === 'reset-password') return <ResetPassword onSuccess={() => setView('login')} />;
 
   if (view === 'exam') {
     return (
-      <Exam
-        setId={currentSetId}
-        setNumber={currentSetNumber}
+      <SubjectExam
+        subject={currentSubject}
         onComplete={(sessionId) => {
           setCurrentSessionId(sessionId);
           setView('results');
@@ -155,11 +117,11 @@ function AppContent() {
 
   if (view === 'glossary') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
+      <div className="min-h-screen bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <button
             onClick={() => setView('dashboard')}
-            className="mb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="mb-6 px-4 py-2 bg-[#C62828] text-white rounded-lg hover:bg-[#A61F1F] transition-colors flex items-center gap-2"
           >
             ← Back to Dashboard
           </button>
@@ -170,57 +132,17 @@ function AppContent() {
     );
   }
 
-  if (view === 'referrals') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <button
-            onClick={() => setView('dashboard')}
-            className="mb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            ← Back to Dashboard
-          </button>
-          <ReferralDashboard />
-        </div>
-        <Footer onNavigate={setView} />
-      </div>
-    );
-  }
-
-  if (view === 'languages') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <button
-            onClick={() => setView('dashboard')}
-            className="mb-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            ← Back to Dashboard
-          </button>
-          <LanguageSettings />
-        </div>
-        <Footer onNavigate={setView} />
-      </div>
-    );
-  }
-
-  if (view === 'free-practice') {
-    return <FreePracticeMode />;
-  }
-
+  // Default: dashboard
   return (
     <>
       <Dashboard
-        onStartExam={(setId, setNumber) => {
-          setCurrentSetId(setId);
-          setCurrentSetNumber(setNumber);
+        onStartExam={(subject) => {
+          setCurrentSubject(subject);
           setView('exam');
         }}
-        onViewResults={() => setView('results')}
+        onLogout={handleLogout}
         onAdminPanel={() => setView('admin')}
-        onNavigateGlossary={() => setView('glossary')}
-        onNavigateLanguages={() => setView('languages')}
-        onNavigateReferrals={() => setView('referrals')}
+        onGlossary={() => setView('glossary')}
       />
       <Footer onNavigate={setView} />
     </>
