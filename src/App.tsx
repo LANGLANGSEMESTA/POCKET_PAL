@@ -142,14 +142,15 @@ function AppContent() {
   return (
     <>
       <Dashboard
-        onStartExam={(subject) => {
-          setCurrentSubject(subject);
-          setView('exam');
-        }}
-        onLogout={handleLogout}
-        onAdminPanel={() => setView('admin')}
-        onGlossary={() => setView('glossary')}
-      />
+  onStartExam={(subject) => {
+    setCurrentSubject(subject);
+    setView('exam');
+  }}
+  onLogout={handleLogout}
+  onAdminPanel={() => setView('admin')}
+  onGlossary={() => setView('glossary')}
+  onUpgrade={() => setView('landing')}
+/>
       <Footer onNavigate={setView} />
     </>
   );

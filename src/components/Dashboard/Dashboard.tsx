@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, Lock, ChevronRight, User, Shield } from 'lucide-react';
+import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, ChevronRight, User, Shield } from 'lucide-react';
 
 interface Subscription {
   id: string;
@@ -23,6 +23,7 @@ interface Profile {
 
 interface ExamSession {
   id: string;
+  subject: string | null;
   score_percentage: number;
   submitted_at: string | null;
   total_questions: number;
@@ -34,6 +35,7 @@ interface DashboardProps {
   onLogout: () => void;
   onAdminPanel?: () => void;
   onGlossary?: () => void;
+  onUpgrade?: () => void;
 }
 
 const SUBJECTS = [
@@ -42,7 +44,7 @@ const SUBJECTS = [
   { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
 ];
 
-export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: DashboardProps) {
+export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onUpgrade }: DashboardProps) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
@@ -56,7 +58,6 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
   const loadData = async () => {
     setLoading(true);
     try {
-      // Load profile
       const { data: profileData } = await supabase
         .from('profiles')
         .select('full_name, email, free_questions_used, role')
@@ -64,7 +65,6 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
         .maybeSingle();
       if (profileData) setProfile(profileData);
 
-      // Load active subscription
       const { data: subData } = await supabase
         .from('user_subscriptions')
         .select('id, package_id, status, starts_at, expires_at, sessions_remaining, language_mode, activated_at')
@@ -75,16 +75,14 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
         .maybeSingle();
       if (subData) setSubscription(subData);
 
-      // Load recent exam sessions
       const { data: sessionsData } = await supabase
         .from('exam_sessions')
-        .select('id, score_percentage, submitted_at, total_questions, correct_answers')
+        .select('id, subject, score_percentage, submitted_at, total_questions, correct_answers')
         .eq('user_id', user!.id)
         .not('submitted_at', 'is', null)
         .order('submitted_at', { ascending: false })
-        .limit(5);
+        .limit(20);
       if (sessionsData) setRecentSessions(sessionsData);
-
     } catch (err) {
       console.error('Error loading dashboard:', err);
     } finally {
@@ -120,9 +118,13 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
     return getFreeQuestionsRemaining() > 0;
   };
 
-  const getAvgScore = () => {
-    if (recentSessions.length === 0) return null;
-    return Math.round(recentSessions.reduce((acc, s) => acc + (s.score_percentage || 0), 0) / recentSessions.length);
+  const getSubjectSessions = (subjectKey: string) =>
+    recentSessions.filter(s => s.subject === subjectKey);
+
+  const getSubjectAvgScore = (subjectKey: string) => {
+    const sessions = getSubjectSessions(subjectKey);
+    if (sessions.length === 0) return null;
+    return Math.round(sessions.reduce((acc, s) => acc + (s.score_percentage || 0), 0) / sessions.length);
   };
 
   if (loading) {
@@ -139,7 +141,6 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
   const langBadge = getLanguageBadge();
   const daysRemaining = getDaysRemaining();
   const freeRemaining = getFreeQuestionsRemaining();
-  const avgScore = getAvgScore();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -162,19 +163,16 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
             </div>
             {onGlossary && (
               <button onClick={onGlossary} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-[#C62828] hover:bg-red-50 rounded-lg transition-all">
-                <BookOpen className="w-4 h-4" />
-                <span>Glossary</span>
+                <BookOpen className="w-4 h-4" /><span>Glossary</span>
               </button>
             )}
             {profile?.role === 'admin' && onAdminPanel && (
               <button onClick={onAdminPanel} className="flex items-center gap-1 px-3 py-2 text-sm text-white bg-[#C62828] rounded-lg hover:bg-[#A61F1F] transition-all">
-                <Shield className="w-4 h-4" />
-                <span>Admin Panel</span>
+                <Shield className="w-4 h-4" /><span>Admin Panel</span>
               </button>
             )}
             <button onClick={onLogout} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all">
-              <LogOut className="w-4 h-4" />
-              <span>Logout</span>
+              <LogOut className="w-4 h-4" /><span>Logout</span>
             </button>
           </div>
         </div>
@@ -217,14 +215,6 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
                   )}
                 </div>
               </div>
-              {avgScore !== null && (
-                <div className="text-center">
-                  <div className={`text-3xl font-bold ${avgScore >= 80 ? 'text-green-600' : avgScore >= 60 ? 'text-yellow-600' : 'text-red-600'}`}>
-                    {avgScore}%
-                  </div>
-                  <p className="text-xs text-gray-500">Avg Score</p>
-                </div>
-              )}
             </div>
           </div>
         ) : (
@@ -247,9 +237,20 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
               </div>
             </div>
             {freeRemaining === 0 && (
-              <div className="mt-4 p-3 bg-white rounded-xl border border-amber-200">
-                <p className="text-sm text-gray-700 font-medium">Contact admin to upgrade:</p>
-                <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 395 415 | Telegram: @cscagateway</p>
+              <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <div className="flex-1 p-3 bg-white rounded-xl border border-amber-200">
+                  <p className="text-sm text-gray-700 font-medium">Contact admin to upgrade:</p>
+                  <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 395 415 | Telegram: @cscagateway</p>
+                </div>
+                {onUpgrade && (
+                  <button
+                    onClick={onUpgrade}
+                    className="px-6 py-3 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white rounded-xl font-semibold hover:opacity-90 shadow-md flex items-center gap-2 whitespace-nowrap"
+                  >
+                    ⭐ View Packages
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -261,29 +262,28 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
           {SUBJECTS.map((subject) => {
             const Icon = subject.icon;
             const locked = !canStartExam();
+            const subjectSessions = getSubjectSessions(subject.key);
+            const subjectAvgScore = getSubjectAvgScore(subject.key);
 
             return (
               <div
                 key={subject.key}
-                className={`bg-white rounded-2xl border-2 ${subject.border} shadow-sm overflow-hidden transition-all duration-300 ${locked ? 'opacity-60' : 'hover:shadow-xl hover:scale-[1.02]'}`}
+                className={`bg-white rounded-2xl border-2 ${subject.border} shadow-sm overflow-hidden transition-all duration-300 ${locked ? '' : 'hover:shadow-xl hover:scale-[1.02]'}`}
               >
                 <div className={`bg-gradient-to-r ${subject.color} p-6`}>
-                  <div className="flex items-center justify-between">
-                    <Icon className="w-10 h-10 text-white" />
-                    {locked && <Lock className="w-5 h-5 text-white/70" />}
-                  </div>
+                  <Icon className="w-10 h-10 text-white" />
                   <h3 className="text-xl font-bold text-white mt-3">{subject.label}</h3>
                   <p className="text-white/80 text-sm">{subject.labelZh}</p>
                 </div>
                 <div className="p-4">
                   <div className="flex items-center justify-between mb-4">
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-[#212121]">{recentSessions.length}</div>
+                      <div className="text-2xl font-bold text-[#212121]">{subjectSessions.length}</div>
                       <div className="text-xs text-gray-500">Sessions</div>
                     </div>
                     <div className="text-center">
                       <div className="text-2xl font-bold text-[#212121]">
-                        {avgScore !== null ? `${avgScore}%` : '-'}
+                        {subjectAvgScore !== null ? `${subjectAvgScore}%` : '-'}
                       </div>
                       <div className="text-xs text-gray-500">Avg Score</div>
                     </div>
@@ -296,21 +296,23 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
                       </div>
                     )}
                   </div>
-                  <button
-                    onClick={() => !locked && onStartExam(subject.key as 'Mathematics' | 'Chemistry' | 'Physics')}
-                    disabled={locked}
-                    className={`w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${
-                      locked
-                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                        : `bg-gradient-to-r ${subject.color} text-white hover:opacity-90 shadow-md`
-                    }`}
-                  >
-                    {locked ? (
-                      <><Lock className="w-4 h-4" /><span>Upgrade to Access</span></>
-                    ) : (
-                      <><span>Start Exam</span><ChevronRight className="w-4 h-4" /></>
-                    )}
-                  </button>
+                  {locked ? (
+                    <button
+                      onClick={() => onUpgrade?.()}
+                      className="w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white hover:opacity-90 shadow-md transition-all"
+                    >
+                      <span>⭐ Upgrade to Access</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => onStartExam(subject.key as 'Mathematics' | 'Chemistry' | 'Physics')}
+                      className={`w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 bg-gradient-to-r ${subject.color} text-white hover:opacity-90 shadow-md transition-all`}
+                    >
+                      <span>Start Exam</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -321,18 +323,23 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
         {recentSessions.length > 0 ? (
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
             <h2 className="text-xl font-bold text-[#212121] mb-4 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[#C62828]" />
-              Recent Sessions
+              <Clock className="w-5 h-5 text-[#C62828]" />Recent Sessions
             </h2>
             <div className="space-y-3">
-              {recentSessions.map((session) => (
+              {recentSessions.slice(0, 5).map((session) => (
                 <div key={session.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#C62828]/10 flex items-center justify-center">
-                      <BookOpen className="w-4 h-4 text-[#C62828]" />
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                      session.subject === 'Mathematics' ? 'bg-blue-100' :
+                      session.subject === 'Chemistry' ? 'bg-green-100' : 'bg-purple-100'
+                    }`}>
+                      {session.subject === 'Mathematics' && <Calculator className="w-4 h-4 text-blue-600" />}
+                      {session.subject === 'Chemistry' && <FlaskConical className="w-4 h-4 text-green-600" />}
+                      {session.subject === 'Physics' && <Atom className="w-4 h-4 text-purple-600" />}
+                      {!session.subject && <BookOpen className="w-4 h-4 text-gray-600" />}
                     </div>
                     <div>
-                      <p className="font-semibold text-[#212121] text-sm">Exam Session</p>
+                      <p className="font-semibold text-[#212121] text-sm">{session.subject || 'Exam Session'}</p>
                       <p className="text-xs text-gray-500">
                         {session.submitted_at
                           ? new Date(session.submitted_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
