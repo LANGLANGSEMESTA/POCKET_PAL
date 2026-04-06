@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { initializeExam, ExamQuestion, LanguageMode } from '../../lib/examQuestionFetcher';
+import { initializeExam, ExamQuestion, LanguageMode, incrementFreeQuestionsUsed } from '../../lib/examQuestionFetcher';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, ChevronRight, ChevronLeft, Flag, CheckCircle, AlertTriangle, Languages } from 'lucide-react';
 
@@ -20,6 +20,7 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [sessionId, setSessionId] = useState<string>('');
   const [languageMode, setLanguageMode] = useState<LanguageMode>('CN');
+  const [isFreeTrialMode, setIsFreeTrialMode] = useState(false);
   const [showPinyin, setShowPinyin] = useState(true);
   const [showEnglish, setShowEnglish] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -33,14 +34,11 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
 
   useEffect(() => {
     if (user) loadExam();
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [user]);
 
   useEffect(() => {
     if (!sessionId) return;
-
     const handleVisibilityChange = () => {
       if (document.hidden) {
         const newCount = tabSwitchCount + 1;
@@ -49,27 +47,19 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
         if (newCount >= 3) handleSubmit(true);
       }
     };
-
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [sessionId, tabSwitchCount]);
 
   useEffect(() => {
     if (timeRemaining === null || !sessionId) return;
-
     timerRef.current = setInterval(() => {
       setTimeRemaining(prev => {
-        if (prev === null || prev <= 1) {
-          handleSubmit(true);
-          return 0;
-        }
+        if (prev === null || prev <= 1) { handleSubmit(true); return 0; }
         return prev - 1;
       });
     }, 1000);
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [sessionId, timeRemaining !== null]);
 
   const loadExam = async () => {
@@ -77,24 +67,14 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
     try {
       setLoading(true);
       setError('');
-
       const result = await initializeExam(user.id, subject);
-
       setQuestions(result.questions);
       setSessionId(result.sessionId);
       setLanguageMode(result.languageMode);
-
-      // Set timer based on mode
-      const timeLimitSeconds = result.isFreeTrialMode ? 20 * 60 : 60 * 60;
-      setTimeRemaining(timeLimitSeconds);
-
-      if (result.languageMode === 'CN') {
-        setShowPinyin(true);
-        setShowEnglish(true);
-      } else {
-        setShowPinyin(false);
-        setShowEnglish(false);
-      }
+      setIsFreeTrialMode(result.isFreeTrialMode);
+      setTimeRemaining(result.isFreeTrialMode ? 20 * 60 : 60 * 60);
+      if (result.languageMode === 'CN') { setShowPinyin(true); setShowEnglish(true); }
+      else { setShowPinyin(false); setShowEnglish(false); }
     } catch (err: any) {
       console.error('Error loading exam:', err);
       setError(err.message || 'Failed to load exam');
@@ -108,7 +88,6 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
     if (!sessionId || !user || submittedRef.current) return;
     submittedRef.current = true;
     setSubmitting(true);
-
     if (timerRef.current) clearInterval(timerRef.current);
 
     let correctCount = 0;
@@ -134,7 +113,6 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
           .eq('user_id', user.id)
           .eq('question_id', question.id)
           .maybeSingle();
-
         if (existing) {
           await supabase.from('mistake_library')
             .update({ times_incorrect: existing.times_incorrect + 1, last_attempted: new Date().toISOString() })
@@ -159,6 +137,11 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
       completed: true,
       was_auto_submitted: autoSubmit,
     }).eq('id', sessionId);
+
+    // Increment free questions used if free trial
+    if (isFreeTrialMode) {
+      await incrementFreeQuestionsUsed(user.id, questions.length);
+    }
 
     onComplete(sessionId);
   };
@@ -220,13 +203,10 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#FFF8E7] to-[#F5E6CA]">
-      {/* Tab switch warning */}
       <AnimatePresence>
         {tabSwitchCount > 0 && tabSwitchCount < 3 && (
           <motion.div
-            initial={{ opacity: 0, y: -50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -50 }}
+            initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -50 }}
             className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-red-600 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3"
           >
             <AlertTriangle className="w-6 h-6" />
@@ -238,7 +218,6 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
         )}
       </AnimatePresence>
 
-      {/* Header */}
       <div className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
@@ -246,21 +225,16 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
               <h2 className="text-xl font-bold text-[#C62828]">{subject} — CSCA Practice</h2>
               <p className="text-sm text-gray-600">
                 Question {currentQuestionIndex + 1} of {questions.length} · {currentQuestion.topic} · {currentQuestion.difficulty}
+                {isFreeTrialMode && <span className="ml-2 px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs font-bold">Free Trial</span>}
               </p>
             </div>
             <div className="flex items-center gap-3">
               {languageMode === 'CN' && (
                 <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setShowPinyin(!showPinyin)}
-                    className={`px-3 py-1 rounded-lg text-sm font-semibold transition-colors ${showPinyin ? 'bg-[#C62828] text-white' : 'bg-gray-200 text-gray-700'}`}
-                  >
+                  <button onClick={() => setShowPinyin(!showPinyin)} className={`px-3 py-1 rounded-lg text-sm font-semibold transition-colors ${showPinyin ? 'bg-[#C62828] text-white' : 'bg-gray-200 text-gray-700'}`}>
                     <Languages className="w-4 h-4 inline mr-1" />Pinyin
                   </button>
-                  <button
-                    onClick={() => setShowEnglish(!showEnglish)}
-                    className={`px-3 py-1 rounded-lg text-sm font-semibold transition-colors ${showEnglish ? 'bg-[#C62828] text-white' : 'bg-gray-200 text-gray-700'}`}
-                  >
+                  <button onClick={() => setShowEnglish(!showEnglish)} className={`px-3 py-1 rounded-lg text-sm font-semibold transition-colors ${showEnglish ? 'bg-[#C62828] text-white' : 'bg-gray-200 text-gray-700'}`}>
                     <Languages className="w-4 h-4 inline mr-1" />EN
                   </button>
                 </div>
@@ -277,7 +251,6 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-6">
-        {/* Question Card */}
         <motion.div key={questionId} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-2xl shadow-lg p-8 mb-4">
           <div className="mb-6">
             {isEN ? (
@@ -285,12 +258,8 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
             ) : (
               <>
                 <p className="text-xl font-semibold text-gray-900 mb-2">{currentQuestion.question_zh}</p>
-                {showPinyin && currentQuestion.question_py && (
-                  <p className="text-base text-gray-500 italic mb-2">{currentQuestion.question_py}</p>
-                )}
-                {showEnglish && currentQuestion.question_en && (
-                  <p className="text-base text-blue-700">{currentQuestion.question_en}</p>
-                )}
+                {showPinyin && currentQuestion.question_py && <p className="text-base text-gray-500 italic mb-2">{currentQuestion.question_py}</p>}
+                {showEnglish && currentQuestion.question_en && <p className="text-base text-blue-700">{currentQuestion.question_en}</p>}
               </>
             )}
           </div>
@@ -301,11 +270,8 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
               const optPy = `opt_${option.toLowerCase()}_py` as keyof ExamQuestion;
               const optEn = `opt_${option.toLowerCase()}_en` as keyof ExamQuestion;
               const isSelected = answers[questionId] === option;
-
               return (
-                <div
-                  key={option}
-                  onClick={() => setAnswers({ ...answers, [questionId]: option })}
+                <div key={option} onClick={() => setAnswers({ ...answers, [questionId]: option })}
                   className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${isSelected ? 'border-[#C62828] bg-[#C62828]/5' : 'border-gray-200 hover:border-gray-400 bg-white'}`}
                 >
                   <div className="flex items-start gap-3">
@@ -318,12 +284,8 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
                       ) : (
                         <>
                           <p className="font-medium text-gray-900">{currentQuestion[optZh] as string}</p>
-                          {showPinyin && currentQuestion[optPy] && (
-                            <p className="text-sm text-gray-500 italic mt-0.5">{currentQuestion[optPy] as string}</p>
-                          )}
-                          {showEnglish && currentQuestion[optEn] && (
-                            <p className="text-sm text-blue-600 mt-0.5">{currentQuestion[optEn] as string}</p>
-                          )}
+                          {showPinyin && currentQuestion[optPy] && <p className="text-sm text-gray-500 italic mt-0.5">{currentQuestion[optPy] as string}</p>}
+                          {showEnglish && currentQuestion[optEn] && <p className="text-sm text-blue-600 mt-0.5">{currentQuestion[optEn] as string}</p>}
                         </>
                       )}
                     </div>
@@ -350,38 +312,24 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
           </div>
         </motion.div>
 
-        {/* Navigation */}
         <div className="flex justify-between items-center bg-white rounded-2xl shadow-lg p-4 mb-4">
-          <button
-            onClick={() => setCurrentQuestionIndex(prev => Math.max(0, prev - 1))}
-            disabled={currentQuestionIndex === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+          <button onClick={() => setCurrentQuestionIndex(prev => Math.max(0, prev - 1))} disabled={currentQuestionIndex === 0}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed">
             <ChevronLeft className="w-5 h-5" />Previous
           </button>
-
           {currentQuestionIndex === questions.length - 1 ? (
-            <button
-              onClick={() => {
-                if (confirm('Submit your exam? You cannot change answers after submitting.')) {
-                  handleSubmit(false);
-                }
-              }}
-              className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700"
-            >
+            <button onClick={() => { if (confirm('Submit your exam? You cannot change answers after submitting.')) handleSubmit(false); }}
+              className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700">
               <CheckCircle className="w-5 h-5" />Submit Exam
             </button>
           ) : (
-            <button
-              onClick={() => setCurrentQuestionIndex(prev => Math.min(questions.length - 1, prev + 1))}
-              className="flex items-center gap-2 px-4 py-2 bg-[#C62828] text-white rounded-xl font-semibold hover:bg-[#A61F1F]"
-            >
+            <button onClick={() => setCurrentQuestionIndex(prev => Math.min(questions.length - 1, prev + 1))}
+              className="flex items-center gap-2 px-4 py-2 bg-[#C62828] text-white rounded-xl font-semibold hover:bg-[#A61F1F]">
               Next<ChevronRight className="w-5 h-5" />
             </button>
           )}
         </div>
 
-        {/* Question Navigator */}
         <div className="bg-white rounded-2xl shadow-lg p-4">
           <h4 className="font-semibold text-gray-700 mb-3 text-sm">Question Navigator</h4>
           <div className="flex flex-wrap gap-2">
@@ -390,11 +338,8 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
               const isAnswered = !!answers[qId];
               const isMarked = markedForReview.has(qId);
               const isCurrent = idx === currentQuestionIndex;
-
               return (
-                <button
-                  key={qId}
-                  onClick={() => setCurrentQuestionIndex(idx)}
+                <button key={qId} onClick={() => setCurrentQuestionIndex(idx)}
                   className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all ${
                     isCurrent ? 'bg-[#C62828] text-white ring-2 ring-[#C62828]/30' :
                     isAnswered && isMarked ? 'bg-yellow-200 text-yellow-800' :
