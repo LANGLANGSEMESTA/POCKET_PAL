@@ -2,17 +2,8 @@ import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { initializeExam, ExamQuestion, LanguageMode } from '../../lib/examQuestionFetcher';
-import { awardXP } from '../../lib/gamification';
-import { Watermark } from '../Watermark';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Clock,
-  ChevronRight,
-  Flag,
-  CheckCircle,
-  AlertTriangle,
-  Languages,
-} from 'lucide-react';
+import { Clock, ChevronRight, ChevronLeft, Flag, CheckCircle, AlertTriangle, Languages } from 'lucide-react';
 
 interface SubjectExamProps {
   subject: 'Mathematics' | 'Chemistry' | 'Physics';
@@ -26,129 +17,112 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [markedForReview, setMarkedForReview] = useState<Set<string>>(new Set());
-  const [timeRemaining, setTimeRemaining] = useState(3600);
+  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [sessionId, setSessionId] = useState<string>('');
   const [languageMode, setLanguageMode] = useState<LanguageMode>('CN');
-  const [showPinyin, setShowPinyin] = useState(false);
-  const [showEnglish, setShowEnglish] = useState(false);
+  const [showPinyin, setShowPinyin] = useState(true);
+  const [showEnglish, setShowEnglish] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
   const timerRef = useRef<NodeJS.Timeout>();
+  const submittedRef = useRef(false);
 
   const currentQuestion = questions[currentQuestionIndex];
 
-  const shouldShowLanguageToggles = languageMode === 'CN';
-  const shouldShowOnlyEnglish = languageMode === 'EN';
+  useEffect(() => {
+    if (user) loadExam();
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [user]);
 
   useEffect(() => {
-    if (user) {
-      loadExam();
-    }
+    if (!sessionId) return;
 
     const handleVisibilityChange = () => {
-      if (document.hidden && sessionId) {
+      if (document.hidden) {
         const newCount = tabSwitchCount + 1;
         setTabSwitchCount(newCount);
-
-        supabase
-          .from('exam_sessions')
-          .update({ tab_switch_count: newCount })
-          .eq('id', sessionId)
-          .then();
-
-        if (newCount >= 3) {
-          handleSubmit(true);
-        }
+        supabase.from('exam_sessions').update({ tab_switch_count: newCount }).eq('id', sessionId).then();
+        if (newCount >= 3) handleSubmit(true);
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-    };
-  }, [user, sessionId, tabSwitchCount]);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [sessionId, tabSwitchCount]);
 
   useEffect(() => {
-    if (timeRemaining > 0 && sessionId) {
-      timerRef.current = setInterval(() => {
-        setTimeRemaining((prev) => {
-          if (prev <= 1) {
-            handleSubmit(true);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+    if (timeRemaining === null || !sessionId) return;
 
-      return () => {
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setTimeRemaining(prev => {
+        if (prev === null || prev <= 1) {
+          handleSubmit(true);
+          return 0;
         }
-      };
-    }
-  }, [timeRemaining, sessionId]);
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [sessionId, timeRemaining !== null]);
 
   const loadExam = async () => {
     if (!user) return;
-
     try {
       setLoading(true);
       setError('');
 
-      const { questions: examQuestions, sessionId: newSessionId, languageMode: mode } = await initializeExam(
-        user.id,
-        subject
-      );
+      const result = await initializeExam(user.id, subject);
 
-      setQuestions(examQuestions);
-      setSessionId(newSessionId);
-      setLanguageMode(mode);
+      setQuestions(result.questions);
+      setSessionId(result.sessionId);
+      setLanguageMode(result.languageMode);
 
-      if (mode === 'CN') {
+      // Set timer based on mode
+      const timeLimitSeconds = result.isFreeTrialMode ? 20 * 60 : 60 * 60;
+      setTimeRemaining(timeLimitSeconds);
+
+      if (result.languageMode === 'CN') {
         setShowPinyin(true);
         setShowEnglish(true);
-      } else if (mode === 'EN') {
+      } else {
         setShowPinyin(false);
         setShowEnglish(false);
       }
-
-      setLoading(false);
     } catch (err: any) {
       console.error('Error loading exam:', err);
       setError(err.message || 'Failed to load exam');
+      setTimeout(() => onExit(), 3000);
+    } finally {
       setLoading(false);
-
-      setTimeout(() => {
-        onExit();
-      }, 3000);
     }
   };
 
   const handleSubmit = async (autoSubmit = false) => {
-    if (!sessionId || !user) return;
+    if (!sessionId || !user || submittedRef.current) return;
+    submittedRef.current = true;
+    setSubmitting(true);
 
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
+    if (timerRef.current) clearInterval(timerRef.current);
 
     let correctCount = 0;
 
     for (const question of questions) {
-      const selectedAnswer = answers[question.id.toString()];
+      const selectedAnswer = answers[question.id.toString()] || null;
       const isCorrect = selectedAnswer === question.answer;
-
       if (isCorrect) correctCount++;
 
       await supabase.from('user_answers').insert({
         session_id: sessionId,
         user_id: user.id,
         question_id: question.id,
-        selected_answer: selectedAnswer || null,
+        selected_answer: selectedAnswer,
         is_correct: isCorrect,
         was_marked_for_review: markedForReview.has(question.id.toString()),
       });
@@ -162,49 +136,29 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
           .maybeSingle();
 
         if (existing) {
-          await supabase
-            .from('mistake_library')
-            .update({
-              times_incorrect: existing.times_incorrect + 1,
-              last_attempted: new Date().toISOString(),
-            })
-            .eq('user_id', user.id)
-            .eq('question_id', question.id);
+          await supabase.from('mistake_library')
+            .update({ times_incorrect: existing.times_incorrect + 1, last_attempted: new Date().toISOString() })
+            .eq('user_id', user.id).eq('question_id', question.id);
         } else {
           await supabase.from('mistake_library').insert({
-            user_id: user.id,
-            question_id: question.id,
-            times_incorrect: 1,
-            last_attempted: new Date().toISOString(),
+            user_id: user.id, question_id: question.id,
+            times_incorrect: 1, last_attempted: new Date().toISOString(),
           });
         }
       }
     }
 
-    const scorePercentage = (correctCount / questions.length) * 100;
-    const predictedScore = 200 + (scorePercentage / 100) * 600;
+    const scorePercentage = questions.length > 0 ? (correctCount / questions.length) * 100 : 0;
+    const predictedScore = Math.round(200 + (scorePercentage / 100) * 600);
 
-    await supabase
-      .from('exam_sessions')
-      .update({
-        submitted_at: new Date().toISOString(),
-        correct_answers: correctCount,
-        score_percentage: scorePercentage,
-        predicted_csca_score: predictedScore,
-        completed: true,
-        was_auto_submitted: autoSubmit,
-      })
-      .eq('id', sessionId);
-
-    await awardXP(user.id, 'exam_completed', sessionId, {
-      score: scorePercentage,
-      correctCount,
-      totalQuestions: questions.length,
-    });
-
-    if (scorePercentage === 100) {
-      await awardXP(user.id, 'perfect_score', sessionId, {});
-    }
+    await supabase.from('exam_sessions').update({
+      submitted_at: new Date().toISOString(),
+      correct_answers: correctCount,
+      score_percentage: scorePercentage,
+      predicted_csca_score: predictedScore,
+      completed: true,
+      was_auto_submitted: autoSubmit,
+    }).eq('id', sessionId);
 
     onComplete(sessionId);
   };
@@ -217,10 +171,11 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#FFF8E7] to-[#F5E6CA] flex items-center justify-center">
         <div className="text-center">
-          <div className="text-blue-900 text-xl mb-4">Loading {subject} exam...</div>
-          <div className="text-gray-600">Generating 48 questions with optimal distribution</div>
+          <div className="w-12 h-12 border-4 border-[#C62828] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="text-[#C62828] text-xl font-semibold mb-2">Loading {subject} exam...</div>
+          <div className="text-gray-600">Please wait while we prepare your questions</div>
         </div>
       </div>
     );
@@ -228,15 +183,12 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center">
-        <div className="text-center bg-white p-8 rounded-lg shadow-xl">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center bg-white p-8 rounded-2xl shadow-xl max-w-md">
           <AlertTriangle className="w-16 h-16 text-red-600 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-red-900 mb-2">Unable to Start Exam</h2>
-          <p className="text-red-700 mb-4">{error}</p>
-          <button
-            onClick={onExit}
-            className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-          >
+          <p className="text-red-700 mb-6">{error}</p>
+          <button onClick={onExit} className="px-6 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700">
             Return to Dashboard
           </button>
         </div>
@@ -246,127 +198,102 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
 
   if (!currentQuestion) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center">
-        <div className="text-blue-900 text-xl">No questions available</div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-gray-600 text-xl">No questions available</div>
+      </div>
+    );
+  }
+
+  if (submitting) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-[#C62828] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="text-xl font-semibold text-gray-700">Submitting your answers...</div>
+        </div>
       </div>
     );
   }
 
   const questionId = currentQuestion.id.toString();
+  const isEN = languageMode === 'EN';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
-      <Watermark />
-
+    <div className="min-h-screen bg-gradient-to-br from-[#FFF8E7] to-[#F5E6CA]">
+      {/* Tab switch warning */}
       <AnimatePresence>
         {tabSwitchCount > 0 && tabSwitchCount < 3 && (
           <motion.div
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -50 }}
-            className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-red-600 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center space-x-3"
+            className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-red-600 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3"
           >
             <AlertTriangle className="w-6 h-6" />
             <div>
               <p className="font-bold">Warning: Tab Switch Detected!</p>
-              <p className="text-sm">
-                {tabSwitchCount}/3 warnings. Exam will auto-submit after 3 warnings.
-              </p>
+              <p className="text-sm">{tabSwitchCount}/3 warnings. Exam auto-submits after 3.</p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="bg-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-2xl font-bold text-blue-900">{subject} CSCA Exam</h2>
+              <h2 className="text-xl font-bold text-[#C62828]">{subject} — CSCA Practice</h2>
               <p className="text-sm text-gray-600">
-                Question {currentQuestionIndex + 1} of {questions.length}
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                Topic: {currentQuestion.topic} | Difficulty: {currentQuestion.difficulty}
+                Question {currentQuestionIndex + 1} of {questions.length} · {currentQuestion.topic} · {currentQuestion.difficulty}
               </p>
             </div>
-            <div className="flex items-center space-x-4">
-              {shouldShowLanguageToggles && (
-                <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-3">
+              {languageMode === 'CN' && (
+                <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowPinyin(!showPinyin)}
-                    className={`px-3 py-1 rounded text-sm font-semibold transition-colors ${
-                      showPinyin ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                    }`}
+                    className={`px-3 py-1 rounded-lg text-sm font-semibold transition-colors ${showPinyin ? 'bg-[#C62828] text-white' : 'bg-gray-200 text-gray-700'}`}
                   >
-                    <Languages className="w-4 h-4 inline mr-1" />
-                    Pinyin
+                    <Languages className="w-4 h-4 inline mr-1" />Pinyin
                   </button>
                   <button
                     onClick={() => setShowEnglish(!showEnglish)}
-                    className={`px-3 py-1 rounded text-sm font-semibold transition-colors ${
-                      showEnglish ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                    }`}
+                    className={`px-3 py-1 rounded-lg text-sm font-semibold transition-colors ${showEnglish ? 'bg-[#C62828] text-white' : 'bg-gray-200 text-gray-700'}`}
                   >
-                    <Languages className="w-4 h-4 inline mr-1" />
-                    English
+                    <Languages className="w-4 h-4 inline mr-1" />EN
                   </button>
                 </div>
               )}
-              {languageMode === 'CN' && (
-                <div className="px-3 py-1 bg-gradient-to-r from-red-500 to-yellow-500 text-white rounded-lg text-xs font-bold">
-                  Trilingual Mode
-                </div>
-              )}
-              {languageMode === 'EN' && (
-                <div className="px-3 py-1 bg-blue-500 text-white rounded-lg text-xs font-bold">
-                  English Only
-                </div>
-              )}
-              <div
-                className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
-                  timeRemaining < 300 ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'
-                }`}
-              >
+              {languageMode === 'CN' && <span className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-bold">Trilingual</span>}
+              {languageMode === 'EN' && <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-bold">English</span>}
+              <div className={`flex items-center gap-2 px-4 py-2 rounded-xl font-mono font-bold text-lg ${(timeRemaining || 0) < 300 ? 'bg-red-100 text-red-700' : 'bg-[#C62828]/10 text-[#C62828]'}`}>
                 <Clock className="w-5 h-5" />
-                <span className="font-mono font-bold text-lg">{formatTime(timeRemaining)}</span>
+                {timeRemaining !== null ? formatTime(timeRemaining) : '--:--'}
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <motion.div
-          key={questionId}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="bg-white rounded-lg shadow-xl p-8 mb-6"
-        >
+      <div className="max-w-4xl mx-auto px-4 py-6">
+        {/* Question Card */}
+        <motion.div key={questionId} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-2xl shadow-lg p-8 mb-4">
           <div className="mb-6">
-            {shouldShowOnlyEnglish ? (
-              <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                {currentQuestion.question_en || currentQuestion.question_zh}
-              </h3>
+            {isEN ? (
+              <p className="text-xl font-semibold text-gray-900">{currentQuestion.question_en || currentQuestion.question_zh}</p>
             ) : (
               <>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">{currentQuestion.question_zh}</h3>
+                <p className="text-xl font-semibold text-gray-900 mb-2">{currentQuestion.question_zh}</p>
                 {showPinyin && currentQuestion.question_py && (
-                  <p className="text-lg text-gray-600 mb-2">{currentQuestion.question_py}</p>
+                  <p className="text-base text-gray-500 italic mb-2">{currentQuestion.question_py}</p>
                 )}
                 {showEnglish && currentQuestion.question_en && (
-                  <p className="text-lg text-blue-700">{currentQuestion.question_en}</p>
+                  <p className="text-base text-blue-700">{currentQuestion.question_en}</p>
                 )}
               </>
             )}
           </div>
-
-          {currentQuestion.image_url && (
-            <img
-              src={currentQuestion.image_url}
-              alt="Question diagram"
-              className="max-w-full h-auto mb-6 rounded"
-            />
-          )}
 
           <div className="space-y-3">
             {['A', 'B', 'C', 'D'].map((option) => {
@@ -378,107 +305,86 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
               return (
                 <div
                   key={option}
-                  className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
-                    isSelected ? 'border-blue-600 bg-blue-50' : 'border-gray-200 hover:border-gray-400'
-                  }`}
                   onClick={() => setAnswers({ ...answers, [questionId]: option })}
+                  className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${isSelected ? 'border-[#C62828] bg-[#C62828]/5' : 'border-gray-200 hover:border-gray-400 bg-white'}`}
                 >
-                  <label className="flex items-center cursor-pointer">
-                    <input
-                      type="radio"
-                      name={questionId}
-                      value={option}
-                      checked={isSelected}
-                      onChange={() => setAnswers({ ...answers, [questionId]: option })}
-                      className="w-5 h-5 text-blue-600 mr-3"
-                    />
+                  <div className="flex items-start gap-3">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${isSelected ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600'}`}>
+                      {option}
+                    </div>
                     <div>
-                      {shouldShowOnlyEnglish ? (
-                        <span className="font-semibold text-gray-900">
-                          {option}. {(currentQuestion[optEn] as string) || (currentQuestion[optZh] as string)}
-                        </span>
+                      {isEN ? (
+                        <p className="text-gray-900">{(currentQuestion[optEn] as string) || (currentQuestion[optZh] as string)}</p>
                       ) : (
                         <>
-                          <span className="font-semibold text-gray-900">
-                            {option}. {currentQuestion[optZh] as string}
-                          </span>
+                          <p className="font-medium text-gray-900">{currentQuestion[optZh] as string}</p>
                           {showPinyin && currentQuestion[optPy] && (
-                            <p className="text-sm text-gray-500 mt-0.5 italic">
-                              {currentQuestion[optPy] as string}
-                            </p>
+                            <p className="text-sm text-gray-500 italic mt-0.5">{currentQuestion[optPy] as string}</p>
                           )}
                           {showEnglish && currentQuestion[optEn] && (
-                            <p className="text-sm text-gray-600 mt-1">
-                              {currentQuestion[optEn] as string}
-                            </p>
+                            <p className="text-sm text-blue-600 mt-0.5">{currentQuestion[optEn] as string}</p>
                           )}
                         </>
                       )}
                     </div>
-                  </label>
+                  </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="mt-6 flex justify-between items-center">
+          <div className="mt-4 flex justify-between items-center">
             <button
-              onClick={() =>
-                setMarkedForReview((prev) => {
-                  const updated = new Set(prev);
-                  if (updated.has(questionId)) {
-                    updated.delete(questionId);
-                  } else {
-                    updated.add(questionId);
-                  }
-                  return updated;
-                })
-              }
-              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
-                markedForReview.has(questionId)
-                  ? 'bg-yellow-100 text-yellow-800'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              onClick={() => setMarkedForReview(prev => {
+                const updated = new Set(prev);
+                if (updated.has(questionId)) updated.delete(questionId);
+                else updated.add(questionId);
+                return updated;
+              })}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors ${markedForReview.has(questionId) ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
             >
-              <Flag className="w-5 h-5" />
-              <span>{markedForReview.has(questionId) ? 'Marked' : 'Mark for Review'}</span>
+              <Flag className="w-4 h-4" />
+              {markedForReview.has(questionId) ? 'Marked' : 'Mark for Review'}
             </button>
+            <span className="text-sm text-gray-500">{Object.keys(answers).length}/{questions.length} answered</span>
           </div>
         </motion.div>
 
-        <div className="flex justify-between items-center bg-white rounded-lg shadow-xl p-6">
-          <div className="text-sm text-gray-600">
-            {Object.keys(answers).length} of {questions.length} answered
-          </div>
+        {/* Navigation */}
+        <div className="flex justify-between items-center bg-white rounded-2xl shadow-lg p-4 mb-4">
+          <button
+            onClick={() => setCurrentQuestionIndex(prev => Math.max(0, prev - 1))}
+            disabled={currentQuestionIndex === 0}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <ChevronLeft className="w-5 h-5" />Previous
+          </button>
 
-          <div className="flex space-x-4">
-            {currentQuestionIndex === questions.length - 1 ? (
-              <button
-                onClick={() => {
-                  if (confirm('Are you sure you want to submit your exam?')) {
-                    handleSubmit(false);
-                  }
-                }}
-                className="flex items-center space-x-2 px-6 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
-              >
-                <CheckCircle className="w-5 h-5" />
-                <span>Submit Exam</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => setCurrentQuestionIndex((prev) => prev + 1)}
-                className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-              >
-                <span>Next</span>
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            )}
-          </div>
+          {currentQuestionIndex === questions.length - 1 ? (
+            <button
+              onClick={() => {
+                if (confirm('Submit your exam? You cannot change answers after submitting.')) {
+                  handleSubmit(false);
+                }
+              }}
+              className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700"
+            >
+              <CheckCircle className="w-5 h-5" />Submit Exam
+            </button>
+          ) : (
+            <button
+              onClick={() => setCurrentQuestionIndex(prev => Math.min(questions.length - 1, prev + 1))}
+              className="flex items-center gap-2 px-4 py-2 bg-[#C62828] text-white rounded-xl font-semibold hover:bg-[#A61F1F]"
+            >
+              Next<ChevronRight className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
-        <div className="mt-6 bg-white rounded-lg shadow-xl p-6">
-          <h4 className="font-semibold text-gray-900 mb-3">Question Navigator</h4>
-          <div className="grid grid-cols-12 gap-2">
+        {/* Question Navigator */}
+        <div className="bg-white rounded-2xl shadow-lg p-4">
+          <h4 className="font-semibold text-gray-700 mb-3 text-sm">Question Navigator</h4>
+          <div className="flex flex-wrap gap-2">
             {questions.map((q, idx) => {
               const qId = q.id.toString();
               const isAnswered = !!answers[qId];
@@ -489,22 +395,23 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
                 <button
                   key={qId}
                   onClick={() => setCurrentQuestionIndex(idx)}
-                  className={`w-10 h-10 rounded font-semibold transition-all ${
-                    isCurrent
-                      ? 'bg-blue-600 text-white ring-2 ring-blue-300'
-                      : isAnswered && isMarked
-                      ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
-                      : isAnswered
-                      ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                      : isMarked
-                      ? 'bg-yellow-50 text-yellow-700 hover:bg-yellow-100'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  className={`w-9 h-9 rounded-lg text-sm font-semibold transition-all ${
+                    isCurrent ? 'bg-[#C62828] text-white ring-2 ring-[#C62828]/30' :
+                    isAnswered && isMarked ? 'bg-yellow-200 text-yellow-800' :
+                    isAnswered ? 'bg-green-100 text-green-800' :
+                    isMarked ? 'bg-yellow-50 text-yellow-700' :
+                    'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
                   {idx + 1}
                 </button>
               );
             })}
+          </div>
+          <div className="flex gap-4 mt-3 text-xs text-gray-500">
+            <span className="flex items-center gap-1"><span className="w-3 h-3 bg-green-100 rounded inline-block"></span>Answered</span>
+            <span className="flex items-center gap-1"><span className="w-3 h-3 bg-yellow-100 rounded inline-block"></span>Marked</span>
+            <span className="flex items-center gap-1"><span className="w-3 h-3 bg-gray-100 rounded inline-block"></span>Unanswered</span>
           </div>
         </div>
       </div>
