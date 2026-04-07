@@ -183,13 +183,16 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
     return null;
   };
 
-  const canStartExam = () => {
-    if (subscription?.status === 'active') {
-      if (!subscription.expires_at) return true;
-      return new Date(subscription.expires_at) > new Date();
-    }
-    return getFreeQuestionsRemaining() > 0;
-  };
+  const isAdmin = profile?.role === 'admin';
+
+const canStartExam = () => {
+  if (isAdmin) return true;
+  if (subscription?.status === 'active') {
+    if (!subscription.expires_at) return true;
+    return new Date(subscription.expires_at) > new Date();
+  }
+  return getFreeQuestionsRemaining() > 0;
+};bg-gradient-to-r from-amber-50
 
   const getSubjectSessions = (subjectKey: string) =>
     recentSessions.filter(s => s.subject === subjectKey);
@@ -293,8 +296,16 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
             </div>
           </div>
         ) : (
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200 p-6 mb-6">
-            <div className="flex items-center justify-between">
+) : isAdmin ? (
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border-2 border-green-200 p-6 mb-6">
+            <div className="flex items-center gap-2">
+              <Shield className="w-5 h-5 text-green-600" />
+              <span className="font-bold text-green-700">Admin Access — Unlimited</span>
+            </div>
+            <p className="text-sm text-green-600 mt-1">Full access to all subjects and questions.</p>
+          </div>
+        ) : (
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200 p-6 mb-6">            <div className="flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <Star className="w-5 h-5 text-amber-500" />
