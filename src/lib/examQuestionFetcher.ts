@@ -171,7 +171,11 @@ export async function getPreviouslySeenQuestionIds(userId: string, subject: stri
 // FETCH QUESTIONS
 // ============================================================
 
-export async function fetchExamQuestions(userId: string, subject: string, maxQuestions?: number): Promise<any[]> {
+export async function fetchExamQuestions(
+  userId: string,
+  subject: string,
+  maxQuestions?: number
+): Promise<any[]> {
   const topicDistribution = TOPIC_DISTRIBUTIONS[subject];
   if (!topicDistribution) throw new Error(`Invalid subject: ${subject}`);
 
@@ -187,7 +191,9 @@ export async function fetchExamQuestions(userId: string, subject: string, maxQue
 
     for (const [difficulty, diffCount] of Object.entries(difficultyDist)) {
       if (diffCount === 0) continue;
-      const questions = await fetchQuestionsByTopicAndDifficulty(subject, topic, difficulty, diffCount, previouslySeenIds);
+      const questions = await fetchQuestionsByTopicAndDifficulty(
+        subject, topic, difficulty, diffCount, previouslySeenIds
+      );
       allQuestions.push(...questions);
     }
   }
@@ -202,7 +208,10 @@ export async function fetchExamQuestions(userId: string, subject: string, maxQue
 // FORMAT QUESTION
 // ============================================================
 
-export function formatQuestionByLanguageMode(question: ExamQuestion, mode: LanguageMode): FormattedQuestion {
+export function formatQuestionByLanguageMode(
+  question: ExamQuestion,
+  mode: LanguageMode
+): FormattedQuestion {
   if (mode === 'EN') {
     return {
       questionText: question.question_en || question.question_zh,
@@ -223,10 +232,10 @@ export function formatQuestionByLanguageMode(question: ExamQuestion, mode: Langu
   if (question.question_en) qParts.push(`\n${question.question_en}`);
 
   const fmtOpt = (zh: string, py: string | null, en: string | null) => {
-    const p = [zh];
-    if (py) p.push(`(${py})`);
-    if (en) p.push(`- ${en}`);
-    return p.join(' ');
+    const parts = [zh];
+    if (py) parts.push(`(${py})`);
+    if (en) parts.push(`- ${en}`);
+    return parts.join(' ');
   };
 
   const eParts: string[] = [];
@@ -295,7 +304,7 @@ export async function initializeExam(
   selectedLanguageMode?: LanguageMode
 ): Promise<ExamInitResult> {
 
-  // 1. Check subscription — only select columns we need, no join
+  // 1. Check subscription
   const { data: subscription } = await supabase
     .from('user_subscriptions')
     .select('id, package_id, status, expires_at, sessions_remaining, language_mode')
@@ -303,42 +312,58 @@ export async function initializeExam(
     .eq('status', 'active')
     .maybeSingle();
 
-  // 2. Check free trial if no subscription
+  // 2. Check profile — free trial limit & admin bypass
   let isFreeTrialMode = false;
+  let isAdmin = false;
+
   if (!subscription) {
     const { data: profile } = await supabase
       .from('profiles')
-      .select('free_questions_used')
+      .select('free_questions_used, role')
       .eq('id', userId)
       .maybeSingle();
 
     console.log('Free trial check - profile:', profile);
 
-    if (!profile || (profile.free_questions_used || 0) >= FREE_TRIAL_QUESTIONS_LIMIT) {
-      throw new Error('No active subscription found. Please upgrade to continue.');
+    if (profile?.role === 'admin') {
+      // Admin: unlimited access, no restriction
+      isAdmin = true;
+    } else {
+      if (!profile || (profile.free_questions_used || 0) >= FREE_TRIAL_QUESTIONS_LIMIT) {
+        throw new Error('No active subscription found. Please upgrade to continue.');
+      }
+      isFreeTrialMode = true;
     }
-    isFreeTrialMode = true;
   }
 
-  // 3. Validate subscription
-  if (!isFreeTrialMode && subscription) {
+  // 3. Validate subscription (skip for admin)
+  if (!isFreeTrialMode && !isAdmin && subscription) {
     if (subscription.sessions_remaining !== null && subscription.sessions_remaining <= 0) {
       throw new Error('No sessions remaining. Please contact admin.');
     }
     if (subscription.expires_at && new Date() > new Date(subscription.expires_at)) {
-      await supabase.from('user_subscriptions').update({ status: 'expired' }).eq('id', subscription.id);
+      await supabase
+        .from('user_subscriptions')
+        .update({ status: 'expired' })
+        .eq('id', subscription.id);
       throw new Error('Subscription has expired. Please contact admin to renew.');
     }
   }
 
   // 4. Language mode
-  const userLanguageMode: LanguageMode = isFreeTrialMode ? 'CN' : (subscription?.language_mode || 'CN');
-  let effectiveLanguageMode: LanguageMode = userLanguageMode;
-  if (userLanguageMode === 'COMBO' && selectedLanguageMode && (selectedLanguageMode === 'CN' || selectedLanguageMode === 'EN')) {
+  const baseLanguageMode: LanguageMode =
+    isFreeTrialMode || isAdmin ? 'CN' : (subscription?.language_mode || 'CN');
+
+  let effectiveLanguageMode: LanguageMode = baseLanguageMode;
+  if (
+    baseLanguageMode === 'COMBO' &&
+    selectedLanguageMode &&
+    (selectedLanguageMode === 'CN' || selectedLanguageMode === 'EN')
+  ) {
     effectiveLanguageMode = selectedLanguageMode;
   }
 
-  // 5. Fetch questions
+  // 5. Fetch questions (admin & paid = 48, free trial = 10)
   const questionsToFetch = isFreeTrialMode ? FREE_TRIAL_QUESTIONS : TOTAL_QUESTIONS;
   const questions = await fetchExamQuestions(userId, subject, questionsToFetch);
 
@@ -351,8 +376,8 @@ export async function initializeExam(
     .from('exam_sessions')
     .insert({
       user_id: userId,
-      subject: subject,
-      set_id: isFreeTrialMode ? null : subscription?.package_id,
+      subject,
+      set_id: isFreeTrialMode || isAdmin ? null : subscription?.package_id,
       time_limit_minutes: isFreeTrialMode ? 20 : 60,
       total_questions: questions.length,
       completed: false,
@@ -365,8 +390,8 @@ export async function initializeExam(
     throw new Error('Failed to create exam session');
   }
 
-  // 7. Decrement sessions for paid users
-  if (!isFreeTrialMode) {
+  // 7. Decrement sessions — only for paid users (not admin, not free trial)
+  if (!isFreeTrialMode && !isAdmin) {
     await decrementUserSessions(userId);
   }
 
