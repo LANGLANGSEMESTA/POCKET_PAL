@@ -28,7 +28,7 @@ export default function Leaderboard({ currentUserId, currentUserSessionId }: Lea
   const fetchLeaderboard = async () => {
     try {
       const { data: leaderboardData, error: leaderboardError } = await supabase
-        .rpc('get_leaderboard', { limit_count: 10 });
+        .rpc('get_leaderboard', { limit_count: 20 });
 
       if (leaderboardError) throw leaderboardError;
 
