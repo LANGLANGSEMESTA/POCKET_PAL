@@ -19,6 +19,7 @@ import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
 import { FloatingContact } from './components/Contact/FloatingContact';
 import { ArrowLeft } from 'lucide-react';
 import AffiliateDashboard, { AffiliateGuide } from './components/Affiliate/AffiliateDashboard';
+
 type AppView =
   | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
   | 'dashboard' | 'exam' | 'results' | 'admin' | 'affiliate' | 'affiliate-guide'
@@ -50,7 +51,8 @@ function AppContent() {
     );
   }
 
-if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
+  // ── Public pages (no login required) ──
+  if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'terms') return (<><TermsOfService /><Footer onNavigate={setView} /></>);
   if (view === 'refund') return (<><RefundPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'contact') return (<><ContactUs /><Footer onNavigate={setView} /></>);
@@ -79,6 +81,8 @@ if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} 
       </>
     );
   }
+
+  // ── Auth pages ──
   if (!user) {
     if (view === 'login') {
       return (
@@ -107,6 +111,7 @@ if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} 
     );
   }
 
+  // ── Authenticated pages ──
   if (view === 'forgot-password') return <ForgotPassword onBack={() => setView('login')} />;
   if (view === 'reset-password') return <ResetPassword onSuccess={() => setView('login')} />;
 
@@ -147,7 +152,49 @@ if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} 
     );
   }
 
+  if (view === 'affiliate') {
+    return (
+      <>
+        <AffiliateDashboard onBack={() => setView('dashboard')} />
+        <Footer onNavigate={setView} />
+      </>
+    );
+  }
 
+  if (view === 'glossary') {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <button
+            onClick={() => setView('dashboard')}
+            className="mb-6 px-4 py-2 bg-[#C62828] text-white rounded-lg hover:bg-[#A61F1F] transition-colors flex items-center gap-2"
+          >
+            ← Back to Dashboard
+          </button>
+          <GlossaryBrowser />
+        </div>
+        <Footer onNavigate={setView} />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Dashboard
+        onStartExam={(subject) => {
+          setCurrentSubject(subject);
+          setView('exam');
+        }}
+        onLogout={handleLogout}
+        onAdminPanel={() => setView('admin')}
+        onGlossary={() => setView('glossary')}
+        onAffiliate={() => setView('affiliate')}
+        onUpgrade={() => setView('landing')}
+      />
+      <Footer onNavigate={setView} />
+    </>
+  );
+}
 
 function App() {
   return (
