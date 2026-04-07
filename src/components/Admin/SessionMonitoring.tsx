@@ -18,7 +18,7 @@ interface ExamSession {
   university_name?: string;
   major_name?: string;
   profiles?: { full_name: string; email: string };
-  question_sets?: { name: string };
+  
 }
 
 export function SessionMonitoring() {
@@ -42,7 +42,7 @@ export function SessionMonitoring() {
         .select(`
           *,
           profiles(full_name, email),
-          question_sets(name)
+          subject
         `)
         .order('created_at', { ascending: false })
         .limit(100);
@@ -219,7 +219,7 @@ export function SessionMonitoring() {
                     <div className="flex items-center gap-2">
                       <BookOpen className="w-4 h-4 text-gray-400" />
                       <span className="font-semibold text-gray-900">
-                        {session.question_sets?.name || 'Unknown Set'}
+                        {session.subject || 'Unknown'}
                       </span>
                     </div>
                   </td>
@@ -322,3 +322,4 @@ export function SessionMonitoring() {
     </div>
   );
 }
+

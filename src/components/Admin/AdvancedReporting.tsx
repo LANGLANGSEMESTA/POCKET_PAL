@@ -42,7 +42,7 @@ export default function AdvancedReporting() {
         .select(`
           *,
           user_profiles(email, full_name),
-          question_sets(name, subject)
+          subject
         `)
         .gte('created_at', filters.startDate)
         .lte('created_at', filters.endDate)
@@ -63,7 +63,7 @@ export default function AdvancedReporting() {
 
       if (filters.subjectFilter) {
         filteredAttempts = filteredAttempts.filter(a =>
-          (a as any).question_sets?.subject?.toLowerCase().includes(filters.subjectFilter.toLowerCase())
+          (a as any).subject?.toLowerCase().includes(filters.subjectFilter.toLowerCase())
         );
       }
 
@@ -122,7 +122,7 @@ export default function AdvancedReporting() {
       userStats[email].totalScore += attempt.score;
       userStats[email].bestScore = Math.max(userStats[email].bestScore, attempt.score);
       userStats[email].worstScore = Math.min(userStats[email].worstScore, attempt.score);
-      if (attempt.question_sets?.subject) {
+      if (attempt.subject) {
         userStats[email].subjects.add(attempt.question_sets.subject);
       }
     });
@@ -148,7 +148,7 @@ export default function AdvancedReporting() {
     const subjectStats: Record<string, any> = {};
 
     attempts.forEach(attempt => {
-      const subject = attempt.question_sets?.subject || 'Unknown';
+      const subject = attempt.subject || 'Unknown';
       if (!subjectStats[subject]) {
         subjectStats[subject] = {
           subject,
@@ -407,3 +407,4 @@ export default function AdvancedReporting() {
     </div>
   );
 }
+

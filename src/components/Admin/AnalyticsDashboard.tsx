@@ -71,12 +71,12 @@ export function AnalyticsDashboard() {
         .select(`
           set_id,
           score_percentage,
-          question_sets(name)
+          subject
         `)
         .eq('completed', true);
 
       const setStats = performanceData?.reduce((acc: any, session: any) => {
-        const setName = session.question_sets?.name || 'Unknown';
+        const setName = session.subject || 'Unknown';
         if (!acc[setName]) {
           acc[setName] = { total_score: 0, count: 0 };
         }
@@ -246,3 +246,4 @@ export function AnalyticsDashboard() {
     </div>
   );
 }
+
