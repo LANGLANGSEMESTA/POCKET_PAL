@@ -55,7 +55,7 @@ const UserSubscriptionManager: React.FC = () => {
             )
           `)
           .order('created_at', { ascending: false }),
-        supabase.auth.admin.listUsers(),
+        supabase.from('profiles').select('id, email, full_name').order('email', { ascending: true }),
         supabase
           .from('subscription_packages')
           .select('id, name_id, duration_days')
@@ -63,15 +63,15 @@ const UserSubscriptionManager: React.FC = () => {
       ]);
 
       if (subsRes.error) throw subsRes.error;
+      if (usersRes.error) throw usersRes.error;
       if (packagesRes.error) throw packagesRes.error;
 
       const subsWithEmail = (subsRes.data || []).map(sub => ({
         ...sub,
-        user_email: usersRes.data.users.find(u => u.id === sub.user_id)?.email || 'Unknown'
-      }));
+user_email: usersRes.data.find((u: any) => u.id === sub.user_id)?.email || 'Unknown'      }));
 
       setSubscriptions(subsWithEmail);
-      setUsers(usersRes.data.users);
+      setUsers(usersRes.data);
       setPackages(packagesRes.data || []);
     } catch (error) {
       console.error('Error fetching data:', error);
