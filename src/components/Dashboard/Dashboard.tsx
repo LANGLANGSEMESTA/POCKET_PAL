@@ -192,7 +192,7 @@ const canStartExam = () => {
     return new Date(subscription.expires_at) > new Date();
   }
   return getFreeQuestionsRemaining() > 0;
-};bg-gradient-to-r from-amber-50
+};
 
   const getSubjectSessions = (subjectKey: string) =>
     recentSessions.filter(s => s.subject === subjectKey);
@@ -295,8 +295,7 @@ const canStartExam = () => {
               </div>
             </div>
           </div>
-        ) : (
-) : isAdmin ? (
+        ) : isAdmin ? (
           <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border-2 border-green-200 p-6 mb-6">
             <div className="flex items-center gap-2">
               <Shield className="w-5 h-5 text-green-600" />
@@ -453,3 +452,5 @@ const canStartExam = () => {
     </div>
   );
 }
+
+
