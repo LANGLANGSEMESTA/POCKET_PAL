@@ -28,6 +28,7 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
   const [error, setError] = useState<string>('');
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [showComboModal, setShowComboModal] = useState(false);
   const timerRef = useRef<NodeJS.Timeout>();
   const submittedRef = useRef(false);
 
@@ -63,12 +64,29 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [sessionId, timeRemaining !== null]);
 
-  const loadExam = async () => {
+  const loadExam = async (comboLang?: 'CN' | 'EN') => {
     if (!user) return;
+
+    // Check if user is COMBO — show modal first
+    if (!comboLang) {
+      const { data: sub } = await supabase
+        .from('user_subscriptions')
+        .select('language_mode')
+        .eq('user_id', user.id)
+        .eq('status', 'active')
+        .maybeSingle();
+
+      if (sub?.language_mode === 'COMBO') {
+        setShowComboModal(true);
+        setLoading(false);
+        return;
+      }
+    }
+
     try {
       setLoading(true);
       setError('');
-      const result = await initializeExam(user.id, subject);
+      const result = await initializeExam(user.id, subject, comboLang);
       setQuestions(result.questions);
       setSessionId(result.sessionId);
       setLanguageMode(result.languageMode);
@@ -136,6 +154,47 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // ─── COMBO Modal ───
+  if (showComboModal) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#FFF8E7] to-[#F5E6CA] flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+          <div className="w-16 h-16 bg-gradient-to-br from-[#C62828] to-[#D4AF37] rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <Languages className="w-8 h-8 text-white" />
+          </div>
+          <h2 className="text-2xl font-bold text-[#212121] mb-2">Choose Language</h2>
+          <p className="text-gray-500 mb-8">Your COMBO plan supports both languages. Which would you like for this session?</p>
+          <div className="space-y-3">
+            <button
+              onClick={() => { setShowComboModal(false); loadExam('CN'); }}
+              className="w-full py-4 px-6 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-xl font-bold text-lg hover:opacity-90 transition-all flex items-center justify-center gap-3"
+            >
+              <span className="text-2xl">🇨🇳</span>
+              <div className="text-left">
+                <div>Mandarin (CN)</div>
+                <div className="text-sm font-normal opacity-80">Chinese + Pinyin + English</div>
+              </div>
+            </button>
+            <button
+              onClick={() => { setShowComboModal(false); loadExam('EN'); }}
+              className="w-full py-4 px-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-bold text-lg hover:opacity-90 transition-all flex items-center justify-center gap-3"
+            >
+              <span className="text-2xl">🌍</span>
+              <div className="text-left">
+                <div>English (EN)</div>
+                <div className="text-sm font-normal opacity-80">English only</div>
+              </div>
+            </button>
+          </div>
+          <button onClick={onExit} className="mt-6 text-gray-400 hover:text-gray-600 text-sm">
+            ← Back to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Loading ───
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#FFF8E7] to-[#F5E6CA] flex items-center justify-center">
@@ -148,6 +207,7 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
     );
   }
 
+  // ─── Error ───
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -240,10 +300,12 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
             ) : (
               <>
                 <MathText text={currentQuestion.question_zh} className="text-xl font-semibold text-gray-900 mb-2 block" />
-                {showPinyin && currentQuestion.question_py && (
+                {showPinyin && currentQuestion.question_py &&
+                  String(currentQuestion.question_py).trim() !== String(currentQuestion.question_zh).trim() && (
                   <MathText text={currentQuestion.question_py} className="text-base text-gray-500 italic mb-2 block" />
                 )}
-                {showEnglish && currentQuestion.question_en && (
+                {showEnglish && currentQuestion.question_en &&
+                  String(currentQuestion.question_en).trim() !== String(currentQuestion.question_zh).trim() && (
                   <MathText text={currentQuestion.question_en} className="text-base text-blue-700 block" />
                 )}
               </>
@@ -269,16 +331,12 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
                       ) : (
                         <>
                           <MathText text={currentQuestion[optZh] as string} className="font-medium text-gray-900 block" />
-                          {showPinyin && currentQuestion[optPy] && 
-                           String(currentQuestion[optPy]).trim() !== String(currentQuestion[optZh]).trim() && (
+                          {showPinyin && currentQuestion[optPy] &&
+                            String(currentQuestion[optPy]).trim() !== String(currentQuestion[optZh]).trim() && (
                             <MathText text={currentQuestion[optPy] as string} className="text-sm text-gray-500 italic mt-0.5 block" />
                           )}
-                          {showEnglish && currentQuestion[optEn] && 
-                           String(currentQuestion[optEn]).trim() !== String(currentQuestion[optZh]).trim() && (
-                            <MathText text={currentQuestion[optEn] as string} className="text-sm text-blue-600 mt-0.5 block" />
-                          )}
-                          {showEnglish && currentQuestion[optEn] && 
-                           (currentQuestion[optEn] as string).trim() !== (currentQuestion[optZh] as string).trim() && (
+                          {showEnglish && currentQuestion[optEn] &&
+                            String(currentQuestion[optEn]).trim() !== String(currentQuestion[optZh]).trim() && (
                             <MathText text={currentQuestion[optEn] as string} className="text-sm text-blue-600 mt-0.5 block" />
                           )}
                         </>
