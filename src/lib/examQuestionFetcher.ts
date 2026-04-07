@@ -232,13 +232,15 @@ export function formatQuestionByLanguageMode(
   if (question.question_en) qParts.push(`\n${question.question_en}`);
 
 const fmtOpt = (zh: string, py: string | null, en: string | null) => {
-    // For numeric/math answers, zh is sufficient — avoid triple rendering
-    const isNumericOrMath = /^[\d\s\.\-\/\+\×\÷\%\(\)\^√π∞±≤≥≠∈∉⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]+$/.test(zh.trim());
-    if (isNumericOrMath) return zh;
+    // If py and en are same as zh (or empty), just show zh
+    const pyDiff = py && py.trim() !== zh.trim();
+    const enDiff = en && en.trim() !== zh.trim();
+    
+    if (!pyDiff && !enDiff) return zh;
     
     const parts = [zh];
-    if (py) parts.push(`(${py})`);
-    if (en) parts.push(`- ${en}`);
+    if (pyDiff) parts.push(`(${py})`);
+    if (enDiff) parts.push(`- ${en}`);
     return parts.join(' ');
 };
 
