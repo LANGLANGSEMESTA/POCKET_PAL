@@ -17,8 +17,12 @@ import ContactUs from './components/Contact/ContactUs';
 import Footer from './components/Footer/Footer';
 import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
 import { FloatingContact } from './components/Contact/FloatingContact';
+import AffiliateDashboard from './components/Affiliate/AffiliateDashboard';
 
-type AppView = 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password' | 'dashboard' | 'exam' | 'results' | 'admin' | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary';
+type AppView =
+  | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
+  | 'dashboard' | 'exam' | 'results' | 'admin' | 'affiliate'
+  | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary';
 
 function AppContent() {
   const { user, loading } = useAuth();
@@ -27,14 +31,11 @@ function AppContent() {
   const [currentSessionId, setCurrentSessionId] = useState<string>('');
 
   useEffect(() => {
-  const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-    if (event === 'PASSWORD_RECOVERY') {
-      setView('reset-password');
-    }
-  });
-  
-  return () => subscription.unsubscribe();
-}, []);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') setView('reset-password');
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -122,6 +123,15 @@ function AppContent() {
     );
   }
 
+  if (view === 'affiliate') {
+    return (
+      <>
+        <AffiliateDashboard onBack={() => setView('dashboard')} />
+        <Footer onNavigate={setView} />
+      </>
+    );
+  }
+
   if (view === 'glossary') {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -142,15 +152,16 @@ function AppContent() {
   return (
     <>
       <Dashboard
-  onStartExam={(subject) => {
-    setCurrentSubject(subject);
-    setView('exam');
-  }}
-  onLogout={handleLogout}
-  onAdminPanel={() => setView('admin')}
-  onGlossary={() => setView('glossary')}
-  onUpgrade={() => setView('landing')}
-/>
+        onStartExam={(subject) => {
+          setCurrentSubject(subject);
+          setView('exam');
+        }}
+        onLogout={handleLogout}
+        onAdminPanel={() => setView('admin')}
+        onGlossary={() => setView('glossary')}
+        onAffiliate={() => setView('affiliate')}
+        onUpgrade={() => setView('landing')}
+      />
       <Footer onNavigate={setView} />
     </>
   );

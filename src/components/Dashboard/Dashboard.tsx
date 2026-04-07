@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, ChevronRight, User, Shield, X } from 'lucide-react';
+import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, ChevronRight, User, Shield, X, DollarSign } from 'lucide-react';
 
 interface Subscription {
   id: string;
@@ -116,8 +116,7 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: DashboardProps) {
-  const { user } = useAuth();
+export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onAffiliate }: DashboardProps) {  const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [recentSessions, setRecentSessions] = useState<ExamSession[]>([]);
@@ -244,6 +243,11 @@ const canStartExam = () => {
                 <BookOpen className="w-4 h-4" /><span>Glossary</span>
               </button>
             )}
+            {onAffiliate && (
+  <button onClick={onAffiliate} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-[#D4AF37] hover:bg-yellow-50 rounded-lg transition-all">
+    <DollarSign className="w-4 h-4" /><span>Affiliate</span>
+  </button>
+)}
             {profile?.role === 'admin' && onAdminPanel && (
               <button onClick={onAdminPanel} className="flex items-center gap-1 px-3 py-2 text-sm text-white bg-[#C62828] rounded-lg hover:bg-[#A61F1F] transition-all">
                 <Shield className="w-4 h-4" /><span>Admin Panel</span>
