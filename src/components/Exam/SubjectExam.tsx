@@ -269,10 +269,12 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
                       ) : (
                         <>
                           <MathText text={currentQuestion[optZh] as string} className="font-medium text-gray-900 block" />
-                          {showPinyin && currentQuestion[optPy] && (
+                          {showPinyin && currentQuestion[optPy] && 
+                           (currentQuestion[optPy] as string).trim() !== (currentQuestion[optZh] as string).trim() && (
                             <MathText text={currentQuestion[optPy] as string} className="text-sm text-gray-500 italic mt-0.5 block" />
                           )}
-                          {showEnglish && currentQuestion[optEn] && (
+                          {showEnglish && currentQuestion[optEn] && 
+                           (currentQuestion[optEn] as string).trim() !== (currentQuestion[optZh] as string).trim() && (
                             <MathText text={currentQuestion[optEn] as string} className="text-sm text-blue-600 mt-0.5 block" />
                           )}
                         </>
