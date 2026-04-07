@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, ChevronRight, User, Shield } from 'lucide-react';
+import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, ChevronRight, User, Shield, X } from 'lucide-react';
 
 interface Subscription {
   id: string;
@@ -44,12 +44,85 @@ const SUBJECTS = [
   { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
 ];
 
-export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onUpgrade }: DashboardProps) {
+const PACKAGES = [
+  { name: 'Starter', sessions: 5, days: 30, price_usd: 15, price_idr: 220000, tag: '' },
+  { name: 'Serius', sessions: 15, days: 60, price_usd: 35, price_idr: 520000, tag: '🔥 Popular' },
+  { name: 'Full Prep', sessions: 30, days: 90, price_usd: 60, price_idr: 890000, tag: '' },
+  { name: 'Lifetime', sessions: 999, days: 0, price_usd: 99, price_idr: 1490000, tag: '⭐ Best Value' },
+];
+
+function UpgradeModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="bg-gradient-to-r from-[#C62828] to-[#D4AF37] p-6 rounded-t-2xl">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-white">Upgrade Your Plan</h2>
+              <p className="text-white/80 text-sm mt-1">Unlock full access to all subjects and questions</p>
+            </div>
+            <button onClick={onClose} className="text-white/80 hover:text-white p-1">
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            {PACKAGES.map((pkg) => (
+              <div key={pkg.name} className={`border-2 rounded-xl p-4 relative ${pkg.tag ? 'border-[#D4AF37]' : 'border-gray-200'}`}>
+                {pkg.tag && (
+                  <span className="absolute -top-3 left-4 px-3 py-1 bg-[#D4AF37] text-white text-xs font-bold rounded-full">
+                    {pkg.tag}
+                  </span>
+                )}
+                <h3 className="font-bold text-lg text-[#212121]">{pkg.name}</h3>
+                <div className="text-3xl font-bold text-[#C62828] mt-2">${pkg.price_usd}</div>
+                <div className="text-sm text-gray-500">Rp {pkg.price_idr.toLocaleString('id-ID')}</div>
+                <div className="mt-3 space-y-1 text-sm text-gray-600">
+                  <p>✅ {pkg.sessions >= 999 ? 'Unlimited' : pkg.sessions} exam sessions</p>
+                  <p>✅ {pkg.days > 0 ? `${pkg.days} days access` : 'Lifetime access'}</p>
+                  <p>✅ Math, Chemistry & Physics</p>
+                  <p>✅ Trilingual explanations</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
+            <p className="font-semibold text-amber-800 mb-2">Ready to upgrade? Contact us:</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <a
+                href="https://wa.me/6281139541?text=Hi, I want to upgrade my CSCA Gateway account"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
+              >
+                📱 WhatsApp: +62 811 395 415
+              </a>
+              <a
+                href="https://t.me/cscagateway"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3 bg-sky-500 text-white rounded-xl font-semibold hover:bg-sky-600 transition-colors flex items-center justify-center gap-2"
+              >
+                ✈️ Telegram: @cscagateway
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: DashboardProps) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [recentSessions, setRecentSessions] = useState<ExamSession[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   useEffect(() => {
     if (user) loadData();
@@ -144,6 +217,8 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onU
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {showUpgradeModal && <UpgradeModal onClose={() => setShowUpgradeModal(false)} />}
+
       {/* Header */}
       <div className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -242,15 +317,13 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onU
                   <p className="text-sm text-gray-700 font-medium">Contact admin to upgrade:</p>
                   <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 395 415 | Telegram: @cscagateway</p>
                 </div>
-                {onUpgrade && (
-                  <button
-                    onClick={onUpgrade}
-                    className="px-6 py-3 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white rounded-xl font-semibold hover:opacity-90 shadow-md flex items-center gap-2 whitespace-nowrap"
-                  >
-                    ⭐ View Packages
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                )}
+                <button
+                  onClick={() => setShowUpgradeModal(true)}
+                  className="px-6 py-3 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white rounded-xl font-semibold hover:opacity-90 shadow-md flex items-center gap-2 whitespace-nowrap"
+                >
+                  ⭐ View Packages
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             )}
           </div>
@@ -266,10 +339,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onU
             const subjectAvgScore = getSubjectAvgScore(subject.key);
 
             return (
-              <div
-                key={subject.key}
-                className={`bg-white rounded-2xl border-2 ${subject.border} shadow-sm overflow-hidden transition-all duration-300 ${locked ? '' : 'hover:shadow-xl hover:scale-[1.02]'}`}
-              >
+              <div key={subject.key} className={`bg-white rounded-2xl border-2 ${subject.border} shadow-sm overflow-hidden transition-all duration-300 ${!locked && 'hover:shadow-xl hover:scale-[1.02]'}`}>
                 <div className={`bg-gradient-to-r ${subject.color} p-6`}>
                   <Icon className="w-10 h-10 text-white" />
                   <h3 className="text-xl font-bold text-white mt-3">{subject.label}</h3>
@@ -298,7 +368,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onU
                   </div>
                   {locked ? (
                     <button
-                      onClick={() => onUpgrade?.()}
+                      onClick={() => setShowUpgradeModal(true)}
                       className="w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white hover:opacity-90 shadow-md transition-all"
                     >
                       <span>⭐ Upgrade to Access</span>
