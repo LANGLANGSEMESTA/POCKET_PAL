@@ -12,10 +12,12 @@ import {
   Tooltip, Legend
 } from 'recharts';
 import Leaderboard from '../Leaderboard/Leaderboard';
+import { Certificate } from './Certificate';
 
 interface SessionData {
   id: string;
   user_id: string;
+  subject: string;
   score_percentage: number;
   correct_answers: number;
   total_questions: number;
@@ -234,7 +236,18 @@ export function Results({ sessionId, onBack }: ResultsProps) {
             </div>
           </div>
         </motion.div>
-
+ {/* Certificate */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+          <Certificate
+            sessionId={sessionId || ''}
+            subject={session.subject || 'CSCA'}
+            score={score}
+            predictedScore={predictedScore}
+            correctAnswers={correctAnswers}
+            totalQuestions={totalQuestions}
+            submittedAt={session.submitted_at}
+          />
+        </motion.div>
         {/* Radar Chart */}
         {categoryPerformance.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
