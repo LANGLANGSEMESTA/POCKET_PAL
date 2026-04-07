@@ -382,8 +382,7 @@ export async function initializeExam(
     .from('exam_sessions')
     .insert({
       user_id: userId,
-      subject,
-      set_id: isFreeTrialMode || isAdmin ? null : subscription?.package_id,
+      subject,set_id: null,
       time_limit_minutes: isFreeTrialMode ? 20 : 60,
       total_questions: questions.length,
       completed: false,
