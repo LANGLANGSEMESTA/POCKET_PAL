@@ -136,8 +136,7 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
     }
 
     const scorePercentage = questions.length > 0 ? (correctCount / questions.length) * 100 : 0;
-    const predictedScore = Math.round(200 + (scorePercentage / 100) * 600);
-
+const predictedScore = Math.round(scorePercentage);
     await supabase.from('exam_sessions').update({
       submitted_at: new Date().toISOString(), correct_answers: correctCount,
       score_percentage: scorePercentage, predicted_csca_score: predictedScore,

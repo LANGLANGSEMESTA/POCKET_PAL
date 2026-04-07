@@ -157,7 +157,7 @@ export function Results({ sessionId, onBack }: ResultsProps) {
   const correctAnswers = session.correct_answers || 0;
   const totalQuestions = session.total_questions || 0;
   const incorrectAnswers = totalQuestions - correctAnswers;
-  const predictedScore = Math.round(session.predicted_csca_score || (200 + (score / 100) * 600));
+  const predictedScore = Math.round(session.predicted_csca_score || score);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -188,7 +188,7 @@ export function Results({ sessionId, onBack }: ResultsProps) {
                 <div className="text-right">
                   <p className="text-white/70 text-sm">Predicted CSCA Score</p>
                   <p className="text-5xl font-bold text-[#D4AF37]">{predictedScore}</p>
-                  <p className="text-white/60 text-xs mt-1">out of 800</p>
+                  <p className="text-white/60 text-xs mt-1">out of 100</p>
                 </div>
               </div>
             </div>
@@ -219,10 +219,10 @@ export function Results({ sessionId, onBack }: ResultsProps) {
             <div className="px-6 pb-6">
               <div className="bg-gradient-to-r from-[#FFF8E7] to-[#F5E6CA] rounded-xl p-4 border border-[#D4AF37]/30">
                 <p className="text-sm font-semibold text-[#212121] mb-2">📢 Share your results:</p>
-                <p className="text-sm text-gray-600 mb-3">I scored {score}% on CSCA Gateway! 🎯 Predicted CSCA Score: {predictedScore}/800</p>
+                <p className="text-sm text-gray-600 mb-3">I scored {score}% on CSCA Gateway! 🎯 Predicted CSCA Score: {predictedScore}/100</p>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`I scored ${score}% on CSCA Gateway! 🎯 Predicted CSCA Score: ${predictedScore}/800. Practice at https://cscagateway.com`)}`, '_blank')} className="px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-semibold hover:bg-green-600">📱 WhatsApp</button>
-                  <button onClick={() => window.open(`https://t.me/share/url?url=https://cscagateway.com&text=${encodeURIComponent(`I scored ${score}% on CSCA Gateway! 🎯 Predicted CSCA Score: ${predictedScore}/800`)}`, '_blank')} className="px-3 py-2 bg-sky-500 text-white rounded-lg text-sm font-semibold hover:bg-sky-600">✈️ Telegram</button>
+                  <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`I scored ${score}% on CSCA Gateway! 🎯 Predicted CSCA Score: ${predictedScore}/100. Practice at https://cscagateway.com`)}`, '_blank')} className="px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-semibold hover:bg-green-600">📱 WhatsApp</button>
+                  <button onClick={() => window.open(`https://t.me/share/url?url=https://cscagateway.com&text=${encodeURIComponent(`I scored ${score}% on CSCA Gateway! 🎯 Predicted CSCA Score: ${predictedScore}/100`)}`, '_blank')} className="px-3 py-2 bg-sky-500 text-white rounded-lg text-sm font-semibold hover:bg-sky-600">✈️ Telegram</button>
                   <button onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=https://cscagateway.com`, '_blank')} className="px-3 py-2 bg-blue-700 text-white rounded-lg text-sm font-semibold hover:bg-blue-800">📘 Facebook</button>
                   <button onClick={() => window.open(`https://www.instagram.com/`, '_blank')} className="px-3 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg text-sm font-semibold hover:opacity-90">📸 Instagram</button>
                   <button onClick={() => window.open(`https://www.tiktok.com/`, '_blank')} className="px-3 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-gray-800">🎵 TikTok</button>
@@ -395,3 +395,7 @@ export function Results({ sessionId, onBack }: ResultsProps) {
     </div>
   );
 }
+
+
+
+
