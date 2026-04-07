@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 
@@ -13,33 +13,64 @@ interface CertificateProps {
 }
 
 const TIERS = [
-  { min: 90, max: 100, name: 'MASTER',       zh: '卓越',   subtitle: 'Certificate of Excellence',    bg: ['#1a0f00', '#2d1a00'], accent: '#FFD700', border: '#B8860B', badge: '#8B6914' },
-  { min: 75, max: 89,  name: 'ADVANCED',     zh: '优秀',   subtitle: 'Certificate of Achievement',   bg: ['#001208', '#001f0e'], accent: '#4ade80', border: '#16a34a', badge: '#15803d' },
-  { min: 60, max: 74,  name: 'INTERMEDIATE', zh: '良好',   subtitle: 'Certificate of Completion',    bg: ['#000d1a', '#001433'], accent: '#60a5fa', border: '#2563eb', badge: '#1d4ed8' },
-  { min: 40, max: 59,  name: 'BEGINNER',     zh: '进步',   subtitle: 'Certificate of Participation', bg: ['#1a0800', '#2d1000'], accent: '#fb923c', border: '#ea580c', badge: '#c2410c' },
-  { min: 0,  max: 39,  name: 'PARTICIPANT',  zh: '参与',   subtitle: 'Certificate of Participation', bg: ['#0f0f0f', '#1a1a1a'], accent: '#9ca3af', border: '#374151', badge: '#374151' },
+  {
+    min: 90, max: 100,
+    name: 'MASTER', zh: '卓越', pinyin: 'Zhuóyuè',
+    subtitle: 'Certificate of Excellence',
+    bg: 'linear-gradient(135deg, #0d0800 0%, #1a1000 40%, #0d0800 100%)',
+    accent: '#FFD700', accent2: '#FFA500', border: '#B8860B',
+    glow: 'rgba(255,215,0,0.15)',
+    stars: 5,
+  },
+  {
+    min: 75, max: 89,
+    name: 'ADVANCED', zh: '优秀', pinyin: 'Yōuxiù',
+    subtitle: 'Certificate of Achievement',
+    bg: 'linear-gradient(135deg, #001008 0%, #001a0e 40%, #001008 100%)',
+    accent: '#4ade80', accent2: '#22c55e', border: '#16a34a',
+    glow: 'rgba(74,222,128,0.12)',
+    stars: 4,
+  },
+  {
+    min: 60, max: 74,
+    name: 'INTERMEDIATE', zh: '良好', pinyin: 'Liánghǎo',
+    subtitle: 'Certificate of Completion',
+    bg: 'linear-gradient(135deg, #000d1a 0%, #001433 40%, #000d1a 100%)',
+    accent: '#60a5fa', accent2: '#3b82f6', border: '#2563eb',
+    glow: 'rgba(96,165,250,0.12)',
+    stars: 3,
+  },
+  {
+    min: 40, max: 59,
+    name: 'BEGINNER', zh: '进步', pinyin: 'Jìnbù',
+    subtitle: 'Certificate of Participation',
+    bg: 'linear-gradient(135deg, #100500 0%, #1a0800 40%, #100500 100%)',
+    accent: '#fb923c', accent2: '#f97316', border: '#ea580c',
+    glow: 'rgba(251,146,60,0.12)',
+    stars: 2,
+  },
+  {
+    min: 0, max: 39,
+    name: 'PARTICIPANT', zh: '参与', pinyin: 'Cānyù',
+    subtitle: 'Certificate of Participation',
+    bg: 'linear-gradient(135deg, #0a0a0a 0%, #141414 40%, #0a0a0a 100%)',
+    accent: '#9ca3af', accent2: '#6b7280', border: '#374151',
+    glow: 'rgba(156,163,175,0.08)',
+    stars: 1,
+  },
 ];
 
 const getTier = (score: number) => TIERS.find(t => score >= t.min && score <= t.max) || TIERS[4];
 
 export function Certificate({ sessionId, subject, score, correctAnswers, totalQuestions, submittedAt }: CertificateProps) {
   const { user } = useAuth();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const certRef = useRef<HTMLDivElement>(null);
   const [fullName, setFullName] = useState('');
-  const [logoLoaded, setLogoLoaded] = useState(false);
-  const logoRef = useRef<HTMLImageElement | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     if (user) loadName();
-    const logo = new Image();
-    logo.src = '/LOGO_CSCA-F.png';
-    logo.onload = () => { logoRef.current = logo; setLogoLoaded(true); };
-    logo.onerror = () => setLogoLoaded(true);
   }, [user]);
-
-  useEffect(() => {
-    if (fullName) drawCertificate();
-  }, [fullName, logoLoaded]);
 
   const loadName = async () => {
     const { data } = await supabase
@@ -50,297 +81,295 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
     setFullName(data?.full_name || user?.email?.split('@')[0] || 'Student');
   };
 
-  const drawCertificate = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  const tier = getTier(score);
 
-    const W = 1000;
-    const H = 700;
-    canvas.width = W;
-    canvas.height = H;
+  const dateStr = submittedAt
+    ? new Date(submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-    const tier = getTier(score);
-
-    // ── Background ──
-    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, tier.bg[0]);
-    bgGrad.addColorStop(1, tier.bg[1]);
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    // ── Chinese watermark characters (大) ──
-    ctx.save();
-    ctx.globalAlpha = 0.04;
-    ctx.fillStyle = tier.accent;
-    ctx.font = 'bold 320px serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(tier.zh, W / 2, H / 2 + 120);
-    ctx.restore();
-
-    // ── Outer border ──
-    ctx.strokeStyle = tier.border;
-    ctx.lineWidth = 6;
-    ctx.strokeRect(16, 16, W - 32, H - 32);
-
-    // ── Inner border ──
-    ctx.strokeStyle = tier.accent;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(28, 28, W - 56, H - 56);
-
-    // ── Corner ornaments (Chinese cloud pattern) ──
-    drawCornerOrnament(ctx, 40, 40, tier.accent);
-    drawCornerOrnament(ctx, W - 40, 40, tier.accent, true);
-    drawCornerOrnament(ctx, 40, H - 40, tier.accent, false, true);
-    drawCornerOrnament(ctx, W - 40, H - 40, tier.accent, true, true);
-
-    // ── Top decorative line ──
-    const lineGrad = ctx.createLinearGradient(0, 0, W, 0);
-    lineGrad.addColorStop(0, 'transparent');
-    lineGrad.addColorStop(0.3, tier.accent);
-    lineGrad.addColorStop(0.7, tier.accent);
-    lineGrad.addColorStop(1, 'transparent');
-    ctx.fillStyle = lineGrad;
-    ctx.fillRect(40, 110, W - 80, 1.5);
-
-    // ── Bottom decorative line ──
-    ctx.fillStyle = lineGrad;
-    ctx.fillRect(40, H - 110, W - 80, 1.5);
-
-    // ── Logo ──
-    if (logoRef.current) {
-      const logoSize = 70;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(W / 2, 75, logoSize / 2, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(logoRef.current, W / 2 - logoSize / 2, 40, logoSize, logoSize);
-      ctx.restore();
+  const handleDownload = async () => {
+    if (!certRef.current) return;
+    setDownloading(true);
+    try {
+      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await html2canvas(certRef.current, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: null,
+        logging: false,
+      });
+      const link = document.createElement('a');
+      link.download = `CSCA-${tier.name}-${subject}-${fullName.replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (err) {
+      console.error('Download error:', err);
+    } finally {
+      setDownloading(false);
     }
-
-    // ── Platform name ──
-    ctx.textAlign = 'center';
-    ctx.fillStyle = tier.accent;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.letterSpacing = '4px';
-    ctx.fillText('CSCA  GATEWAY', W / 2, 132);
-    ctx.letterSpacing = '0px';
-
-    // ── Chinese subtitle watermark ──
-    ctx.fillStyle = tier.accent;
-    ctx.globalAlpha = 0.5;
-    ctx.font = '11px serif';
-    ctx.fillText('通往中国顶尖大学的桥梁', W / 2, 152);
-    ctx.globalAlpha = 1;
-
-    // ── Tier badge ──
-    const badgeW = 160;
-    const badgeH = 28;
-    const badgeX = W / 2 - badgeW / 2;
-    ctx.fillStyle = tier.badge;
-    roundRect(ctx, badgeX, 165, badgeW, badgeH, 14);
-    ctx.fill();
-    ctx.strokeStyle = tier.accent;
-    ctx.lineWidth = 1;
-    roundRect(ctx, badgeX, 165, badgeW, badgeH, 14);
-    ctx.stroke();
-    ctx.fillStyle = tier.accent;
-    ctx.font = 'bold 11px sans-serif';
-    ctx.letterSpacing = '3px';
-    ctx.fillText(`${tier.zh}  ${tier.name}`, W / 2, 184);
-    ctx.letterSpacing = '0px';
-
-    // ── Subtitle ──
-    ctx.fillStyle = tier.accent;
-    ctx.globalAlpha = 0.7;
-    ctx.font = '13px serif';
-    ctx.fillText(tier.subtitle, W / 2, 222);
-    ctx.globalAlpha = 1;
-
-    // ── "This certifies that" ──
-    ctx.fillStyle = tier.accent;
-    ctx.globalAlpha = 0.6;
-    ctx.font = '13px serif';
-    ctx.fillText('This certifies that', W / 2, 258);
-    ctx.globalAlpha = 1;
-
-    // ── Name ──
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 38px serif';
-    ctx.fillText(fullName, W / 2, 305);
-
-    // ── Name underline ──
-    const nw = ctx.measureText(fullName).width;
-    const lineGrad2 = ctx.createLinearGradient(W / 2 - nw / 2, 0, W / 2 + nw / 2, 0);
-    lineGrad2.addColorStop(0, 'transparent');
-    lineGrad2.addColorStop(0.5, tier.accent);
-    lineGrad2.addColorStop(1, 'transparent');
-    ctx.fillStyle = lineGrad2;
-    ctx.fillRect(W / 2 - nw / 2, 312, nw, 1.5);
-
-    // ── Has completed ──
-    ctx.fillStyle = tier.accent;
-    ctx.globalAlpha = 0.6;
-    ctx.font = '13px serif';
-    ctx.fillText('has successfully completed the', W / 2, 345);
-    ctx.globalAlpha = 1;
-
-    // ── Subject ──
-    ctx.fillStyle = tier.accent;
-    ctx.font = 'bold 20px serif';
-    ctx.fillText(`CSCA ${subject} Readiness Assessment`, W / 2, 378);
-
-    // ── Score card ──
-    const cardW = 360;
-    const cardH = 100;
-    const cardX = W / 2 - cardW / 2;
-    const cardY = 400;
-
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    roundRect(ctx, cardX, cardY, cardW, cardH, 12);
-    ctx.fill();
-    ctx.strokeStyle = tier.border;
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, cardX, cardY, cardW, cardH, 12);
-    ctx.stroke();
-
-    // Score
-    ctx.fillStyle = tier.accent;
-    ctx.font = 'bold 52px sans-serif';
-    ctx.fillText(`${score}`, W / 2 - 60, cardY + 65);
-
-    ctx.fillStyle = tier.accent;
-    ctx.globalAlpha = 0.5;
-    ctx.font = '18px sans-serif';
-    ctx.fillText('/100', W / 2 + 30, cardY + 65);
-    ctx.globalAlpha = 1;
-
-    ctx.fillStyle = tier.accent;
-    ctx.globalAlpha = 0.5;
-    ctx.font = '12px sans-serif';
-    ctx.fillText(`${correctAnswers} of ${totalQuestions} correct`, W / 2, cardY + 88);
-    ctx.globalAlpha = 1;
-
-    // ── Date & ID ──
-    const dateStr = submittedAt
-      ? new Date(submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-      : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-
-    ctx.fillStyle = tier.accent;
-    ctx.globalAlpha = 0.5;
-    ctx.font = '11px sans-serif';
-    ctx.fillText(`${dateStr}  ·  Certificate ID: ${sessionId.slice(0, 8).toUpperCase()}`, W / 2, 524);
-    ctx.globalAlpha = 1;
-
-    // ── Footer ──
-    ctx.fillStyle = tier.accent;
-    ctx.globalAlpha = 0.4;
-    ctx.font = '10px sans-serif';
-    ctx.letterSpacing = '2px';
-    ctx.fillText('CSCAGATEWAY.COM  ·  清华大学  北京大学  C9联盟', W / 2, H - 45);
-    ctx.letterSpacing = '0px';
-    ctx.globalAlpha = 1;
-  };
-
-  const drawCornerOrnament = (
-    ctx: CanvasRenderingContext2D,
-    x: number, y: number,
-    color: string,
-    flipX = false,
-    flipY = false
-  ) => {
-    ctx.save();
-    ctx.translate(x, y);
-    if (flipX) ctx.scale(-1, 1);
-    if (flipY) ctx.scale(1, -1);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = 0.4;
-    ctx.beginPath();
-    ctx.moveTo(0, 20); ctx.lineTo(0, 0); ctx.lineTo(20, 0);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(8, 8, 4, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  };
-
-  const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  };
-
-  const handleDownload = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const link = document.createElement('a');
-    link.download = `CSCA-Certificate-${subject}-${getTier(score).name}-${fullName.replace(/\s+/g, '-')}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
   };
 
   const handleShare = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const file = new File([blob], `CSCA-Certificate.png`, { type: 'image/png' });
-      if (navigator.share && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: `My CSCA ${subject} Certificate — ${getTier(score).name}`,
-          text: `I scored ${score}/100 on CSCA ${subject} and achieved ${getTier(score).name} tier! 🎓`,
-          files: [file],
-        });
-      } else {
-        handleDownload();
-      }
-    });
+    if (!certRef.current) return;
+    try {
+      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await html2canvas(certRef.current, { scale: 2, useCORS: true, backgroundColor: null });
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], `CSCA-Certificate.png`, { type: 'image/png' });
+        if (navigator.share && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `CSCA ${subject} — ${tier.name}`,
+            text: `I scored ${score}/100 and achieved ${tier.name} on CSCA ${subject}! 🎓`,
+            files: [file],
+          });
+        } else {
+          handleDownload();
+        }
+      });
+    } catch (err) {
+      console.error('Share error:', err);
+    }
   };
-
-  const tier = getTier(score);
 
   return (
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-[#212121] text-xl flex items-center gap-2">
-          🎓 Your Certificate
-        </h3>
+      <div className="flex items-center justify-between mb-5">
+        <h3 className="font-bold text-[#212121] text-xl">🎓 Your Certificate</h3>
         <span className="px-3 py-1 rounded-full text-xs font-bold"
-          style={{ background: tier.badge, color: tier.accent }}>
+          style={{ background: tier.border, color: tier.accent }}>
           {tier.zh} {tier.name}
         </span>
       </div>
 
-      <div className="w-full overflow-x-auto mb-5">
-        <canvas
-          ref={canvasRef}
-          className="rounded-xl border border-gray-200 max-w-full"
-          style={{ display: 'block', margin: '0 auto' }}
-        />
+      {/* ── Certificate Design ── */}
+      <div ref={certRef} style={{
+        width: '800px',
+        height: '560px',
+        background: tier.bg,
+        position: 'relative',
+        overflow: 'hidden',
+        fontFamily: 'Georgia, serif',
+        margin: '0 auto',
+        borderRadius: '8px',
+      }}>
+
+        {/* Outer border */}
+        <div style={{
+          position: 'absolute', inset: '10px',
+          border: `2px solid ${tier.border}`,
+          borderRadius: '4px', pointerEvents: 'none',
+        }} />
+        {/* Inner border */}
+        <div style={{
+          position: 'absolute', inset: '18px',
+          border: `1px solid ${tier.accent}`,
+          opacity: 0.3, borderRadius: '2px', pointerEvents: 'none',
+        }} />
+
+        {/* Chinese watermark */}
+        <div style={{
+          position: 'absolute',
+          top: '50%', left: '50%',
+          transform: 'translate(-50%, -50%)',
+          fontSize: '280px',
+          fontFamily: 'serif',
+          color: tier.accent,
+          opacity: 0.03,
+          userSelect: 'none',
+          lineHeight: 1,
+        }}>{tier.zh}</div>
+
+        {/* Top glow */}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, height: '200px',
+          background: `radial-gradient(ellipse at 50% 0%, ${tier.glow} 0%, transparent 70%)`,
+        }} />
+
+        {/* Corner ornaments */}
+        {[
+          { top: '24px', left: '24px', transform: 'none' },
+          { top: '24px', right: '24px', transform: 'scaleX(-1)' },
+          { bottom: '24px', left: '24px', transform: 'scaleY(-1)' },
+          { bottom: '24px', right: '24px', transform: 'scale(-1,-1)' },
+        ].map((pos, i) => (
+          <svg key={i} width="40" height="40" style={{ position: 'absolute', ...pos, opacity: 0.5 }}>
+            <path d={`M2 38 L2 2 L38 2`} fill="none" stroke={tier.accent} strokeWidth="1.5" />
+            <circle cx="10" cy="10" r="3" fill="none" stroke={tier.accent} strokeWidth="1" />
+          </svg>
+        ))}
+
+        {/* Horizontal decorative lines */}
+        <div style={{
+          position: 'absolute', top: '115px', left: '40px', right: '40px', height: '1px',
+          background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`,
+          opacity: 0.5,
+        }} />
+        <div style={{
+          position: 'absolute', bottom: '100px', left: '40px', right: '40px', height: '1px',
+          background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`,
+          opacity: 0.5,
+        }} />
+
+        {/* Logo */}
+        <div style={{ position: 'absolute', top: '28px', left: '50%', transform: 'translateX(-50%)' }}>
+          <img
+            src="/LOGO_CSCA-F.png"
+            style={{ width: '56px', height: '56px', borderRadius: '50%', display: 'block' }}
+            crossOrigin="anonymous"
+            alt="CSCA Gateway"
+          />
+        </div>
+
+        {/* Platform name */}
+        <div style={{
+          position: 'absolute', top: '90px', left: 0, right: 0,
+          textAlign: 'center',
+          fontFamily: 'Georgia, serif',
+          fontSize: '11px',
+          letterSpacing: '5px',
+          color: tier.accent,
+          textTransform: 'uppercase',
+          opacity: 0.9,
+        }}>CSCA · GATEWAY</div>
+
+        {/* Tier badge */}
+        <div style={{
+          position: 'absolute', top: '128px', left: '50%', transform: 'translateX(-50%)',
+          background: `rgba(0,0,0,0.4)`,
+          border: `1px solid ${tier.border}`,
+          borderRadius: '20px',
+          padding: '4px 20px',
+          whiteSpace: 'nowrap',
+        }}>
+          <span style={{ color: tier.accent, fontSize: '10px', letterSpacing: '4px', fontFamily: 'sans-serif' }}>
+            {'★ '.repeat(tier.stars).trim()} {tier.name}
+          </span>
+        </div>
+
+        {/* Subtitle */}
+        <div style={{
+          position: 'absolute', top: '168px', left: 0, right: 0,
+          textAlign: 'center',
+          fontFamily: 'Georgia, serif',
+          fontSize: '12px',
+          color: tier.accent,
+          opacity: 0.6,
+          fontStyle: 'italic',
+        }}>{tier.subtitle}</div>
+
+        {/* This certifies that */}
+        <div style={{
+          position: 'absolute', top: '200px', left: 0, right: 0,
+          textAlign: 'center', fontSize: '12px',
+          color: tier.accent, opacity: 0.5,
+          fontFamily: 'Georgia, serif', fontStyle: 'italic',
+        }}>This certifies that</div>
+
+        {/* Name */}
+        <div style={{
+          position: 'absolute', top: '220px', left: '40px', right: '40px',
+          textAlign: 'center',
+          fontFamily: 'Georgia, serif',
+          fontSize: '34px',
+          fontWeight: 'bold',
+          color: '#ffffff',
+          letterSpacing: '1px',
+        }}>{fullName || 'Student Name'}</div>
+
+        {/* Name underline */}
+        <div style={{
+          position: 'absolute', top: '268px', left: '50%', transform: 'translateX(-50%)',
+          width: '300px', height: '1px',
+          background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`,
+        }} />
+
+        {/* Has completed */}
+        <div style={{
+          position: 'absolute', top: '280px', left: 0, right: 0,
+          textAlign: 'center', fontSize: '12px',
+          color: tier.accent, opacity: 0.5,
+          fontFamily: 'Georgia, serif', fontStyle: 'italic',
+        }}>has successfully completed the</div>
+
+        {/* Subject */}
+        <div style={{
+          position: 'absolute', top: '302px', left: '40px', right: '40px',
+          textAlign: 'center',
+          fontFamily: 'Georgia, serif',
+          fontSize: '18px',
+          fontWeight: 'bold',
+          color: tier.accent,
+          letterSpacing: '1px',
+        }}>CSCA {subject} Readiness Assessment</div>
+
+        {/* Score row */}
+        <div style={{
+          position: 'absolute', top: '345px', left: '50%', transform: 'translateX(-50%)',
+          display: 'flex', alignItems: 'center', gap: '24px',
+          background: 'rgba(0,0,0,0.3)',
+          border: `1px solid ${tier.border}`,
+          borderRadius: '8px',
+          padding: '12px 32px',
+          whiteSpace: 'nowrap',
+        }}>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '42px', fontWeight: 'bold', color: tier.accent, lineHeight: 1, fontFamily: 'sans-serif' }}>{score}</div>
+            <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>/ 100</div>
+          </div>
+          <div style={{ width: '1px', height: '50px', background: tier.border, opacity: 0.4 }} />
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '13px', color: tier.accent, fontFamily: 'sans-serif' }}>{correctAnswers}/{totalQuestions}</div>
+            <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>correct</div>
+          </div>
+          <div style={{ width: '1px', height: '50px', background: tier.border, opacity: 0.4 }} />
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '16px', color: tier.accent, fontFamily: 'serif' }}>{tier.zh}</div>
+            <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>{tier.pinyin}</div>
+          </div>
+        </div>
+
+        {/* Date & ID */}
+        <div style={{
+          position: 'absolute', bottom: '62px', left: 0, right: 0,
+          textAlign: 'center', fontSize: '10px',
+          color: tier.accent, opacity: 0.4,
+          fontFamily: 'sans-serif', letterSpacing: '1px',
+        }}>{dateStr}  ·  ID: {sessionId.slice(0, 8).toUpperCase()}</div>
+
+        {/* Footer */}
+        <div style={{
+          position: 'absolute', bottom: '30px', left: 0, right: 0,
+          textAlign: 'center', fontSize: '10px',
+          color: tier.accent, opacity: 0.3,
+          fontFamily: 'sans-serif', letterSpacing: '3px',
+        }}>CSCAGATEWAY.COM  ·  清华大学  北京大学  C9联盟高校</div>
+
       </div>
 
-      <div className="flex flex-wrap gap-3 justify-center">
-        <button onClick={handleDownload}
-          className="px-6 py-3 bg-[#C62828] text-white rounded-xl font-semibold hover:bg-[#A61F1F] transition-all">
-          ⬇️ Download PNG
+      {/* Responsive wrapper */}
+      <style>{`
+        .cert-outer { overflow-x: auto; margin: 0 -8px; }
+        @media (max-width: 860px) {
+          .cert-inner { transform: scale(0.85); transform-origin: top center; margin-bottom: -84px; }
+        }
+        @media (max-width: 680px) {
+          .cert-inner { transform: scale(0.65); transform-origin: top center; margin-bottom: -196px; }
+        }
+      `}</style>
+
+      {/* Actions */}
+      <div className="flex flex-wrap gap-3 justify-center mt-5">
+        <button onClick={handleDownload} disabled={downloading}
+          className="px-6 py-3 bg-[#C62828] text-white rounded-xl font-semibold hover:bg-[#A61F1F] transition-all disabled:opacity-50 flex items-center gap-2">
+          {downloading ? '⏳ Generating...' : '⬇️ Download PNG'}
         </button>
         <button onClick={handleShare}
-          className="px-6 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all">
+          className="px-6 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all flex items-center gap-2">
           📤 Share
         </button>
         <button onClick={() => {
-          const text = `I scored ${score}/100 on CSCA ${subject} and achieved ${tier.name} tier! 🎓 Practice at https://cscagateway.com`;
+          const text = `I scored ${score}/100 on CSCA ${subject} and achieved ${tier.name} (${tier.zh}) tier! 🎓 Practice at https://cscagateway.com`;
           window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
         }}
           className="px-6 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-all">
@@ -348,7 +377,7 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
         </button>
       </div>
       <p className="text-xs text-gray-400 text-center mt-3">
-        Certificate ID: {sessionId.slice(0, 8).toUpperCase()}
+        Verify at cscagateway.com/verify/{sessionId.slice(0, 8).toUpperCase()}
       </p>
     </div>
   );
