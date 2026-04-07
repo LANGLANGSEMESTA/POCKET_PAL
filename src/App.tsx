@@ -17,10 +17,11 @@ import ContactUs from './components/Contact/ContactUs';
 import Footer from './components/Footer/Footer';
 import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
 import { FloatingContact } from './components/Contact/FloatingContact';
+import { ArrowLeft } from 'lucide-react';
 import AffiliateDashboard, { AffiliateGuide } from './components/Affiliate/AffiliateDashboard';
 type AppView =
   | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
-  | 'dashboard' | 'exam' | 'results' | 'admin' | 'affiliate'
+  | 'dashboard' | 'exam' | 'results' | 'admin' | 'affiliate' | 'affiliate-guide'
   | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary';
 
 function AppContent() {
@@ -122,7 +123,31 @@ function AppContent() {
     );
   }
 
-  if (view === 'affiliate') {
+if (view === 'affiliate-guide') {
+    return (
+      <>
+        <div className="min-h-screen bg-gray-50">
+          <div className="bg-white border-b border-gray-200 shadow-sm">
+            <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+              <button onClick={() => setView('landing')} className="flex items-center gap-2 text-gray-600 hover:text-[#C62828]">
+                <ArrowLeft className="w-5 h-5" /><span>Kembali</span>
+              </button>
+              <h1 className="text-xl font-bold text-[#212121]">CSCA Gateway Affiliate</h1>
+              <button
+                onClick={() => setView(user ? 'affiliate' : 'register')}
+                className="px-4 py-2 bg-[#C62828] text-white rounded-xl text-sm font-semibold hover:bg-[#A61F1F]">
+                {user ? 'Dashboard Afiliasi' : 'Daftar Sekarang'}
+              </button>
+            </div>
+          </div>
+          <div className="max-w-5xl mx-auto px-4 py-8">
+            <AffiliateGuide />
+          </div>
+        </div>
+        <Footer onNavigate={setView} />
+      </>
+    );
+  }
     return (
       <>
         <AffiliateDashboard onBack={() => setView('dashboard')} />
