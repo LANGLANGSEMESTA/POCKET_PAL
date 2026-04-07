@@ -231,12 +231,16 @@ export function formatQuestionByLanguageMode(
   if (question.question_py) qParts.push(`(${question.question_py})`);
   if (question.question_en) qParts.push(`\n${question.question_en}`);
 
-  const fmtOpt = (zh: string, py: string | null, en: string | null) => {
+const fmtOpt = (zh: string, py: string | null, en: string | null) => {
+    // For numeric/math answers, zh is sufficient — avoid triple rendering
+    const isNumericOrMath = /^[\d\s\.\-\/\+\×\÷\%\(\)\^√π∞±≤≥≠∈∉⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]+$/.test(zh.trim());
+    if (isNumericOrMath) return zh;
+    
     const parts = [zh];
     if (py) parts.push(`(${py})`);
     if (en) parts.push(`- ${en}`);
     return parts.join(' ');
-  };
+};
 
   const eParts: string[] = [];
   if (question.explanation_zh) eParts.push(question.explanation_zh);
