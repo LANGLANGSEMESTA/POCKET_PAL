@@ -17,8 +17,7 @@ import ContactUs from './components/Contact/ContactUs';
 import Footer from './components/Footer/Footer';
 import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
 import { FloatingContact } from './components/Contact/FloatingContact';
-import AffiliateDashboard from './components/Affiliate/AffiliateDashboard';
-
+import AffiliateDashboard, { AffiliateGuide } from './components/Affiliate/AffiliateDashboard';
 type AppView =
   | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
   | 'dashboard' | 'exam' | 'results' | 'admin' | 'affiliate'
