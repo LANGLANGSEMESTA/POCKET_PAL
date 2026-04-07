@@ -11,9 +11,11 @@ import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, Legend
 } from 'recharts';
+import Leaderboard from '../Leaderboard/Leaderboard';
 
 interface SessionData {
   id: string;
+  user_id: string;
   score_percentage: number;
   correct_answers: number;
   total_questions: number;
@@ -71,7 +73,7 @@ export function Results({ sessionId, onBack }: ResultsProps) {
     try {
       const { data: sessionData } = await supabase
         .from('exam_sessions')
-        .select('id, score_percentage, correct_answers, total_questions, submitted_at, predicted_csca_score')
+        .select('id, user_id, score_percentage, correct_answers, total_questions, submitted_at, predicted_csca_score')
         .eq('id', sessionId)
         .maybeSingle();
       if (sessionData) setSession(sessionData);
@@ -88,7 +90,7 @@ export function Results({ sessionId, onBack }: ResultsProps) {
           )
         `)
         .eq('session_id', sessionId)
-        .order('created_at', { ascending: true });
+        .order('id', { ascending: true });
       if (answersData) setAnswers(answersData as any);
 
       const { data: historyData } = await supabase
@@ -329,7 +331,7 @@ export function Results({ sessionId, onBack }: ResultsProps) {
                               <div key={key} className={`p-3 rounded-lg border-2 text-sm ${isCorrect ? 'border-green-500 bg-green-100' : isUser && !answer.is_correct ? 'border-red-500 bg-red-100' : 'border-gray-200 bg-white'}`}>
                                 <span className="font-bold mr-2">{key}.</span>
                                 {opt.zh}
-                                {opt.en && <span className="text-gray-500 ml-1 text-xs">({opt.en})</span>}
+                                {opt.en && opt.en !== opt.zh && <span className="text-gray-500 ml-1 text-xs">({opt.en})</span>}
                                 {isCorrect && <CheckCircle className="w-4 h-4 text-green-600 inline ml-1" />}
                                 {isUser && !answer.is_correct && <XCircle className="w-4 h-4 text-red-600 inline ml-1" />}
                               </div>
@@ -341,8 +343,8 @@ export function Results({ sessionId, onBack }: ResultsProps) {
                           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                             <p className="text-xs font-semibold text-blue-700 mb-1">💡 Explanation:</p>
                             {q.explanation_zh && <p className="text-sm text-gray-800">{q.explanation_zh}</p>}
-                            {q.explanation_py && <p className="text-sm text-gray-500 italic mt-1">{q.explanation_py}</p>}
-                            {q.explanation_en && <p className="text-sm text-blue-700 mt-1">{q.explanation_en}</p>}
+                            {q.explanation_py && q.explanation_py !== q.explanation_zh && <p className="text-sm text-gray-500 italic mt-1">{q.explanation_py}</p>}
+                            {q.explanation_en && q.explanation_en !== q.explanation_zh && <p className="text-sm text-blue-700 mt-1">{q.explanation_en}</p>}
                           </div>
                         )}
                       </div>
@@ -353,6 +355,11 @@ export function Results({ sessionId, onBack }: ResultsProps) {
             </div>
           </motion.div>
         )}
+
+        {/* Leaderboard */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }}>
+          <Leaderboard currentUserId={session.user_id} currentUserSessionId={sessionId} />
+        </motion.div>
 
         {/* Exam History */}
         {history.length > 0 && (
@@ -395,7 +402,3 @@ export function Results({ sessionId, onBack }: ResultsProps) {
     </div>
   );
 }
-
-
-
-
