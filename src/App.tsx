@@ -38,10 +38,15 @@ function AppContent() {
     return () => subscription.unsubscribe();
   }, []);
 
+  
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setView('landing');
   };
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
 
   if (loading) {
     return (
