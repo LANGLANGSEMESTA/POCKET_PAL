@@ -50,11 +50,35 @@ function AppContent() {
     );
   }
 
-  if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
+if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'terms') return (<><TermsOfService /><Footer onNavigate={setView} /></>);
   if (view === 'refund') return (<><RefundPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'contact') return (<><ContactUs /><Footer onNavigate={setView} /></>);
-
+  if (view === 'affiliate-guide') {
+    return (
+      <>
+        <div className="min-h-screen bg-gray-50">
+          <div className="bg-white border-b border-gray-200 shadow-sm">
+            <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+              <button onClick={() => setView('landing')} className="flex items-center gap-2 text-gray-600 hover:text-[#C62828]">
+                <ArrowLeft className="w-5 h-5" /><span>Kembali</span>
+              </button>
+              <h1 className="text-xl font-bold text-[#212121]">CSCA Gateway Affiliate</h1>
+              <button
+                onClick={() => setView(user ? 'affiliate' : 'register')}
+                className="px-4 py-2 bg-[#C62828] text-white rounded-xl text-sm font-semibold hover:bg-[#A61F1F]">
+                {user ? 'Dashboard Afiliasi' : 'Daftar Sekarang'}
+              </button>
+            </div>
+          </div>
+          <div className="max-w-5xl mx-auto px-4 py-8">
+            <AffiliateGuide />
+          </div>
+        </div>
+        <Footer onNavigate={setView} />
+      </>
+    );
+  }
   if (!user) {
     if (view === 'login') {
       return (
@@ -123,73 +147,7 @@ function AppContent() {
     );
   }
 
-if (view === 'affiliate-guide') {
-    return (
-      <>
-        <div className="min-h-screen bg-gray-50">
-          <div className="bg-white border-b border-gray-200 shadow-sm">
-            <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-              <button onClick={() => setView('landing')} className="flex items-center gap-2 text-gray-600 hover:text-[#C62828]">
-                <ArrowLeft className="w-5 h-5" /><span>Kembali</span>
-              </button>
-              <h1 className="text-xl font-bold text-[#212121]">CSCA Gateway Affiliate</h1>
-              <button
-                onClick={() => setView(user ? 'affiliate' : 'register')}
-                className="px-4 py-2 bg-[#C62828] text-white rounded-xl text-sm font-semibold hover:bg-[#A61F1F]">
-                {user ? 'Dashboard Afiliasi' : 'Daftar Sekarang'}
-              </button>
-            </div>
-          </div>
-          <div className="max-w-5xl mx-auto px-4 py-8">
-            <AffiliateGuide />
-          </div>
-        </div>
-        <Footer onNavigate={setView} />
-      </>
-    );
-  }
-    return (
-      <>
-        <AffiliateDashboard onBack={() => setView('dashboard')} />
-        <Footer onNavigate={setView} />
-      </>
-    );
-  }
 
-  if (view === 'glossary') {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <button
-            onClick={() => setView('dashboard')}
-            className="mb-6 px-4 py-2 bg-[#C62828] text-white rounded-lg hover:bg-[#A61F1F] transition-colors flex items-center gap-2"
-          >
-            ← Back to Dashboard
-          </button>
-          <GlossaryBrowser />
-        </div>
-        <Footer onNavigate={setView} />
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <Dashboard
-        onStartExam={(subject) => {
-          setCurrentSubject(subject);
-          setView('exam');
-        }}
-        onLogout={handleLogout}
-        onAdminPanel={() => setView('admin')}
-        onGlossary={() => setView('glossary')}
-        onAffiliate={() => setView('affiliate')}
-        onUpgrade={() => setView('landing')}
-      />
-      <Footer onNavigate={setView} />
-    </>
-  );
-}
 
 function App() {
   return (
