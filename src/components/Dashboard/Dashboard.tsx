@@ -93,7 +93,7 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
             <p className="font-semibold text-amber-800 mb-2">Ready to upgrade? Contact us:</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
-                href="https://wa.me/6281139541?text=Hi, I want to upgrade my CSCA Gateway account"
+                href="https://wa.me/628118555415?text=Hi, I want to upgrade my CSCA Gateway account"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
