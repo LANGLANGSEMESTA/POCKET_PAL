@@ -98,7 +98,7 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
                 rel="noopener noreferrer"
                 className="px-6 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
               >
-                📱 WhatsApp: +62 811 395 415
+                📱 WhatsApp: +62 811 8555 415
               </a>
               <a
                 href="https://t.me/cscagateway"
