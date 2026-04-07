@@ -315,7 +315,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary }: D
               <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                 <div className="flex-1 p-3 bg-white rounded-xl border border-amber-200">
                   <p className="text-sm text-gray-700 font-medium">Contact admin to upgrade:</p>
-                  <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 395 415 | Telegram: @cscagateway</p>
+                  <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 8555 415 | Telegram: @cscagateway</p>
                 </div>
                 <button
                   onClick={() => setShowUpgradeModal(true)}
