@@ -168,7 +168,7 @@ export async function getPreviouslySeenQuestionIds(userId: string, subject: stri
 }
 
 // ============================================================
-// FETCH QUESTIONS
+// CORE ACTIONS (FETCH, SUBMIT, DECREMENT)
 // ============================================================
 
 export async function fetchExamQuestions(
@@ -181,8 +181,7 @@ export async function fetchExamQuestions(
 
   const totalNeeded = maxQuestions || TOTAL_QUESTIONS;
   const previouslySeenIds = await getPreviouslySeenQuestionIds(userId, subject);
-  console.log(`Seen ${previouslySeenIds.length} ${subject} questions. Fetching ${totalNeeded}.`);
-
+  
   const allQuestions: any[] = [];
 
   for (const { topic, count } of topicDistribution) {
@@ -198,14 +197,90 @@ export async function fetchExamQuestions(
     }
   }
 
-  console.log(`Fetched ${allQuestions.length} / ${totalNeeded} questions`);
   if (allQuestions.length === 0) return [];
-
   return allQuestions.sort(() => Math.random() - 0.5).slice(0, totalNeeded);
 }
 
+/**
+ * FUNGSI KRUSIAL: Menyimpan hasil ujian dan detail jawaban agar report bisa muncul.
+ */
+export async function submitExam(
+  sessionId: string,
+  userId: string,
+  answers: Record<string, string>,
+  questions: ExamQuestion[]
+): Promise<void> {
+  let correctCount = 0;
+  
+  // Siapkan data untuk tabel user_answers
+  const answerRows = questions.map((q) => {
+    const isCorrect = answers[q.id.toString()] === q.answer;
+    if (isCorrect) correctCount++;
+    
+    return {
+      session_id: sessionId,
+      question_id: q.id,
+      selected_option: answers[q.id.toString()] || null,
+      is_correct: isCorrect
+    };
+  });
+
+  const totalQuestions = questions.length;
+  const scorePercentage = (correctCount / totalQuestions) * 100;
+
+  // 1. Simpan detail jawaban (agar review/explanation bisa tampil)
+  const { error: answersError } = await supabase
+    .from('user_answers')
+    .insert(answerRows);
+
+  if (answersError) throw new Error('Gagal menyimpan detail jawaban per soal.');
+
+  // 2. Update sesi menjadi selesai
+  const { error: sessionError } = await supabase
+    .from('exam_sessions')
+    .update({
+      submitted_at: new Date().toISOString(),
+      correct_answers: correctCount,
+      score_percentage: scorePercentage,
+      completed: true
+    })
+    .eq('id', sessionId);
+
+  if (sessionError) throw new Error('Gagal memperbarui status sesi ujian.');
+}
+
+export async function decrementUserSessions(userId: string): Promise<void> {
+  const { data: subscription } = await supabase
+    .from('user_subscriptions')
+    .select('id, sets_remaining')
+    .eq('user_id', userId)
+    .eq('status', 'active')
+    .maybeSingle();
+
+  if (!subscription) return;
+
+  const newRemaining = (subscription.sets_remaining || 1) - 1;
+  const updateData: any = { sets_remaining: newRemaining };
+  if (newRemaining <= 0) updateData.status = 'expired';
+
+  await supabase.from('user_subscriptions').update(updateData).eq('id', subscription.id);
+}
+
+export async function incrementFreeQuestionsUsed(userId: string, count: number): Promise<void> {
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('free_questions_used')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (!profile) return;
+
+  const newCount = Math.min(FREE_TRIAL_QUESTIONS_LIMIT, (profile.free_questions_used || 0) + count);
+  await supabase.from('profiles').update({ free_questions_used: newCount }).eq('id', userId);
+}
+
 // ============================================================
-// FORMAT QUESTION
+// FORMATTING & INITIALIZATION
 // ============================================================
 
 export function formatQuestionByLanguageMode(
@@ -225,24 +300,18 @@ export function formatQuestionByLanguageMode(
     };
   }
 
-  // CN mode — trilingual stacked
+  // CN / COMBO mode
   const qParts: string[] = [];
   if (question.question_zh) qParts.push(question.question_zh);
   if (question.question_py) qParts.push(`(${question.question_py})`);
   if (question.question_en) qParts.push(`\n${question.question_en}`);
 
-const fmtOpt = (zh: string, py: string | null, en: string | null) => {
-    // If py and en are same as zh (or empty), just show zh
-    const pyDiff = py && py.trim() !== zh.trim();
-    const enDiff = en && en.trim() !== zh.trim();
-    
-    if (!pyDiff && !enDiff) return zh;
-    
+  const fmtOpt = (zh: string, py: string | null, en: string | null) => {
     const parts = [zh];
-    if (pyDiff) parts.push(`(${py})`);
-    if (enDiff) parts.push(`- ${en}`);
+    if (py && py.trim() !== zh.trim()) parts.push(`(${py})`);
+    if (en && en.trim() !== zh.trim()) parts.push(`- ${en}`);
     return parts.join(' ');
-};
+  };
 
   const eParts: string[] = [];
   if (question.explanation_zh) eParts.push(question.explanation_zh);
@@ -261,80 +330,26 @@ const fmtOpt = (zh: string, py: string | null, en: string | null) => {
   };
 }
 
-// ============================================================
-// DECREMENT SESSIONS
-// ============================================================
-
-export async function decrementUserSessions(userId: string): Promise<void> {
-  const { data: subscription } = await supabase
-    .from('user_subscriptions')
-    .select('id, sessions_remaining')
-    .eq('user_id', userId)
-    .eq('status', 'active')
-    .maybeSingle();
-
-  if (!subscription) return;
-
-  const newRemaining = (subscription.sessions_remaining || 1) - 1;
-  const updateData: any = { sessions_remaining: newRemaining };
-  if (newRemaining <= 0) updateData.status = 'expired';
-
-  await supabase.from('user_subscriptions').update(updateData).eq('id', subscription.id);
-  console.log(`Sessions: ${subscription.sessions_remaining} -> ${newRemaining}`);
-}
-
-// ============================================================
-// INCREMENT FREE QUESTIONS
-// ============================================================
-
-export async function incrementFreeQuestionsUsed(userId: string, count: number): Promise<void> {
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('free_questions_used')
-    .eq('id', userId)
-    .maybeSingle();
-
-  if (!profile) return;
-
-  const newCount = Math.min(FREE_TRIAL_QUESTIONS_LIMIT, (profile.free_questions_used || 0) + count);
-  await supabase.from('profiles').update({ free_questions_used: newCount }).eq('id', userId);
-}
-
-// ============================================================
-// INITIALIZE EXAM
-// ============================================================
-
 export async function initializeExam(
   userId: string,
   subject: string,
   selectedLanguageMode?: LanguageMode
 ): Promise<ExamInitResult> {
-
   // 1. Check subscription
   const { data: subscription } = await supabase
     .from('user_subscriptions')
-    .select('id, package_id, status, expires_at, sessions_remaining, language_mode')
+    .select('id, status, expires_at, sets_remaining, language_mode')
     .eq('user_id', userId)
     .eq('status', 'active')
     .maybeSingle();
 
-  // 2. Check profile — free trial limit & admin bypass
   let isFreeTrialMode = false;
   let isAdmin = false;
 
   if (!subscription) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('free_questions_used, role')
-      .eq('id', userId)
-      .maybeSingle();
-
-    console.log('Free trial check - profile:', profile);
-
-    if (profile?.role === 'admin') {
-      // Admin: unlimited access, no restriction
-      isAdmin = true;
-    } else {
+    const { data: profile } = await supabase.from('profiles').select('free_questions_used, role').eq('id', userId).maybeSingle();
+    if (profile?.role === 'admin') isAdmin = true;
+    else {
       if (!profile || (profile.free_questions_used || 0) >= FREE_TRIAL_QUESTIONS_LIMIT) {
         throw new Error('No active subscription found. Please upgrade to continue.');
       }
@@ -342,63 +357,37 @@ export async function initializeExam(
     }
   }
 
-  // 3. Validate subscription (skip for admin)
+  // 2. Validate
   if (!isFreeTrialMode && !isAdmin && subscription) {
-    if (subscription.sessions_remaining !== null && subscription.sessions_remaining <= 0) {
-      throw new Error('No sessions remaining. Please contact admin.');
-    }
-    if (subscription.expires_at && new Date() > new Date(subscription.expires_at)) {
-      await supabase
-        .from('user_subscriptions')
-        .update({ status: 'expired' })
-        .eq('id', subscription.id);
-      throw new Error('Subscription has expired. Please contact admin to renew.');
-    }
+    if (subscription.sets_remaining !== null && subscription.sets_remaining <= 0) throw new Error('No sessions remaining.');
+    if (subscription.expires_at && new Date() > new Date(subscription.expires_at)) throw new Error('Subscription expired.');
   }
 
-  // 4. Language mode
-  const baseLanguageMode: LanguageMode =
-    isFreeTrialMode || isAdmin ? 'CN' : (subscription?.language_mode || 'CN');
-
+  // 3. Language
+  const baseLanguageMode: LanguageMode = isFreeTrialMode || isAdmin ? 'CN' : (subscription?.language_mode || 'CN');
   let effectiveLanguageMode: LanguageMode = baseLanguageMode;
-  if (
-    baseLanguageMode === 'COMBO' &&
-    selectedLanguageMode &&
-    (selectedLanguageMode === 'CN' || selectedLanguageMode === 'EN')
-  ) {
-    effectiveLanguageMode = selectedLanguageMode;
-  }
+  if (baseLanguageMode === 'COMBO' && selectedLanguageMode) effectiveLanguageMode = selectedLanguageMode;
 
-  // 5. Fetch questions (admin & paid = 48, free trial = 10)
+  // 4. Fetch
   const questionsToFetch = isFreeTrialMode ? FREE_TRIAL_QUESTIONS : TOTAL_QUESTIONS;
   const questions = await fetchExamQuestions(userId, subject, questionsToFetch);
 
-  if (questions.length === 0) {
-    throw new Error('Failed to generate exam questions. Please try again.');
-  }
-
-  // 6. Create exam session
+  // 5. Create session
   const { data: session, error: sessionError } = await supabase
     .from('exam_sessions')
     .insert({
       user_id: userId,
-      subject,set_id: null,
+      subject,
       time_limit_minutes: isFreeTrialMode ? 20 : 60,
       total_questions: questions.length,
       completed: false,
     })
-    .select()
-    .single();
+    .select().single();
 
-  if (sessionError || !session) {
-    console.error('Session error:', sessionError);
-    throw new Error('Failed to create exam session');
-  }
+  if (sessionError) throw new Error('Failed to create session');
 
-  // 7. Decrement sessions — only for paid users (not admin, not free trial)
-  if (!isFreeTrialMode && !isAdmin) {
-    await decrementUserSessions(userId);
-  }
+  // 6. Consume session
+  if (!isFreeTrialMode && !isAdmin) await decrementUserSessions(userId);
 
   return {
     questions: questions as ExamQuestion[],
