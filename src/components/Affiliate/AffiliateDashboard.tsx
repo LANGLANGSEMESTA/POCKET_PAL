@@ -111,8 +111,8 @@ export function AffiliateGuide() {
                 { name: 'Serius COMBO', price: 'Rp 1.040.000', commission: 'Rp 156.000' },
                 { name: 'Full Prep CN / EN', price: 'Rp 890.000', commission: 'Rp 133.500' },
                 { name: 'Full Prep COMBO', price: 'Rp 1.780.000', commission: 'Rp 267.000' },
-                { name: 'Lifetime CN / EN', price: 'Rp 1.490.000', commission: 'Rp 223.500' },
-                { name: 'Lifetime COMBO', price: 'Rp 2.980.000', commission: 'Rp 447.000' },
+                { name: 'Annual CN / EN', price: 'Rp 1.490.000', commission: 'Rp 223.500' },
+                { name: 'Annual COMBO', price: 'Rp 2.980.000', commission: 'Rp 447.000' },
               ].map((row, i) => (
                 <tr key={i} className="border-b border-gray-100">
                   <td className="py-2.5 px-3 text-gray-900">{row.name}</td>

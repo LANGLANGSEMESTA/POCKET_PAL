@@ -10,7 +10,7 @@ interface SubscriptionPackage {
   name_id: string;
   price: number;
   language_mode: 'CN' | 'EN' | 'COMBO';
-  tier: 'starter' | 'serius' | 'full_prep' | 'lifetime';
+  tier: 'starter' | 'serius' | 'full_prep' | 'Annual';
   sessions_per_subject: number;
   duration_days: number | null;
   is_popular: boolean;
@@ -220,7 +220,7 @@ export function UserActivation() {
       case 'starter': return '🌱 Starter';
       case 'serius': return '⭐ Serius CSCA';
       case 'full_prep': return '🚀 Full Prep Mode';
-      case 'lifetime': return '♾️ Lifetime';
+      case 'Annual': return '♾️ Annual';
       default: return tier;
     }
   };
