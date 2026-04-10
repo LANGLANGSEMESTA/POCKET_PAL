@@ -1,3 +1,4 @@
+import { PricingSection } from '../Pricing/PricingSection';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -36,6 +37,7 @@ interface DashboardProps {
   onAdminPanel?: () => void;
   onGlossary?: () => void;
   onUpgrade?: () => void;
+  onAffiliate?: () => void;
 }
 
 const SUBJECTS = [
@@ -44,18 +46,12 @@ const SUBJECTS = [
   { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
 ];
 
-const PACKAGES = [
-  { name: 'Starter', sessions: 5, days: 30, price_usd: 15, price_idr: 220000, tag: '' },
-  { name: 'Serius', sessions: 15, days: 60, price_usd: 35, price_idr: 520000, tag: '🔥 Popular' },
-  { name: 'Full Prep', sessions: 30, days: 90, price_usd: 60, price_idr: 890000, tag: '' },
-  { name: 'Lifetime', sessions: 999, days: 0, price_usd: 99, price_idr: 1490000, tag: '⭐ Best Value' },
-];
-
+// PERBAIKAN: UpgradeModal sekarang menggunakan PricingSection agar integrasi Midtrans berjalan
 function UpgradeModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="bg-gradient-to-r from-[#C62828] to-[#D4AF37] p-6 rounded-t-2xl">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="bg-gradient-to-r from-[#C62828] to-[#D4AF37] p-6 rounded-t-2xl sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-white">Upgrade Your Plan</h2>
@@ -68,45 +64,19 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            {PACKAGES.map((pkg) => (
-              <div key={pkg.name} className={`border-2 rounded-xl p-4 relative ${pkg.tag ? 'border-[#D4AF37]' : 'border-gray-200'}`}>
-                {pkg.tag && (
-                  <span className="absolute -top-3 left-4 px-3 py-1 bg-[#D4AF37] text-white text-xs font-bold rounded-full">
-                    {pkg.tag}
-                  </span>
-                )}
-                <h3 className="font-bold text-lg text-[#212121]">{pkg.name}</h3>
-                <div className="text-3xl font-bold text-[#C62828] mt-2">${pkg.price_usd}</div>
-                <div className="text-sm text-gray-500">Rp {pkg.price_idr.toLocaleString('id-ID')}</div>
-                <div className="mt-3 space-y-1 text-sm text-gray-600">
-                  <p>✅ {pkg.sessions >= 999 ? 'Unlimited' : pkg.sessions} exam sessions</p>
-                  <p>✅ {pkg.days > 0 ? `${pkg.days} days access` : 'Lifetime access'}</p>
-                  <p>✅ Math, Chemistry & Physics</p>
-                  <p>✅ Trilingual explanations</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* Memanggil PricingSection yang baru untuk handle pembayaran via Midtrans */}
+          <PricingSection />
 
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
-            <p className="font-semibold text-amber-800 mb-2">Ready to upgrade? Contact us:</p>
+          <div className="mt-8 bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
+            <p className="font-semibold text-amber-800 mb-2">Need help? Contact us:</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
                 href="https://wa.me/628118555415?text=Hi, I want to upgrade my CSCA Gateway account"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
+                className="px-6 py-2 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-colors flex items-center justify-center gap-2 text-sm"
               >
-                📱 WhatsApp: +62 811 8555 415
-              </a>
-              <a
-                href="https://t.me/cscagateway"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 bg-sky-500 text-white rounded-xl font-semibold hover:bg-sky-600 transition-colors flex items-center justify-center gap-2"
-              >
-                ✈️ Telegram: @cscagateway
+                WhatsApp Support
               </a>
             </div>
           </div>
@@ -116,7 +86,8 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onAffiliate }: DashboardProps) {  const { user } = useAuth();
+export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onAffiliate }: DashboardProps) {
+  const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [recentSessions, setRecentSessions] = useState<ExamSession[]>([]);
@@ -184,14 +155,14 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
 
   const isAdmin = profile?.role === 'admin';
 
-const canStartExam = () => {
-  if (isAdmin) return true;
-  if (subscription?.status === 'active') {
-    if (!subscription.expires_at) return true;
-    return new Date(subscription.expires_at) > new Date();
-  }
-  return getFreeQuestionsRemaining() > 0;
-};
+  const canStartExam = () => {
+    if (isAdmin) return true;
+    if (subscription?.status === 'active') {
+      if (!subscription.expires_at) return true;
+      return new Date(subscription.expires_at) > new Date();
+    }
+    return getFreeQuestionsRemaining() > 0;
+  };
 
   const getSubjectSessions = (subjectKey: string) =>
     recentSessions.filter(s => s.subject === subjectKey);
@@ -244,10 +215,10 @@ const canStartExam = () => {
               </button>
             )}
             {onAffiliate && (
-  <button onClick={onAffiliate} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-[#D4AF37] hover:bg-yellow-50 rounded-lg transition-all">
-    <DollarSign className="w-4 h-4" /><span>Affiliate</span>
-  </button>
-)}
+              <button onClick={onAffiliate} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-[#D4AF37] hover:bg-yellow-50 rounded-lg transition-all">
+                <DollarSign className="w-4 h-4" /><span>Affiliate</span>
+              </button>
+            )}
             {profile?.role === 'admin' && onAdminPanel && (
               <button onClick={onAdminPanel} className="flex items-center gap-1 px-3 py-2 text-sm text-white bg-[#C62828] rounded-lg hover:bg-[#A61F1F] transition-all">
                 <Shield className="w-4 h-4" /><span>Admin Panel</span>
@@ -261,7 +232,6 @@ const canStartExam = () => {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
-
         {/* Subscription / Free Trial Status */}
         {subscription ? (
           <div className="bg-white rounded-2xl border-2 border-[#D4AF37]/30 p-6 mb-6 shadow-sm">
@@ -308,7 +278,8 @@ const canStartExam = () => {
             <p className="text-sm text-green-600 mt-1">Full access to all subjects and questions.</p>
           </div>
         ) : (
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200 p-6 mb-6">            <div className="flex items-center justify-between">
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border-2 border-amber-200 p-6 mb-6">
+            <div className="flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <Star className="w-5 h-5 text-amber-500" />
@@ -451,10 +422,7 @@ const canStartExam = () => {
             <p className="text-gray-500 text-sm">Start your first exam to track progress!</p>
           </div>
         )}
-
       </div>
     </div>
   );
 }
-
-
