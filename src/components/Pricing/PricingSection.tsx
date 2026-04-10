@@ -111,7 +111,7 @@ export function PricingSection({ onPaymentSuccess }: PricingSectionProps) {
       await loadSnap();
       setConfirmPkg(null);
       (window as any).snap.pay(data.snap_token, {
-        onSuccess: () => { if (onPaymentSuccess) onPaymentSuccess(); else setShowSuccess(true); },
+        onSuccess: () => { setTimeout(() => { if (onPaymentSuccess) onPaymentSuccess(); else setShowSuccess(true); }, 500); },
         onPending: () => { alert('Pembayaran pending. Selesaikan pembayaran Anda — akses aktif otomatis setelah lunas.'); },
         onError: () => { setError('Pembayaran gagal. Silakan coba lagi.'); },
         onClose: () => { setLoadingId(null); },
