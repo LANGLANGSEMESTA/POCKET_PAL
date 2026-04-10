@@ -1,98 +1,133 @@
 const fs = require('fs');
 
-let content = fs.readFileSync('src/components/Landing/LandingPage.tsx', 'utf8');
+const lines = [
+"import { useState, useEffect } from 'react';",
+"import { supabase } from '../../lib/supabase';",
+"import { useAuth } from '../../contexts/AuthContext';",
+"import { CheckCircle, Star, Zap } from 'lucide-react';",
+"",
+"interface Package {",
+"  id: string;",
+"  name: string;",
+"  price_idr: number;",
+"  price_usd: number;",
+"  language_mode: string;",
+"  tier: string;",
+"  sessions_per_subject: number;",
+"  duration_days: number | null;",
+"  is_active: boolean;",
+"  display_order: number;",
+"}",
+"",
+"export function PricingSection() {",
+"  const { user } = useAuth();",
+"  const [packages, setPackages] = useState<Package[]>([]);",
+"  const [loadingId, setLoadingId] = useState<string | null>(null);",
+"  const [error, setError] = useState<string | null>(null);",
+"  const [tab, setTab] = useState<'CN' | 'EN'>('CN');",
+"  const [subjectType, setSubjectType] = useState<'Single' | 'Combo'>('Single');",
+"",
+"  useEffect(() => {",
+"    supabase.from('subscription_packages')",
+"      .select('id, name, price_idr, price_usd, language_mode, tier, sessions_per_subject, duration_days, is_active, display_order')",
+"      .eq('is_active', true)",
+"      .order('display_order')",
+"      .then(({ data }) => { if (data) setPackages(data); });",
+"  }, []);",
+"",
+"  const getMode = () => {",
+"    if (tab === 'CN' && subjectType === 'Combo') return 'CN_COMBO';",
+"    if (tab === 'EN' && subjectType === 'Combo') return 'EN_COMBO';",
+"    return tab;",
+"  };",
+"",
+"  const filtered = packages.filter(p => p.language_mode === getMode());",
+"",
+"  const loadSnap = () => new Promise<void>((resolve) => {",
+"    if ((window as any).snap) return resolve();",
+"    const s = document.createElement('script');",
+"    s.src = 'https://app.sandbox.midtrans.com/snap/snap.js';",
+"    s.setAttribute('data-client-key', 'Mid-client-toFuUska7vlgdsqx');",
+"    s.onload = () => resolve();",
+"    document.head.appendChild(s);",
+"  });",
+"",
+"  const handlePayment = async (pkg: Package) => {",
+"    if (!user) { setError('Silakan login terlebih dahulu.'); return; }",
+"    setLoadingId(pkg.id);",
+"    setError(null);",
+"    try {",
+"      const { data, error: fnError } = await supabase.functions.invoke('create-midtrans-transaction', {",
+"        body: { package_id: pkg.id, package_name: pkg.name, amount: pkg.price_idr, user_id: user.id, user_email: user.email },",
+"      });",
+"      if (fnError || !data?.snap_token) throw new Error(fnError?.message || 'Gagal mendapatkan token.');",
+"      await loadSnap();",
+"      (window as any).snap.pay(data.snap_token, {",
+"        onSuccess: () => { alert('Pembayaran berhasil! Akun sedang diaktifkan.'); window.location.reload(); },",
+"        onPending: () => { alert('Pembayaran pending. Selesaikan pembayaran Anda.'); },",
+"        onError: () => { setError('Pembayaran gagal. Silakan coba lagi.'); },",
+"        onClose: () => { setLoadingId(null); },",
+"      });",
+"    } catch (err) {",
+"      setError(err instanceof Error ? err.message : 'Terjadi kesalahan.');",
+"    } finally {",
+"      setLoadingId(null);",
+"    }",
+"  };",
+"",
+"  const formatPrice = (pkg: Package) => 'Rp ' + Number(pkg.price_idr).toLocaleString('id-ID');",
+"",
+"  const getLabel = (pkg: Package) => {",
+"    if (pkg.tier === 'starter') return 'Starter';",
+"    if (pkg.tier === 'serius') return 'Serius CSCA';",
+"    if (pkg.tier === 'fullprep') return 'Full Prep';",
+"    if (pkg.tier === 'annual') return 'Tahunan';",
+"    if (pkg.tier === 'lifetime') return 'Lifetime';",
+"    return pkg.name;",
+"  };",
+"",
+"  return (",
+"    <div className=\"py-4\">",
+"      {error && <div className=\"mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm text-center\">{error}</div>}",
+"",
+"      <div className=\"flex justify-center gap-2 mb-4\">",
+"        {(['CN', 'EN'] as const).map(t => (",
+"          <button key={t} onClick={() => setTab(t)}",
+"            className={'px-4 py-2 rounded-full text-sm font-semibold transition-all ' + (tab === t ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200')}>",
+"            {t === 'CN' ? '🇨🇳 Mandarin' : '🌍 English'}",
+"          </button>",
+"        ))}",
+"      </div>",
+"",
+"      <div className=\"flex justify-center gap-2 mb-6\">",
+"        {(['Single', 'Combo'] as const).map(s => (",
+"          <button key={s} onClick={() => setSubjectType(s)}",
+"            className={'px-4 py-2 rounded-full text-sm font-semibold transition-all ' + (subjectType === s ? 'bg-[#D4AF37] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200')}>",
+"            {s === 'Single' ? '📖 Single Subject' : '📚 Combo Subject'}",
+"          </button>",
+"        ))}",
+"      </div>",
+"",
+"      <div className=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4\">",
+"        {filtered.map(pkg => (",
+"          <div key={pkg.id} className={'relative rounded-2xl border-2 p-5 shadow-sm transition-all hover:shadow-lg ' + (pkg.tier === 'serius' ? 'border-[#D4AF37]' : pkg.tier === 'lifetime' ? 'border-[#C62828]' : 'border-gray-200')}>",
+"            {pkg.tier === 'serius' && <span className=\"absolute -top-3 left-1/2 -translate-x-1/2 bg-[#D4AF37] text-white px-3 py-1 text-xs rounded-full font-bold\">TERPOPULER</span>}",
+"            {pkg.tier === 'lifetime' && <span className=\"absolute -top-3 left-1/2 -translate-x-1/2 bg-[#C62828] text-white px-3 py-1 text-xs rounded-full font-bold\">BEST VALUE</span>}",
+"            <h3 className=\"font-bold text-[#212121] mb-1 mt-1\">{getLabel(pkg)}</h3>",
+"            <p className=\"text-xs text-gray-500 mb-3\">{pkg.sessions_per_subject >= 9999 ? 'Unlimited sesi' : pkg.sessions_per_subject + ' sesi/subject'} · {pkg.duration_days ? pkg.duration_days + ' hari' : 'Selamanya'}</p>",
+"            <p className=\"text-2xl font-bold text-[#C62828] mb-4\">{formatPrice(pkg)}</p>",
+"            <button onClick={() => handlePayment(pkg)} disabled={loadingId === pkg.id}",
+"              className={'w-full py-2.5 rounded-xl font-semibold text-sm transition-all disabled:opacity-50 ' + (pkg.tier === 'serius' ? 'bg-[#D4AF37] text-white hover:opacity-90' : pkg.tier === 'lifetime' ? 'bg-[#C62828] text-white hover:opacity-90' : 'bg-gray-800 text-white hover:bg-gray-900')}>",
+"              {loadingId === pkg.id ? 'Memproses...' : 'Pilih Paket'}",
+"            </button>",
+"          </div>",
+"        ))}",
+"        {filtered.length === 0 && <div className=\"col-span-3 text-center py-8 text-gray-400\">Memuat paket...</div>}",
+"      </div>",
+"    </div>",
+"  );",
+"}",
+];
 
-// Fix 1: Update interface language_mode type
-content = content.replace(
-  "language_mode: 'CN' | 'EN' | 'COMBO';",
-  "language_mode: 'CN' | 'EN' | 'COMBO' | 'CN_COMBO' | 'EN_COMBO';"
-);
-
-// Fix 2: Update getTierBadge
-content = content.replace(
-  `  const getTierBadge = (languageMode: string) => {
-    if (languageMode === 'CN') return language === 'en' ? 'Trilingual (ZH + Pinyin + EN)' : '三语题目（中文+拼音+英文）';
-    if (languageMode === 'EN') return 'English Only';
-    if (languageMode === 'COMBO') return language === 'en' ? 'Save 5% + Access CN & EN' : '节省5% + 访问中英文';
-    return '';
-  };`,
-  `  const getTierBadge = (languageMode: string) => {
-    if (languageMode === 'CN') return language === 'en' ? 'Trilingual (ZH + Pinyin + EN)' : '三语题目（中文+拼音+英文）';
-    if (languageMode === 'EN') return 'English Only';
-    if (languageMode === 'CN_COMBO') return language === 'en' ? 'Trilingual + Combo Subject' : '三语 + 组合科目';
-    if (languageMode === 'EN_COMBO') return language === 'en' ? 'English + Combo Subject' : '英文 + 组合科目';
-    return '';
-  };`
-);
-
-// Fix 3: Update filteredPackages to use pricingTab + subjectType
-content = content.replace(
-  "  const filteredPackages = packages.filter(pkg => pkg.language_mode === pricingTab);",
-  `  const getLanguageMode = () => {
-    if (pricingTab === 'CN' && selectedSubject === 'Combo') return 'CN_COMBO';
-    if (pricingTab === 'EN' && selectedSubject === 'Combo') return 'EN_COMBO';
-    if (pricingTab === 'CN') return 'CN';
-    if (pricingTab === 'EN') return 'EN';
-    return 'CN';
-  };
-  const filteredPackages = packages.filter(pkg => pkg.language_mode === getLanguageMode());`
-);
-
-// Fix 4: Update pricingTab state type
-content = content.replace(
-  "  const [pricingTab, setPricingTab] = useState<'CN' | 'EN' | 'COMBO'>('CN');",
-  "  const [pricingTab, setPricingTab] = useState<'CN' | 'EN'>('CN');"
-);
-
-// Fix 5: Update Step 1 - remove COMBO language, only CN and EN
-content = content.replace(
-  `              { mode: 'CN' as const, label: 'Mandarin', labelZh: '普通话', desc: 'Trilingual: 中文 + Pinyin + EN', icon: '🇨🇳' },
-                { mode: 'EN' as const, label: 'English', labelZh: '英文', desc: 'English questions only', icon: '🌍' },
-                { mode: 'COMBO' as const, label: 'COMBO', labelZh: '组合', desc: 'Both CN + EN · Save 5%', icon: '⭐' },`,
-  `              { mode: 'CN' as const, label: 'Mandarin', labelZh: '普通话', desc: 'Trilingual: 中文 + Pinyin + EN', icon: '🇨🇳' },
-                { mode: 'EN' as const, label: 'English', labelZh: '英文', desc: 'English questions only', icon: '🌍' },`
-);
-
-// Fix 6: Update Step 2 - replace subject options with Single vs Combo
-content = content.replace(
-  `              {[
-                  { key: 'Mathematics', label: 'Mathematics', labelZh: '数学', icon: '📐' },
-                  { key: 'Chemistry', label: 'Chemistry', labelZh: '化学', icon: '⚗️' },
-                  { key: 'Physics', label: 'Physics', labelZh: '物理', icon: '⚡' },
-                  { key: 'All', label: 'All Subjects', labelZh: '全科目', icon: '📚' },
-                ].map(sub => (`,
-  `              {[
-                  { key: 'Single', label: 'Single Subject', labelZh: '单科目', icon: '📖', desc: 'Math / Chemistry / Physics' },
-                  { key: 'Combo', label: 'Combo Subject', labelZh: '组合科目', icon: '📚', desc: 'Math (required) + 1 subject' },
-                ].map(sub => (`
-);
-
-// Fix 7: Update subject card content to show desc
-content = content.replace(
-  `                    <div className="text-4xl mb-3">{sub.icon}</div>
-                    <div className="font-bold text-[#212121]">{language === 'en' ? sub.label : sub.labelZh}</div>`,
-  `                    <div className="text-4xl mb-3">{sub.icon}</div>
-                    <div className="font-bold text-[#212121] mb-1">{language === 'en' ? sub.label : sub.labelZh}</div>
-                    <div className="text-xs text-[#8D6E63]">{sub.desc}</div>`
-);
-
-// Fix 8: Update badge display in step 3
-content = content.replace(
-  `                  {pricingTab === 'CN' ? '🇨🇳 Mandarin' : pricingTab === 'EN' ? '🌍 English' : '⭐ COMBO'}`,
-  `                  {pricingTab === 'CN' ? '🇨🇳 Mandarin' : '🌍 English'}`
-);
-
-// Fix 9: Update subject badge in step 3
-content = content.replace(
-  `                  {selectedSubject === 'All' ? '📚 All Subjects' : selectedSubject}`,
-  `                  {selectedSubject === 'Combo' ? '📚 Combo Subject' : '📖 Single Subject'}`
-);
-
-// Fix 10: Back button label step 2
-content = content.replace(
-  "  ← {language === 'en' ? 'Back to Language' : '返回选择语言'}",
-  "← {language === 'en' ? 'Back to Language' : '返回选择语言'}"
-);
-
-fs.writeFileSync('src/components/Landing/LandingPage.tsx', content, 'utf8');
-console.log('LandingPage.tsx berhasil diupdate!');
+fs.writeFileSync('src/components/Pricing/PricingSection.tsx', lines.join('\n'), 'utf8');
+console.log('PricingSection.tsx berhasil diupdate!');
