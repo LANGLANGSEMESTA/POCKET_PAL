@@ -19,11 +19,12 @@ import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
 import { FloatingContact } from './components/Contact/FloatingContact';
 import { ArrowLeft } from 'lucide-react';
 import AffiliateDashboard, { AffiliateGuide } from './components/Affiliate/AffiliateDashboard';
+import PaymentSuccess from './components/Payment/PaymentSuccess';
 
 type AppView =
   | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
   | 'dashboard' | 'exam' | 'results' | 'admin' | 'affiliate' | 'affiliate-guide'
-  | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary';
+  | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary' | 'payment-success';
 
 function AppContent() {
   const { user, loading } = useAuth();
@@ -59,6 +60,7 @@ function AppContent() {
   }
 
   // ── Public pages (no login required) ──
+  if (view === 'payment-success') return <PaymentSuccess onBack={() => setView('dashboard')} />;
   if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'terms') return (<><TermsOfService /><Footer onNavigate={setView} /></>);
   if (view === 'refund') return (<><RefundPolicy /><Footer onNavigate={setView} /></>);
