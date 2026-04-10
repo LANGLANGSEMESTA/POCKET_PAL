@@ -1,30 +1,18 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-
-const corsHeaders = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization, X-Client-Info, Apikey"};
-
-const MIDTRANS_BASE_URL = "https://app.sandbox.midtrans.com";
-
+﻿import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization, X-Client-Info, Apikey"};
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, {status:200,headers:corsHeaders});
+  if (req.method === "OPTIONS") return new Response(null, {status:200,headers:cors});
   try {
-    const MIDTRANS_SERVER_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "Mid-server-hOTepeRi7xa8Q5Rvaf694lhu";
-    const body = await req.json();
-    const package_id = body.package_id;
-    const package_name = body.package_name;
-    const amount = body.amount;
-    const user_id = body.user_id;
-    const user_email = body.user_email;
-    if (!package_id || !amount || !user_id || !user_email) throw new Error("Data tidak lengkap.");
-    const order_id = "CSCA_" + user_id.slice(0,8) + "_" + package_id + "_" + Date.now();
-    const payload = {transaction_details:{order_id:order_id,gross_amount:amount},item_details:[{id:package_id,price:amount,quantity:1,name:package_name}],customer_details:{email:user_email}};
-    const authString = btoa(MIDTRANS_SERVER_KEY + ":");
-    const res = await fetch(MIDTRANS_BASE_URL + "/snap/v1/transactions", {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Basic " + authString},body:JSON.stringify(payload)});
-    const data = await res.json();
-    console.log("Midtrans response:", JSON.stringify(data));
-    if (!data.token) throw new Error(Array.isArray(data.error_messages) ? data.error_messages.join(", ") : "Midtrans tidak mengembalikan token.");
-    return new Response(JSON.stringify({snap_token:data.token,order_id:order_id}),{status:200,headers:Object.assign({},corsHeaders,{"Content-Type":"application/json"})});
-  } catch(error) {
-    console.error("Error:", error instanceof Error ? error.message : error);
-    return new Response(JSON.stringify({error:error instanceof Error ? error.message : "Unknown error"}),{status:500,headers:Object.assign({},corsHeaders,{"Content-Type":"application/json"})});
+    const KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "Mid-server-hOTepeRi7xa8Q5Rvaf694lhu";
+    const b = await req.json();
+    if (!b.package_id || !b.amount || !b.user_id || !b.user_email) throw new Error("Data tidak lengkap.");
+    const oid = "C-" + b.user_id.replace(/-/g,"").slice(0,10) + "-" + Date.now().toString().slice(-8);
+    const payload = {transaction_details:{order_id:oid,gross_amount:b.amount},item_details:[{id:"pkg",price:b.amount,quantity:1,name:b.package_name.slice(0,50)}],customer_details:{email:b.user_email}};
+    const res = await fetch("https://app.sandbox.midtrans.com/snap/v1/transactions", {method:"POST",headers:{"Content-Type":"application/json","Authorization":"Basic "+btoa(KEY+":")},body:JSON.stringify(payload)});
+    const d = await res.json();
+    if (!d.token) throw new Error(Array.isArray(d.error_messages)?d.error_messages.join(", "):"No token");
+    return new Response(JSON.stringify({snap_token:d.token,order_id:oid}),{status:200,headers:Object.assign({},cors,{"Content-Type":"application/json"})});
+  } catch(e) {
+    return new Response(JSON.stringify({error:e instanceof Error?e.message:"Unknown"}),{status:500,headers:Object.assign({},cors,{"Content-Type":"application/json"})});
   }
 });
