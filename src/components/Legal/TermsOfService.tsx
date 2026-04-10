@@ -9,7 +9,7 @@ export default function TermsOfService() {
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Terms of Service</h1>
         </div>
 
-        <p className="text-sm text-gray-600 mb-8">Terakhir diperbarui: Maret 2026</p>
+        <p className="text-sm text-gray-600 mb-8">Terakhir diperbarui: April 2026</p>
 
         <div className="prose prose-lg max-w-none space-y-8">
           <section>
@@ -40,10 +40,8 @@ export default function TermsOfService() {
               <Copyright className="w-6 h-6 text-red-600" />
               <h2 className="text-2xl font-bold text-gray-900 m-0">3. Perlindungan Hak Cipta & Intellectual Property</h2>
             </div>
-
             <div className="space-y-4 text-gray-800">
               <p className="font-semibold text-lg">⚠️ ATURAN KETAT - WAJIB DIPATUHI:</p>
-
               <div className="bg-white border-2 border-red-500 p-4 rounded">
                 <p className="font-bold text-red-700 mb-3">DILARANG KERAS:</p>
                 <ul className="list-disc list-inside space-y-2 text-gray-800">
@@ -55,7 +53,6 @@ export default function TermsOfService() {
                   <li>Menggunakan tools/software untuk extract konten dari platform</li>
                 </ul>
               </div>
-
               <div className="bg-yellow-100 border-2 border-yellow-600 p-4 rounded">
                 <p className="font-bold text-gray-900 mb-2">Konsekuensi Pelanggaran:</p>
                 <ul className="list-disc list-inside space-y-1 text-gray-800">
@@ -65,7 +62,6 @@ export default function TermsOfService() {
                   <li>Blacklist dari semua layanan CSCA Gateway</li>
                 </ul>
               </div>
-
               <p className="text-gray-700 italic">
                 Semua materi ujian adalah hak cipta CSCA Gateway. Anda hanya mendapat lisensi personal,
                 non-transferable untuk menggunakan materi dalam platform untuk keperluan belajar pribadi.
@@ -117,13 +113,33 @@ export default function TermsOfService() {
             <div className="space-y-3 text-gray-700">
               <p><strong>Produk Digital:</strong></p>
               <p>
-                Semua paket yang dijual adalah produk digital dengan akses instan. Setelah pembayaran
-                berhasil, Anda langsung mendapat akses ke materi yang dibeli.
+                Semua paket yang dijual adalah produk digital dengan akses otomatis setelah pembayaran
+                berhasil diverifikasi.
+              </p>
+              <p><strong>Paket yang Tersedia:</strong></p>
+              <ul className="list-disc list-inside space-y-2 ml-4">
+                <li><strong>Mandarin (CN)</strong> — Soal trilingual (ZH + Pinyin + EN), pilihan Single Subject atau Combo Subject (Math + 1)</li>
+                <li><strong>English (EN)</strong> — Soal bahasa Inggris saja, pilihan Single Subject atau Combo Subject (Math + 1)</li>
+                <li><strong>Combo Subject</strong> — Akses 2 subject sekaligus: Mathematics (wajib) + Chemistry atau Physics</li>
+              </ul>
+              <p><strong>Tier Paket:</strong> Starter → Serius CSCA → Full Prep → Tahunan → Lifetime</p>
+              <p><strong>Metode Pembayaran:</strong></p>
+              <ul className="list-disc list-inside space-y-2 ml-4">
+                <li>GoPay / GoPay Later</li>
+                <li>Virtual Account (BCA, Mandiri, BNI, dan lainnya)</li>
+                <li>Credit/Debit Card (Visa, Mastercard)</li>
+                <li>ShopeePay</li>
+                <li>QRIS</li>
+              </ul>
+              <p>
+                Pembayaran diproses secara aman melalui payment gateway terpercaya yang telah terverifikasi.
               </p>
               <p><strong>Refund:</strong></p>
               <p>
                 Karena sifat digital dengan akses instant, refund HANYA diberikan jika sistem gagal
-                memberikan akses setelah pembayaran berhasil. Lihat <a href="/refund-policy" className="text-blue-600 hover:underline">Refund Policy</a> untuk detail.
+                memberikan akses setelah pembayaran berhasil. Lihat{' '}
+                <a href="/refund-policy" className="text-blue-600 hover:underline">Refund Policy</a>{' '}
+                untuk detail.
               </p>
             </div>
           </section>
@@ -158,9 +174,7 @@ export default function TermsOfService() {
 
           <section>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">9. Limitation of Liability</h2>
-            <p className="text-gray-700">
-              CSCA Gateway tidak bertanggung jawab atas:
-            </p>
+            <p className="text-gray-700">CSCA Gateway tidak bertanggung jawab atas:</p>
             <ul className="list-disc list-inside space-y-2 ml-4 text-gray-700">
               <li>Kerugian akibat technical issues atau downtime</li>
               <li>Hasil ujian resmi Anda (kami hanya provide latihan)</li>
