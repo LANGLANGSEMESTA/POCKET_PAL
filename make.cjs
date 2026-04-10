@@ -1,63 +1,98 @@
 const fs = require('fs');
 
-const lines = [
-  'import "jsr:@supabase/functions-js/edge-runtime.d.ts";',
-  'import { createClient } from "npm:@supabase/supabase-js@2";',
-  '',
-  'const corsHeaders = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization, X-Client-Info, Apikey"};',
-  '',
-  'Deno.serve(async (req) => {',
-  '  if (req.method === "OPTIONS") return new Response(null, {status:200,headers:corsHeaders});',
-  '  try {',
-  '    const supabase = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));',
-  '    const body = await req.json();',
-  '    const order_id = body.order_id;',
-  '    const transaction_status = body.transaction_status;',
-  '    const gross_amount = body.gross_amount;',
-  '    const transaction_id = body.transaction_id;',
-  '    const payment_type = body.payment_type;',
-  '    const isSuccess = transaction_status === "capture" || transaction_status === "settlement";',
-  '    if (!isSuccess) return new Response(JSON.stringify({message:"Payment not successful",status:transaction_status}),{status:200,headers:Object.assign({},corsHeaders,{"Content-Type":"application/json"})});',
-  '    const parts = order_id.split("_");',
-  '    if (parts.length < 5 || parts[0] !== "CSCA") throw new Error("Format order_id tidak valid: " + order_id);',
-  '    const partialUserId = parts[1];',
-  '    const package_id = parts[2] + "_" + parts[3];',
-  '    const amount = parseFloat(gross_amount);',
-  '    const profileRes = await supabase.from("profiles").select("id,email").like("id", partialUserId + "%").limit(1);',
-  '    if (profileRes.error || !profileRes.data || profileRes.data.length === 0) throw new Error("User tidak ditemukan: " + partialUserId);',
-  '    const user_id = profileRes.data[0].id;',
-  '    const pkgRes = await supabase.from("subscription_packages").select("id,duration_days,sessions_allowed,language_mode").eq("id", package_id).maybeSingle();',
-  '    const packageData = pkgRes.data;',
-  '    const durationDays = packageData ? packageData.duration_days : 30;',
-  '    const sessionsAllowed = packageData ? packageData.sessions_allowed : 9999;',
-  '    const languageMode = packageData ? packageData.language_mode : "EN";',
-  '    const now = new Date();',
-  '    const expiry = new Date(now);',
-  '    expiry.setDate(expiry.getDate() + durationDays);',
-  '    const expiresAt = expiry.toISOString();',
-  '    const existingRes = await supabase.from("user_subscriptions").select("id,expires_at,sessions_remaining").eq("user_id",user_id).eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();',
-  '    const existingSub = existingRes.data;',
-  '    let subscriptionId;',
-  '    if (existingSub) {',
-  '      const baseDate = existingSub.expires_at && new Date(existingSub.expires_at) > now ? new Date(existingSub.expires_at) : now;',
-  '      baseDate.setDate(baseDate.getDate() + durationDays);',
-  '      const newSessions = sessionsAllowed >= 9999 ? 9999 : (existingSub.sessions_remaining || 0) + sessionsAllowed;',
-  '      const upd = await supabase.from("user_subscriptions").update({expires_at:baseDate.toISOString(),sessions_remaining:newSessions,activated_at:now.toISOString(),updated_at:now.toISOString()}).eq("id",existingSub.id).select("id").single();',
-  '      if (upd.error) throw upd.error;',
-  '      subscriptionId = upd.data.id;',
-  '    } else {',
-  '      const ins = await supabase.from("user_subscriptions").insert({user_id:user_id,package_id:packageData ? packageData.id : package_id,status:"active",starts_at:now.toISOString(),expires_at:expiresAt,sessions_remaining:sessionsAllowed,language_mode:languageMode,activated_at:now.toISOString()}).select("id").single();',
-  '      if (ins.error) throw ins.error;',
-  '      subscriptionId = ins.data.id;',
-  '    }',
-  '    await supabase.from("payment_records").insert({user_id:user_id,package_id:packageData ? packageData.id : package_id,subscription_id:subscriptionId,amount:amount,currency:"IDR",payment_method:payment_type || "midtrans",transaction_id:transaction_id,order_id:order_id,status:"completed",paid_at:now.toISOString()});',
-  '    return new Response(JSON.stringify({success:true,message:"Subscription activated",subscription_id:subscriptionId}),{status:200,headers:Object.assign({},corsHeaders,{"Content-Type":"application/json"})});',
-  '  } catch(error) {',
-  '    console.error("Webhook error:", error);',
-  '    return new Response(JSON.stringify({error:error instanceof Error ? error.message : "Unknown error"}),{status:500,headers:Object.assign({},corsHeaders,{"Content-Type":"application/json"})});',
-  '  }',
-  '});'
-];
+let content = fs.readFileSync('src/components/Landing/LandingPage.tsx', 'utf8');
 
-fs.writeFileSync('supabase/functions/payment-webhook/index.ts', lines.join('\n'), 'utf8');
-console.log('payment-webhook berhasil ditulis!');
+// Fix 1: Update interface language_mode type
+content = content.replace(
+  "language_mode: 'CN' | 'EN' | 'COMBO';",
+  "language_mode: 'CN' | 'EN' | 'COMBO' | 'CN_COMBO' | 'EN_COMBO';"
+);
+
+// Fix 2: Update getTierBadge
+content = content.replace(
+  `  const getTierBadge = (languageMode: string) => {
+    if (languageMode === 'CN') return language === 'en' ? 'Trilingual (ZH + Pinyin + EN)' : '三语题目（中文+拼音+英文）';
+    if (languageMode === 'EN') return 'English Only';
+    if (languageMode === 'COMBO') return language === 'en' ? 'Save 5% + Access CN & EN' : '节省5% + 访问中英文';
+    return '';
+  };`,
+  `  const getTierBadge = (languageMode: string) => {
+    if (languageMode === 'CN') return language === 'en' ? 'Trilingual (ZH + Pinyin + EN)' : '三语题目（中文+拼音+英文）';
+    if (languageMode === 'EN') return 'English Only';
+    if (languageMode === 'CN_COMBO') return language === 'en' ? 'Trilingual + Combo Subject' : '三语 + 组合科目';
+    if (languageMode === 'EN_COMBO') return language === 'en' ? 'English + Combo Subject' : '英文 + 组合科目';
+    return '';
+  };`
+);
+
+// Fix 3: Update filteredPackages to use pricingTab + subjectType
+content = content.replace(
+  "  const filteredPackages = packages.filter(pkg => pkg.language_mode === pricingTab);",
+  `  const getLanguageMode = () => {
+    if (pricingTab === 'CN' && selectedSubject === 'Combo') return 'CN_COMBO';
+    if (pricingTab === 'EN' && selectedSubject === 'Combo') return 'EN_COMBO';
+    if (pricingTab === 'CN') return 'CN';
+    if (pricingTab === 'EN') return 'EN';
+    return 'CN';
+  };
+  const filteredPackages = packages.filter(pkg => pkg.language_mode === getLanguageMode());`
+);
+
+// Fix 4: Update pricingTab state type
+content = content.replace(
+  "  const [pricingTab, setPricingTab] = useState<'CN' | 'EN' | 'COMBO'>('CN');",
+  "  const [pricingTab, setPricingTab] = useState<'CN' | 'EN'>('CN');"
+);
+
+// Fix 5: Update Step 1 - remove COMBO language, only CN and EN
+content = content.replace(
+  `              { mode: 'CN' as const, label: 'Mandarin', labelZh: '普通话', desc: 'Trilingual: 中文 + Pinyin + EN', icon: '🇨🇳' },
+                { mode: 'EN' as const, label: 'English', labelZh: '英文', desc: 'English questions only', icon: '🌍' },
+                { mode: 'COMBO' as const, label: 'COMBO', labelZh: '组合', desc: 'Both CN + EN · Save 5%', icon: '⭐' },`,
+  `              { mode: 'CN' as const, label: 'Mandarin', labelZh: '普通话', desc: 'Trilingual: 中文 + Pinyin + EN', icon: '🇨🇳' },
+                { mode: 'EN' as const, label: 'English', labelZh: '英文', desc: 'English questions only', icon: '🌍' },`
+);
+
+// Fix 6: Update Step 2 - replace subject options with Single vs Combo
+content = content.replace(
+  `              {[
+                  { key: 'Mathematics', label: 'Mathematics', labelZh: '数学', icon: '📐' },
+                  { key: 'Chemistry', label: 'Chemistry', labelZh: '化学', icon: '⚗️' },
+                  { key: 'Physics', label: 'Physics', labelZh: '物理', icon: '⚡' },
+                  { key: 'All', label: 'All Subjects', labelZh: '全科目', icon: '📚' },
+                ].map(sub => (`,
+  `              {[
+                  { key: 'Single', label: 'Single Subject', labelZh: '单科目', icon: '📖', desc: 'Math / Chemistry / Physics' },
+                  { key: 'Combo', label: 'Combo Subject', labelZh: '组合科目', icon: '📚', desc: 'Math (required) + 1 subject' },
+                ].map(sub => (`
+);
+
+// Fix 7: Update subject card content to show desc
+content = content.replace(
+  `                    <div className="text-4xl mb-3">{sub.icon}</div>
+                    <div className="font-bold text-[#212121]">{language === 'en' ? sub.label : sub.labelZh}</div>`,
+  `                    <div className="text-4xl mb-3">{sub.icon}</div>
+                    <div className="font-bold text-[#212121] mb-1">{language === 'en' ? sub.label : sub.labelZh}</div>
+                    <div className="text-xs text-[#8D6E63]">{sub.desc}</div>`
+);
+
+// Fix 8: Update badge display in step 3
+content = content.replace(
+  `                  {pricingTab === 'CN' ? '🇨🇳 Mandarin' : pricingTab === 'EN' ? '🌍 English' : '⭐ COMBO'}`,
+  `                  {pricingTab === 'CN' ? '🇨🇳 Mandarin' : '🌍 English'}`
+);
+
+// Fix 9: Update subject badge in step 3
+content = content.replace(
+  `                  {selectedSubject === 'All' ? '📚 All Subjects' : selectedSubject}`,
+  `                  {selectedSubject === 'Combo' ? '📚 Combo Subject' : '📖 Single Subject'}`
+);
+
+// Fix 10: Back button label step 2
+content = content.replace(
+  "  ← {language === 'en' ? 'Back to Language' : '返回选择语言'}",
+  "← {language === 'en' ? 'Back to Language' : '返回选择语言'}"
+);
+
+fs.writeFileSync('src/components/Landing/LandingPage.tsx', content, 'utf8');
+console.log('LandingPage.tsx berhasil diupdate!');

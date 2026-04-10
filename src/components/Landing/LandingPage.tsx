@@ -118,7 +118,7 @@ interface SubscriptionPackage {
   description: string | null;
   price_idr: number;
   price_usd: number;
-  language_mode: 'CN' | 'EN' | 'COMBO';
+  language_mode: 'CN' | 'EN' | 'COMBO' | 'CN_COMBO' | 'EN_COMBO';
   tier: 'starter' | 'serius' | 'fullprep' | 'lifetime';
   sessions_per_subject: number;
   duration_days: number | null;
@@ -128,7 +128,7 @@ interface SubscriptionPackage {
 
 export default function LandingPage({ onNavigate }: LandingPageProps) {
   const [showAllUniversities, setShowAllUniversities] = useState(false);
-  const [pricingTab, setPricingTab] = useState<'CN' | 'EN' | 'COMBO'>('CN');
+  const [pricingTab, setPricingTab] = useState<'CN' | 'EN'>('CN');
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [pricingStep, setPricingStep] = useState<1 | 2 | 3>(1);
   const [packages, setPackages] = useState<SubscriptionPackage[]>([]);
@@ -164,7 +164,14 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
     if (data && !error) setPackages(data as SubscriptionPackage[]);
   };
 
-  const filteredPackages = packages.filter(pkg => pkg.language_mode === pricingTab);
+  const getLanguageMode = () => {
+    if (pricingTab === 'CN' && selectedSubject === 'Combo') return 'CN_COMBO';
+    if (pricingTab === 'EN' && selectedSubject === 'Combo') return 'EN_COMBO';
+    if (pricingTab === 'CN') return 'CN';
+    if (pricingTab === 'EN') return 'EN';
+    return 'CN';
+  };
+  const filteredPackages = packages.filter(pkg => pkg.language_mode === getLanguageMode());
 
   const formatPrice = (pkg: SubscriptionPackage, curr: Currency) => {
     if (curr === 'IDR') return `Rp ${Number(pkg.price_idr).toLocaleString('id-ID')}`;
@@ -491,7 +498,7 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
             <div>
               <div className="flex justify-center mb-6">
                 <button onClick={() => setPricingStep(1)} className="text-[#C62828] flex items-center gap-1 hover:underline">
-                  ← {language === 'en' ? 'Back to Language' : '返回选择语言'}
+                ← {language === 'en' ? 'Back to Language' : '返回选择语言'}
                 </button>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
@@ -522,10 +529,10 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
               </div>
               <div className="flex gap-2 justify-center mb-4">
                 <span className="px-3 py-1 bg-[#C62828]/10 text-[#C62828] rounded-full text-sm font-semibold">
-                  {pricingTab === 'CN' ? '🇨🇳 Mandarin' : pricingTab === 'EN' ? '🌍 English' : '⭐ COMBO'}
+                  {pricingTab === 'CN' ? '🇨🇳 Mandarin' : '🌍 English'}
                 </span>
                 <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
-                  {selectedSubject === 'All' ? '📚 All Subjects' : selectedSubject}
+                  {selectedSubject === 'Combo' ? '📚 Combo Subject' : '📖 Single Subject'}
                 </span>
               </div>
               {/* Currency Toggle */}
