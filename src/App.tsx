@@ -62,7 +62,6 @@ function AppContent() {
 
   // ── Public pages (no login required) ──
   if (view === 'payment-success') return <PaymentSuccess onBack={() => setView('dashboard')} />;
-  if (view === 'payment-success') return <PaymentSuccess onBack={() => setView('dashboard')} />;
   if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'terms') return (<><TermsOfService /><Footer onNavigate={setView} /></>);
   if (view === 'refund') return (<><RefundPolicy /><Footer onNavigate={setView} /></>);
@@ -200,7 +199,7 @@ function AppContent() {
         onAdminPanel={() => setView('admin')}
         onGlossary={() => setView('glossary')}
         onAffiliate={() => setView('affiliate')}
-        onUpgrade={() => setView('landing')}
+        onUpgrade={() => setView('payment-success')}
       />
       <Footer onNavigate={setView} />
     </>

@@ -16,7 +16,8 @@ interface Package {
   display_order: number;
 }
 
-export function PricingSection() {
+interface PricingSectionProps { onPaymentSuccess?: () => void; }
+export function PricingSection({ onPaymentSuccess }: PricingSectionProps) {
   const { user } = useAuth();
   const [packages, setPackages] = useState<Package[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -110,7 +111,7 @@ export function PricingSection() {
       await loadSnap();
       setConfirmPkg(null);
       (window as any).snap.pay(data.snap_token, {
-        onSuccess: () => { setShowSuccess(true); },
+        onSuccess: () => { if (onPaymentSuccess) onPaymentSuccess(); else setShowSuccess(true); },
         onPending: () => { alert('Pembayaran pending. Selesaikan pembayaran Anda — akses aktif otomatis setelah lunas.'); },
         onError: () => { setError('Pembayaran gagal. Silakan coba lagi.'); },
         onClose: () => { setLoadingId(null); },
