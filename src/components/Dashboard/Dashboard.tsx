@@ -148,9 +148,9 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
   const getLanguageBadge = () => {
     if (!subscription) return null;
     const mode = subscription.language_mode;
-    if (mode === 'CN') return { label: 'ðŸ‡¨ðŸ‡³ Mandarin (CN)', color: 'bg-red-100 text-red-700' };
-    if (mode === 'EN') return { label: 'ðŸŒ English (EN)', color: 'bg-blue-100 text-blue-700' };
-    if (mode === 'COMBO') return { label: 'â­ COMBO (CN + EN)', color: 'bg-yellow-100 text-yellow-700' };
+    if (mode === 'CN') return { label: '🇨🇳 Mandarin (CN)', color: 'bg-red-100 text-red-700' };
+    if (mode === 'EN') return { label: '🌍 English (EN)', color: 'bg-blue-100 text-blue-700' };
+    if (mode === 'COMBO') return { label: '⭐ COMBO (CN + EN)', color: 'bg-yellow-100 text-yellow-700' };
     return null;
   };
 
