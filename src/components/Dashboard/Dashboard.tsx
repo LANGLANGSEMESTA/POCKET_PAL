@@ -1,4 +1,5 @@
-import { PricingSection } from '../Pricing/PricingSection';
+﻿import { PricingSection } from '../Pricing/PricingSection';
+import { MockExamSection } from '../MockExam/MockExamSection';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -41,9 +42,9 @@ interface DashboardProps {
 }
 
 const SUBJECTS = [
-  { key: 'Mathematics', label: 'Mathematics', labelZh: '数学', icon: Calculator, color: 'from-blue-500 to-blue-600', border: 'border-blue-200' },
-  { key: 'Chemistry', label: 'Chemistry', labelZh: '化学', icon: FlaskConical, color: 'from-green-500 to-green-600', border: 'border-green-200' },
-  { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
+  { key: 'Mathematics', label: 'Mathematics', labelZh: 'æ•°å­¦', icon: Calculator, color: 'from-blue-500 to-blue-600', border: 'border-blue-200' },
+  { key: 'Chemistry', label: 'Chemistry', labelZh: 'åŒ–å­¦', icon: FlaskConical, color: 'from-green-500 to-green-600', border: 'border-green-200' },
+  { key: 'Physics', label: 'Physics', labelZh: 'ç‰©ç†', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
 ];
 
 // PERBAIKAN: UpgradeModal sekarang menggunakan PricingSection agar integrasi Midtrans berjalan
@@ -147,9 +148,9 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
   const getLanguageBadge = () => {
     if (!subscription) return null;
     const mode = subscription.language_mode;
-    if (mode === 'CN') return { label: '🇨🇳 Mandarin (CN)', color: 'bg-red-100 text-red-700' };
-    if (mode === 'EN') return { label: '🌍 English (EN)', color: 'bg-blue-100 text-blue-700' };
-    if (mode === 'COMBO') return { label: '⭐ COMBO (CN + EN)', color: 'bg-yellow-100 text-yellow-700' };
+    if (mode === 'CN') return { label: 'ðŸ‡¨ðŸ‡³ Mandarin (CN)', color: 'bg-red-100 text-red-700' };
+    if (mode === 'EN') return { label: 'ðŸŒ English (EN)', color: 'bg-blue-100 text-blue-700' };
+    if (mode === 'COMBO') return { label: 'â­ COMBO (CN + EN)', color: 'bg-yellow-100 text-yellow-700' };
     return null;
   };
 
@@ -273,7 +274,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
           <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border-2 border-green-200 p-6 mb-6">
             <div className="flex items-center gap-2">
               <Shield className="w-5 h-5 text-green-600" />
-              <span className="font-bold text-green-700">Admin Access — Unlimited</span>
+              <span className="font-bold text-green-700">Admin Access â€” Unlimited</span>
             </div>
             <p className="text-sm text-green-600 mt-1">Full access to all subjects and questions.</p>
           </div>
@@ -288,7 +289,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                 <p className="text-sm text-amber-700">
                   {freeRemaining > 0
                     ? `${freeRemaining} free questions remaining`
-                    : 'Free questions used up — upgrade to continue'}
+                    : 'Free questions used up â€” upgrade to continue'}
                 </p>
               </div>
               <div className="text-right">
@@ -300,13 +301,13 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
               <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                 <div className="flex-1 p-3 bg-white rounded-xl border border-amber-200">
                   <p className="text-sm text-gray-700 font-medium">Contact admin to upgrade:</p>
-                  <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 8555 415 | Telegram: @cscagateway</p>
+                  <p className="text-sm text-gray-600">ðŸ“± WhatsApp: +62 811 8555 415 | Telegram: @cscagateway</p>
                 </div>
                 <button
                   onClick={() => setShowUpgradeModal(true)}
                   className="px-6 py-3 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white rounded-xl font-semibold hover:opacity-90 shadow-md flex items-center gap-2 whitespace-nowrap"
                 >
-                  ⭐ View Packages
+                  â­ View Packages
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -315,6 +316,9 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
         )}
 
         {/* Subject Cards */}
+        {/* Live Mock Exam */}
+        <MockExamSection compact={true} />
+
         <h2 className="text-2xl font-bold text-[#212121] mb-4">Choose Subject</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {SUBJECTS.map((subject) => {
@@ -345,7 +349,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                     {subscription && (
                       <div className="text-center">
                         <div className="text-2xl font-bold text-[#C62828]">
-                          {subscription.sessions_remaining >= 9999 ? '∞' : subscription.sessions_remaining}
+                          {subscription.sessions_remaining >= 9999 ? 'âˆž' : subscription.sessions_remaining}
                         </div>
                         <div className="text-xs text-gray-500">Left</div>
                       </div>
@@ -356,7 +360,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                       onClick={() => setShowUpgradeModal(true)}
                       className="w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white hover:opacity-90 shadow-md transition-all"
                     >
-                      <span>⭐ Upgrade to Access</span>
+                      <span>â­ Upgrade to Access</span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   ) : (
@@ -426,3 +430,4 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
     </div>
   );
 }
+
