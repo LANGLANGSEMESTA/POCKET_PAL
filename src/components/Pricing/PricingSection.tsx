@@ -97,8 +97,17 @@ export function PricingSection({ onPaymentSuccess }: PricingSectionProps) {
   };
 
   const handlePayment = async () => {
-    if (!confirmPkg || !user) return;
-    setLoadingId(confirmPkg.id);
+  if (!confirmPkg || !user) return;
+
+  // TEMPORARY — hapus blok ini setelah Midtrans Production approved
+  const ALLOWED_TESTERS = ['irsan@jabotabekns.co.id'];
+  if (!ALLOWED_TESTERS.includes(user.email || '')) {
+    setError('Sistem pembayaran sedang dalam proses aktivasi. Hubungi admin via WhatsApp untuk upgrade manual.');
+    return;
+  }
+  // END TEMPORARY
+
+  setLoadingId(confirmPkg.id);
     setError(null);
     try {
       const resp = await fetch('https://fcptvhbgrvnopcvcvrwm.supabase.co/functions/v1/create-midtrans-transaction', {
