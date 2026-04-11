@@ -65,7 +65,7 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
 
         <div className="p-6">
           {/* Memanggil PricingSection yang baru untuk handle pembayaran via Midtrans */}
-          <PricingSection onPaymentSuccess={onUpgrade} />
+          <PricingSection onPaymentSuccess={onClose} />
 
           <div className="mt-8 bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
             <p className="font-semibold text-amber-800 mb-2">Need help? Contact us:</p>
