@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import { MockExamManager } from './MockExamManager';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { motion } from 'framer-motion';
-import { Shield, Package, BarChart3, Users, Activity, TrendingUp, FileBarChart, CreditCard, BookOpen, Database, Settings, Wallet, Upload, UserPlus } from 'lucide-react';
+import { Shield, Package, BarChart3, Users, Activity, TrendingUp, FileBarChart, CreditCard, BookOpen, Database, Settings, Wallet, Upload, UserPlus, Trophy } from 'lucide-react';
 import { AnalyticsDashboard } from './AnalyticsDashboard';
 import { UserManagement } from './UserManagement';
 import { SessionMonitoring } from './SessionMonitoring';
@@ -17,7 +18,7 @@ import SubscriptionPackageManager from './SubscriptionPackageManager';
 import UserSubscriptionManager from './UserSubscriptionManager';
 import { UserActivation } from './UserActivation';
 
-type AdminView = 'dashboard' | 'users' | 'sessions' | 'advanced-analytics' | 'reports' | 'payments' | 'glossary' | 'question-bank' | 'high-volume-bank' | 'site-settings' | 'packages' | 'subscriptions' | 'activate';
+type AdminView = 'dashboard' | 'users' | 'sessions' | 'advanced-analytics' | 'reports' | 'payments' | 'glossary' | 'question-bank' | 'high-volume-bank' | 'site-settings' | 'packages' | 'subscriptions' | 'activate' | 'mock-exam';
 
 export function AdminPanel({ onBack }: { onBack: () => void }) {
   const { user } = useAuth();
@@ -85,6 +86,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
     { id: 'packages', label: 'Packages', icon: Package },
     { id: 'subscriptions', label: 'Subscriptions', icon: Wallet },
     { id: 'activate', label: 'Activate User', icon: UserPlus },
+    { id: 'mock-exam', label: 'Live Mock Exam', icon: Trophy },
   ];
 
   return (
@@ -138,6 +140,7 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
         {activeView === 'packages' && <SubscriptionPackageManager />}
         {activeView === 'subscriptions' && <UserSubscriptionManager />}
         {activeView === 'activate' && <UserActivation />}
+        {activeView === 'mock-exam' && <MockExamManager />}
       </div>
     </div>
   );
