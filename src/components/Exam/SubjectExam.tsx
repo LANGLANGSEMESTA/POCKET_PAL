@@ -39,19 +39,52 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [user]);
 
-  useEffect(() => {
-    if (!sessionId) return;
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        const newCount = tabSwitchCount + 1;
-        setTabSwitchCount(newCount);
-        supabase.from('exam_sessions').update({ tab_switch_count: newCount }).eq('id', sessionId).then();
-        if (newCount >= 3) handleSubmit(true);
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [sessionId, tabSwitchCount]);
+// Anticheat: deteksi pindah window/tab (blur lebih comprehensive dari visibilitychange)
+useEffect(() => {
+  if (!sessionId) return;
+  const handleBlur = () => {
+    const newCount = tabSwitchCount + 1;
+    setTabSwitchCount(newCount);
+    supabase.from('exam_sessions').update({ tab_switch_count: newCount }).eq('id', sessionId).then();
+    if (newCount >= 3) handleSubmit(true);
+  };
+  window.addEventListener('blur', handleBlur);
+  return () => window.removeEventListener('blur', handleBlur);
+}, [sessionId, tabSwitchCount]);
+
+// Anticheat: blok klik kanan
+useEffect(() => {
+  if (!sessionId) return;
+  const handleContextMenu = (e: MouseEvent) => e.preventDefault();
+  document.addEventListener('contextmenu', handleContextMenu);
+  return () => document.removeEventListener('contextmenu', handleContextMenu);
+}, [sessionId]);
+
+// Anticheat: blok keyboard shortcut berbahaya
+useEffect(() => {
+  if (!sessionId) return;
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (
+      e.key === 'F12' ||
+      (e.ctrlKey && e.key === 'u') ||
+      (e.ctrlKey && e.key === 'c') ||
+      (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+      (e.ctrlKey && e.shiftKey && e.key === 'J')
+    ) {
+      e.preventDefault();
+    }
+  };
+  document.addEventListener('keydown', handleKeyDown);
+  return () => document.removeEventListener('keydown', handleKeyDown);
+}, [sessionId]);
+
+// Anticheat: blok copy teks soal
+useEffect(() => {
+  if (!sessionId) return;
+  const handleCopy = (e: ClipboardEvent) => e.preventDefault();
+  document.addEventListener('copy', handleCopy);
+  return () => document.removeEventListener('copy', handleCopy);
+}, [sessionId]);
 
   useEffect(() => {
     if (timeRemaining === null || !sessionId) return;
