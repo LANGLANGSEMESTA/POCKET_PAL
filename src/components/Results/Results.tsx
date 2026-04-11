@@ -75,7 +75,7 @@ export function Results({ sessionId, onBack }: ResultsProps) {
     try {
       const { data: sessionData } = await supabase
         .from('exam_sessions')
-        .select('id, user_id, score_percentage, correct_answers, total_questions, submitted_at, predicted_csca_score')
+        .select('id, user_id, subject, score_percentage, correct_answers, total_questions, submitted_at, predicted_csca_score')
         .eq('id', sessionId)
         .maybeSingle();
       if (sessionData) setSession(sessionData);
