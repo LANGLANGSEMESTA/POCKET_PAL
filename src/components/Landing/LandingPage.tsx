@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Sparkles, Target, Trophy, Zap, BookOpen, TrendingUp, Users, Award, ChevronRight, Star, Flame, Languages, Check, MessageCircle, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { MockExamSection } from '../MockExam/MockExamSection';
 import { supabase } from '../../lib/supabase';
 import { formatPrice as formatCurrencyPrice, getCurrencyFlag, type Currency } from '../../lib/currency';
 
@@ -668,3 +669,4 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
 
   );
 }
+

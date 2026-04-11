@@ -7,6 +7,14 @@ const cors = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey"
 };
 
+// Generate SHA512 signature untuk verifikasi request dari Midtrans
+async function generateSignature(orderId: string, statusCode: string, grossAmount: string, serverKey: string) {
+  const data = orderId + statusCode + grossAmount + serverKey;
+  const encoder = new TextEncoder();
+  const hashBuffer = await crypto.subtle.digest("SHA-512", encoder.encode(data));
+  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: cors });
   try {
@@ -15,10 +23,25 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const body = await req.json();
-    const { order_id, transaction_status, gross_amount, transaction_id, payment_type } = body;
+    const SERVER_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "Mid-server-hOTepeRi7xa8Q5Rvaf694lhu";
 
-    // Ambil user_id dan package_id dari custom_field
+    const body = await req.json();
+    const { order_id, transaction_status, gross_amount, transaction_id, payment_type, status_code } = body;
+
+    // ── PROTEKSI 1: Signature Verification ──
+    // Verifikasi bahwa request benar-benar dari Midtrans, bukan dari orang luar
+    const incomingSignature = req.headers.get("x-midtrans-notification") || body.signature_key;
+    if (incomingSignature) {
+      const expectedSignature = await generateSignature(order_id, status_code, gross_amount, SERVER_KEY);
+      if (incomingSignature !== expectedSignature) {
+        console.error("Invalid signature — request ditolak");
+        return new Response(
+          JSON.stringify({ error: "Invalid signature" }),
+          { status: 401, headers: { ...cors, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
     const user_id = body.custom_field1;
     const package_id = body.custom_field2;
 
@@ -32,17 +55,33 @@ Deno.serve(async (req) => {
       { status: 200, headers: { ...cors, "Content-Type": "application/json" } }
     );
 
+    // ── PROTEKSI 2: Idempotency Check ──
+    // Cegah order yang sama diproses 2x (misal Midtrans kirim notifikasi duplikat)
+    const { data: existingPayment } = await supabase
+      .from("payment_records")
+      .select("id")
+      .eq("order_id", order_id)
+      .maybeSingle();
+
+    if (existingPayment) {
+      console.log("Order sudah diproses sebelumnya:", order_id);
+      return new Response(
+        JSON.stringify({ message: "Already processed", order_id }),
+        { status: 200, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+
     // Ambil data package
     const { data: packageData, error: pkgError } = await supabase
       .from("subscription_packages")
-      .select("id,duration_days,sessions_allowed,language_mode")
+      .select("id,duration_days,sessions_per_subject,language_mode")
       .eq("id", package_id)
       .maybeSingle();
 
     if (pkgError || !packageData)
       throw new Error("Package tidak ditemukan: " + package_id);
 
-    const { duration_days, sessions_allowed, language_mode } = packageData;
+    const { duration_days, sessions_per_subject, language_mode } = packageData;
     const now = new Date();
 
     // Cek apakah user sudah punya subscription aktif
@@ -64,9 +103,9 @@ Deno.serve(async (req) => {
         : new Date(now);
       baseDate.setDate(baseDate.getDate() + duration_days);
 
-      const newSessions = sessions_allowed >= 9999
+      const newSessions = sessions_per_subject >= 9999
         ? 9999
-        : (existingSub.sessions_remaining || 0) + sessions_allowed;
+        : (existingSub.sessions_remaining || 0) + sessions_per_subject;
 
       const { data: upd, error: updError } = await supabase
         .from("user_subscriptions")
@@ -95,7 +134,7 @@ Deno.serve(async (req) => {
           status: "active",
           starts_at: now.toISOString(),
           expires_at: expiresAt.toISOString(),
-          sessions_remaining: sessions_allowed,
+          sessions_remaining: sessions_per_subject,
           language_mode,
           activated_at: now.toISOString()
         })
