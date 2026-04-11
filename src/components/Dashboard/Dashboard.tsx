@@ -145,12 +145,12 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
     return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
   };
 
-  const getLanguageBadge = () => {
+ const getLanguageBadge = () => {
     if (!subscription) return null;
     const mode = subscription.language_mode;
-    if (mode === 'CN') return { label: '🇨🇳 Mandarin (CN)', color: 'bg-red-100 text-red-700' };
-    if (mode === 'EN') return { label: '🌍 English (EN)', color: 'bg-blue-100 text-blue-700' };
-    if (mode === 'COMBO') return { label: '⭐ COMBO (CN + EN)', color: 'bg-yellow-100 text-yellow-700' };
+    if (mode === 'CN') return { label: 'Mandarin (CN)', flag: 'cn', color: 'bg-red-100 text-red-700' };
+    if (mode === 'EN') return { label: 'English (EN)', flag: 'gb', color: 'bg-blue-100 text-blue-700' };
+    if (mode === 'COMBO') return { label: 'COMBO (CN+EN)', flag: null, color: 'bg-yellow-100 text-yellow-700' };
     return null;
   };
 
@@ -242,10 +242,11 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                   <CheckCircle className="w-5 h-5 text-green-600" />
                   <span className="font-bold text-green-700">Active Subscription</span>
                   {langBadge && (
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${langBadge.color}`}>
-                      {langBadge.label}
-                    </span>
-                  )}
+  <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${langBadge.color}`}>
+    {langBadge.flag && <img src={`https://flagcdn.com/16x12/${langBadge.flag}.png`} alt="" className="rounded-sm" />}
+    {langBadge.label}
+  </span>
+)}
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
                   {subscription.sessions_remaining !== null && (
