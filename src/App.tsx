@@ -19,8 +19,7 @@ import GlossaryBrowser from './components/Glossary/GlossaryBrowser';
 import { FloatingContact } from './components/Contact/FloatingContact';
 import { ArrowLeft } from 'lucide-react';
 import AffiliateDashboard, { AffiliateGuide } from './components/Affiliate/AffiliateDashboard';
-import PaymentSuccess from './components/Payment/PaymentSuccess';
-import PaymentSuccess from './components/Payment/PaymentSuccess';
+import PaymentSuccess from './components/Payment/PaymentSuccess';import PaymentSuccess from './components/Payment/PaymentSuccess';
 
 type AppView =
   | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
