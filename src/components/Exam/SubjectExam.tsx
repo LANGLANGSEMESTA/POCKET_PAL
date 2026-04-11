@@ -12,6 +12,8 @@ interface SubjectExamProps {
   onExit: () => void;
 }
 
+const QUESTION_TIME = 75; // detik per soal (60 menit ÷ 48 soal ≈ 75 detik)
+
 export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
   const { user } = useAuth();
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
@@ -29,63 +31,70 @@ export function SubjectExam({ subject, onComplete, onExit }: SubjectExamProps) {
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [showComboModal, setShowComboModal] = useState(false);
+  const [questionTimeLeft, setQuestionTimeLeft] = useState<Record<number, number>>({});
   const timerRef = useRef<NodeJS.Timeout>();
+  const questionTimerRef = useRef<NodeJS.Timeout>();
   const submittedRef = useRef(false);
 
   const currentQuestion = questions[currentQuestionIndex];
 
+  // ── Load exam on mount ──
   useEffect(() => {
     if (user) loadExam();
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (questionTimerRef.current) clearInterval(questionTimerRef.current);
+    };
   }, [user]);
 
-// Anticheat: deteksi pindah window/tab (blur lebih comprehensive dari visibilitychange)
-useEffect(() => {
-  if (!sessionId) return;
-  const handleBlur = () => {
-    const newCount = tabSwitchCount + 1;
-    setTabSwitchCount(newCount);
-    supabase.from('exam_sessions').update({ tab_switch_count: newCount }).eq('id', sessionId).then();
-    if (newCount >= 3) handleSubmit(true);
-  };
-  window.addEventListener('blur', handleBlur);
-  return () => window.removeEventListener('blur', handleBlur);
-}, [sessionId, tabSwitchCount]);
+  // ── Anticheat: deteksi pindah window/tab ──
+  useEffect(() => {
+    if (!sessionId) return;
+    const handleBlur = () => {
+      const newCount = tabSwitchCount + 1;
+      setTabSwitchCount(newCount);
+      supabase.from('exam_sessions').update({ tab_switch_count: newCount }).eq('id', sessionId).then();
+      if (newCount >= 3) handleSubmit(true);
+    };
+    window.addEventListener('blur', handleBlur);
+    return () => window.removeEventListener('blur', handleBlur);
+  }, [sessionId, tabSwitchCount]);
 
-// Anticheat: blok klik kanan
-useEffect(() => {
-  if (!sessionId) return;
-  const handleContextMenu = (e: MouseEvent) => e.preventDefault();
-  document.addEventListener('contextmenu', handleContextMenu);
-  return () => document.removeEventListener('contextmenu', handleContextMenu);
-}, [sessionId]);
+  // ── Anticheat: blok klik kanan ──
+  useEffect(() => {
+    if (!sessionId) return;
+    const handleContextMenu = (e: MouseEvent) => e.preventDefault();
+    document.addEventListener('contextmenu', handleContextMenu);
+    return () => document.removeEventListener('contextmenu', handleContextMenu);
+  }, [sessionId]);
 
-// Anticheat: blok keyboard shortcut berbahaya
-useEffect(() => {
-  if (!sessionId) return;
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (
-      e.key === 'F12' ||
-      (e.ctrlKey && e.key === 'u') ||
-      (e.ctrlKey && e.key === 'c') ||
-      (e.ctrlKey && e.shiftKey && e.key === 'I') ||
-      (e.ctrlKey && e.shiftKey && e.key === 'J')
-    ) {
-      e.preventDefault();
-    }
-  };
-  document.addEventListener('keydown', handleKeyDown);
-  return () => document.removeEventListener('keydown', handleKeyDown);
-}, [sessionId]);
+  // ── Anticheat: blok keyboard shortcut berbahaya ──
+  useEffect(() => {
+    if (!sessionId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.key === 'u') ||
+        (e.ctrlKey && e.key === 'c') ||
+        (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+        (e.ctrlKey && e.shiftKey && e.key === 'J')
+      ) {
+        e.preventDefault();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [sessionId]);
 
-// Anticheat: blok copy teks soal
-useEffect(() => {
-  if (!sessionId) return;
-  const handleCopy = (e: ClipboardEvent) => e.preventDefault();
-  document.addEventListener('copy', handleCopy);
-  return () => document.removeEventListener('copy', handleCopy);
-}, [sessionId]);
+  // ── Anticheat: blok copy teks soal ──
+  useEffect(() => {
+    if (!sessionId) return;
+    const handleCopy = (e: ClipboardEvent) => e.preventDefault();
+    document.addEventListener('copy', handleCopy);
+    return () => document.removeEventListener('copy', handleCopy);
+  }, [sessionId]);
 
+  // ── Timer 60 menit ──
   useEffect(() => {
     if (timeRemaining === null || !sessionId) return;
     timerRef.current = setInterval(() => {
@@ -97,10 +106,33 @@ useEffect(() => {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [sessionId, timeRemaining !== null]);
 
+  // ── Timer per soal (pause saat pindah, lanjut saat balik) ──
+  useEffect(() => {
+    if (!sessionId || questions.length === 0) return;
+    if (questionTimerRef.current) clearInterval(questionTimerRef.current);
+
+    const qId = questions[currentQuestionIndex]?.id;
+    if (!qId) return;
+
+    setQuestionTimeLeft(prev => ({
+      ...prev,
+      [qId]: prev[qId] !== undefined ? prev[qId] : QUESTION_TIME
+    }));
+
+    questionTimerRef.current = setInterval(() => {
+      setQuestionTimeLeft(prev => {
+        const current = prev[qId] ?? QUESTION_TIME;
+        if (current <= 0) return prev;
+        return { ...prev, [qId]: current - 1 };
+      });
+    }, 1000);
+
+    return () => { if (questionTimerRef.current) clearInterval(questionTimerRef.current); };
+  }, [currentQuestionIndex, sessionId, questions.length]);
+
   const loadExam = async (comboLang?: 'CN' | 'EN') => {
     if (!user) return;
 
-    // Check if user is COMBO — show modal first
     if (!comboLang) {
       const { data: sub } = await supabase
         .from('user_subscriptions')
@@ -140,6 +172,7 @@ useEffect(() => {
     submittedRef.current = true;
     setSubmitting(true);
     if (timerRef.current) clearInterval(timerRef.current);
+    if (questionTimerRef.current) clearInterval(questionTimerRef.current);
 
     let correctCount = 0;
     for (const question of questions) {
@@ -169,7 +202,7 @@ useEffect(() => {
     }
 
     const scorePercentage = questions.length > 0 ? (correctCount / questions.length) * 100 : 0;
-const predictedScore = Math.round(scorePercentage);
+    const predictedScore = Math.round(scorePercentage);
     await supabase.from('exam_sessions').update({
       submitted_at: new Date().toISOString(), correct_answers: correctCount,
       score_percentage: scorePercentage, predicted_csca_score: predictedScore,
@@ -274,6 +307,10 @@ const predictedScore = Math.round(scorePercentage);
 
   const questionId = currentQuestion.id.toString();
   const isEN = languageMode === 'EN';
+  const qTimeLeft = questionTimeLeft[currentQuestion.id] ?? QUESTION_TIME;
+  const qTimePct = (qTimeLeft / QUESTION_TIME) * 100;
+  const qIsWarning = qTimeLeft <= 20 && qTimeLeft > 0;
+  const qIsExpired = qTimeLeft <= 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#FFF8E7] to-[#F5E6CA]">
@@ -326,6 +363,26 @@ const predictedScore = Math.round(scorePercentage);
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* Question Card */}
         <motion.div key={questionId} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-2xl shadow-lg p-8 mb-4">
+
+          {/* Timer per soal */}
+          <div className="mb-5">
+            <div className="flex justify-between items-center mb-1.5">
+              <span className="text-xs text-gray-400 font-medium">Waktu per soal</span>
+              <span className={`text-xs font-bold ${qIsExpired ? 'text-red-600' : qIsWarning ? 'text-orange-500' : 'text-gray-500'}`}>
+                {qIsExpired ? 'Waktu habis' : `${qTimeLeft}s`}
+              </span>
+            </div>
+            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-1000 ${qIsExpired ? 'bg-red-500' : qIsWarning ? 'bg-orange-400' : 'bg-[#C62828]'}`}
+                style={{ width: `${qTimePct}%` }}
+              />
+            </div>
+            {qIsExpired && (
+              <p className="text-xs text-red-500 mt-1">Time suggested for this question has passed</p>
+            )}
+          </div>
+
           <div className="mb-6">
             {isEN ? (
               <MathText text={currentQuestion.question_en || currentQuestion.question_zh} className="text-xl font-semibold text-gray-900 block" />
