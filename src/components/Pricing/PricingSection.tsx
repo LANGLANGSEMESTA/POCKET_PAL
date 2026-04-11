@@ -102,10 +102,13 @@ export function PricingSection({ onPaymentSuccess }: PricingSectionProps) {
     setError(null);
     try {
       const resp = await fetch('https://fcptvhbgrvnopcvcvrwm.supabase.co/functions/v1/create-midtrans-transaction', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({package_id: confirmPkg.id, package_name: confirmPkg.name, amount: confirmPkg.price_idr, user_id: user.id, user_email: user.email}),
-      });
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`,
+  },
+  body: JSON.stringify({package_id: confirmPkg.id, package_name: confirmPkg.name, amount: confirmPkg.price_idr, user_id: user.id, user_email: user.email}),
+});
       const data = await resp.json();
       if (!resp.ok || !data?.snap_token) throw new Error(data?.error || 'Gagal mendapatkan token.');
       await loadSnap();
