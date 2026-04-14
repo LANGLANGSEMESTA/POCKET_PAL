@@ -11,7 +11,7 @@ const WEBHOOK_URL = "https://fcptvhbgrvnopcvcvrwm.supabase.co/functions/v1/payme
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: cors });
   try {
-    const KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "Mid-server-hOTepeRi7xa8Q5Rvaf694lhu";
+    const KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "Mid-server-DblCx0YbhzKPFdApz_jLpsxL";
     const b = await req.json();
 
     if (!b.package_id || !b.amount || !b.user_id || !b.user_email)
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
       }
     };
 
-    const res = await fetch("https://app.sandbox.midtrans.com/snap/v1/transactions", {
+    const res = await fetch("https://app.midtrans.com/snap/v1/transactions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

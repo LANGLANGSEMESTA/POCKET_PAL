@@ -1,0 +1,110 @@
+Physics|Mechanics|projectile motion horizontal range
+Physics|Mechanics|projectile motion maximum height
+Physics|Mechanics|conservation of momentum collision
+Physics|Mechanics|static equilibrium conditions
+Physics|Electromagnetism|electric field between parallel plates
+Physics|Thermodynamics|entropy change
+Physics|Modern Physics|de Broglie wavelength lambda=h/mv
+Physics|Modern Physics|nuclear binding energy
+Physics|Modern Physics|alpha decay nuclear reaction
+Chemistry|Chemical Theories and Laws|electron configuration writing
+Chemistry|Chemical Theories and Laws|ionic bond formation
+Chemistry|Chemical Theories and Laws|covalent bond polarity
+Chemistry|Chemical Theories and Laws|VSEPR molecular geometry
+Chemistry|Chemical Theories and Laws|hybridization of carbon sp3 sp2 sp
+Chemistry|Chemical Theories and Laws|Le Chatelier's principle equilibrium shift
+Chemistry|Chemical Theories and Laws|pH calculation weak acid Ka
+Chemistry|Chemical Theories and Laws|buffer solution pH Henderson-Hasselbalch
+Chemistry|Chemical Theories and Laws|balancing redox reactions
+Chemistry|Properties and Reactions|acid-base titration endpoint
+Chemistry|Properties and Reactions|catalyst effect on reaction rate
+Chemistry|Properties and Reactions|temperature effect on reaction rate
+Chemistry|Properties and Reactions|concentration effect on equilibrium
+Chemistry|Properties and Reactions of Substances|properties of alkali metals Na K
+Chemistry|Properties and Reactions of Substances|reaction of oxides with water
+Chemistry|Properties and Reactions of Substances|corrosion of iron electrochemistry
+Chemistry|Properties and Reactions of Substances|properties of carbon dioxide CO2
+Chemistry|Properties and Reactions of Substances|properties of ammonia NH3
+Chemistry|Properties and Reactions of Substances|properties of sulfuric acid H2SO4
+Chemistry|Properties and Reactions of Substances|properties of sodium hydroxide NaOH
+Chemistry|Chemical Experiments and Applications|titration technique acid-base
+Chemistry|Chemical Experiments and Applications|flame test metal identification
+Chemistry|Chemical Experiments and Applications|recrystallization procedure
+Chemistry|Chemical Experiments and Applications|chromatography separation
+Chemistry|Chemical Experiments and Applications|safety rules in laboratory
+Chemistry|Chemical Experiments and Applications|error analysis in experiment
+Mathematics|Functions|logarithmic function properties
+Mathematics|Functions|function symmetry odd even
+Physics|Modern Physics|de Broglie wavelength lambda=h/mv
+Chemistry|Chemical Theories and Laws|electron configuration writing
+Chemistry|Chemical Theories and Laws|ionic bond formation
+Chemistry|Chemical Theories and Laws|covalent bond polarity
+Chemistry|Chemical Theories and Laws|Le Chatelier's principle equilibrium shift
+Chemistry|Chemical Theories and Laws|pH calculation weak acid Ka
+Chemistry|Chemical Theories and Laws|buffer solution pH Henderson-Hasselbalch
+Chemistry|Chemical Theories and Laws|balancing redox reactions
+Chemistry|Properties and Reactions|acid-base titration endpoint
+Chemistry|Properties and Reactions|catalyst effect on reaction rate
+Chemistry|Properties and Reactions|temperature effect on reaction rate
+Chemistry|Properties and Reactions of Substances|properties of alkali metals Na K
+Chemistry|Properties and Reactions of Substances|corrosion of iron electrochemistry
+Chemistry|Properties and Reactions of Substances|properties of carbon dioxide CO2
+Chemistry|Properties and Reactions of Substances|properties of ammonia NH3
+Chemistry|Properties and Reactions of Substances|properties of sulfuric acid H2SO4
+Chemistry|Properties and Reactions of Substances|properties of sodium hydroxide NaOH
+Chemistry|Chemical Experiments and Applications|titration technique acid-base
+Chemistry|Chemical Experiments and Applications|flame test metal identification
+Chemistry|Chemical Experiments and Applications|recrystallization procedure
+Chemistry|Chemical Experiments and Applications|chromatography separation
+Chemistry|Chemical Experiments and Applications|safety rules in laboratory
+Mathematics|Functions|area under curve integration
+Mathematics|Functions|chain rule application
+Mathematics|Geometry and Algebra|vector addition and subtraction
+Mathematics|Geometry and Algebra|hyperbola asymptotes
+Mathematics|Geometry and Algebra|angle between two vectors cosine
+Mathematics|Geometry and Algebra|projection of vector
+Mathematics|Geometry and Algebra|cross product magnitude
+Mathematics|Probability and Statistics|conditional probability P(A|B)
+Mathematics|Probability and Statistics|permutation calculation nPr
+Mathematics|Probability and Statistics|Bayes theorem application
+Mathematics|Probability and Statistics|mutually exclusive events
+Mathematics|Sets and Inequalities|union and intersection of sets
+Mathematics|Sets and Inequalities|system of inequalities
+Chemistry|Chemical Theories and Laws|electron configuration writing
+Chemistry|Chemical Theories and Laws|ionic bond formation
+Chemistry|Chemical Theories and Laws|covalent bond polarity
+Chemistry|Chemical Theories and Laws|Le Chatelier's principle equilibrium shift
+Chemistry|Chemical Theories and Laws|pH calculation weak acid Ka
+Chemistry|Chemical Theories and Laws|buffer solution pH Henderson-Hasselbalch
+Chemistry|Chemical Theories and Laws|balancing redox reactions
+Chemistry|Properties and Reactions|acid-base titration endpoint
+Chemistry|Properties and Reactions|catalyst effect on reaction rate
+Chemistry|Properties and Reactions|temperature effect on reaction rate
+Chemistry|Properties and Reactions of Substances|properties of alkali metals Na K
+Chemistry|Properties and Reactions of Substances|corrosion of iron electrochemistry
+Chemistry|Properties and Reactions of Substances|properties of ammonia NH3
+Chemistry|Properties and Reactions of Substances|properties of sulfuric acid H2SO4
+Chemistry|Properties and Reactions of Substances|properties of sodium hydroxide NaOH
+Chemistry|Chemical Experiments and Applications|titration technique acid-base
+Chemistry|Chemical Experiments and Applications|recrystallization procedure
+Chemistry|Chemical Experiments and Applications|chromatography separation
+Mathematics|Probability and Statistics|conditional probability P(A|B)
+Mathematics|Probability and Statistics|Bayes theorem application
+Chemistry|Chemical Theories and Laws|electron configuration writing
+Chemistry|Chemical Theories and Laws|ionic bond formation
+Chemistry|Chemical Theories and Laws|covalent bond polarity
+Chemistry|Chemical Theories and Laws|pH calculation weak acid Ka
+Chemistry|Chemical Theories and Laws|buffer solution pH Henderson-Hasselbalch
+Chemistry|Chemical Theories and Laws|balancing redox reactions
+Chemistry|Properties and Reactions|acid-base titration endpoint
+Chemistry|Properties and Reactions|catalyst effect on reaction rate
+Chemistry|Properties and Reactions|temperature effect on reaction rate
+Chemistry|Properties and Reactions of Substances|corrosion of iron electrochemistry
+Chemistry|Properties and Reactions of Substances|properties of ammonia NH3
+Chemistry|Properties and Reactions of Substances|properties of sulfuric acid H2SO4
+Chemistry|Properties and Reactions of Substances|properties of sodium hydroxide NaOH
+Chemistry|Chemical Experiments and Applications|titration technique acid-base
+Chemistry|Chemical Experiments and Applications|recrystallization procedure
+Chemistry|Chemical Experiments and Applications|chromatography separation
+Mathematics|Probability and Statistics|conditional probability P(A|B)
+Mathematics|Probability and Statistics|Bayes theorem application

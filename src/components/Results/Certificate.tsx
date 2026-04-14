@@ -71,9 +71,10 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
     if (user) loadName();
   }, [user]);
 
+  // FIX: gunakan user_profiles bukan profiles
   const loadName = async () => {
     const { data } = await supabase
-      .from('profiles')
+      .from('user_profiles')
       .select('full_name')
       .eq('id', user!.id)
       .maybeSingle();
@@ -106,6 +107,7 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
       link.click();
     } catch (err) {
       console.error('Download error:', err);
+      alert('Download gagal. Coba lagi atau gunakan Share.');
     } finally {
       setDownloading(null);
     }
@@ -116,13 +118,15 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
     if (!ref.current) return;
     try {
       const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(ref.current, { scale: 2, useCORS: true, allowTaint: true, backgroundColor: null });
+      const canvas = await html2canvas(ref.current, {
+        scale: 2, useCORS: true, allowTaint: true, backgroundColor: null,
+      });
       canvas.toBlob(async (blob) => {
         if (!blob) return;
         const file = new File([blob], 'CSCA-Certificate.png', { type: 'image/png' });
         if (navigator.share && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: `CSCA ${subject} — ${tier.name}`,
+            title: `CSCA ${subject} - ${tier.name}`,
             text: `I scored ${score}/100 on CSCA ${subject} and achieved ${tier.name} (${tier.zh})! 🎓`,
             files: [file],
           });
@@ -135,7 +139,6 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
     }
   };
 
-  // ── Shared certificate content ──
   const CertContent = ({ width, height }: { width: number; height: number }) => {
     const isPortrait = height > width;
     const logoSize = isPortrait ? 72 : 60;
@@ -151,9 +154,15 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
         fontFamily: 'Georgia, serif',
       }}>
         {/* Outer border */}
-        <div style={{ position: 'absolute', inset: '12px', border: `2px solid ${tier.border}`, borderRadius: '6px', pointerEvents: 'none' }} />
+        <div style={{
+          position: 'absolute', inset: '12px',
+          border: `2px solid ${tier.border}`, borderRadius: '6px', pointerEvents: 'none',
+        }} />
         {/* Inner border */}
-        <div style={{ position: 'absolute', inset: '20px', border: `1px solid ${tier.accent}`, opacity: 0.25, borderRadius: '3px', pointerEvents: 'none' }} />
+        <div style={{
+          position: 'absolute', inset: '20px',
+          border: `1px solid ${tier.accent}`, opacity: 0.25, borderRadius: '3px', pointerEvents: 'none',
+        }} />
 
         {/* BIG Chinese watermark */}
         <div style={{
@@ -206,10 +215,7 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
         }} />
 
         {/* Logo */}
-        <div style={{
-          position: 'absolute', top: '32px', left: '50%',
-          transform: 'translateX(-50%)',
-        }}>
+        <div style={{ position: 'absolute', top: '32px', left: '50%', transform: 'translateX(-50%)' }}>
           <img
             src="/LOGO_CSCA-F.png"
             style={{ width: `${logoSize}px`, height: `${logoSize}px`, borderRadius: '50%', display: 'block' }}
@@ -238,7 +244,10 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
           borderRadius: '20px', padding: '5px 22px',
           whiteSpace: 'nowrap',
         }}>
-          <span style={{ color: tier.accent, fontSize: '10px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>
+          <span style={{
+            color: tier.accent, fontSize: '10px',
+            letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold',
+          }}>
             {'★ '.repeat(tier.stars).trim()}  {tier.name}
           </span>
         </div>
@@ -310,19 +319,16 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
           borderRadius: '10px', padding: '14px 28px',
           whiteSpace: 'nowrap',
         }}>
-          {/* Score */}
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: `${scoreSize}px`, fontWeight: 'bold', color: tier.accent, lineHeight: 1, fontFamily: 'sans-serif' }}>{score}</div>
             <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>/ 100</div>
           </div>
           <div style={{ width: '1px', height: '55px', background: tier.border, opacity: 0.4 }} />
-          {/* Correct */}
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '14px', fontWeight: 'bold', color: tier.accent, fontFamily: 'sans-serif' }}>{correctAnswers}/{totalQuestions}</div>
             <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>correct</div>
           </div>
           <div style={{ width: '1px', height: '55px', background: tier.border, opacity: 0.4 }} />
-          {/* Chinese tier */}
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '22px', color: tier.accent, fontFamily: 'serif' }}>{tier.zh}</div>
             <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>{tier.pinyin}</div>
@@ -344,23 +350,23 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
           fontSize: '10px', color: tier.accent, opacity: 0.28,
           fontFamily: 'sans-serif', letterSpacing: '3px',
         }}>CSCAGATEWAY.COM  ·  清华大学  北京大学  C9联盟高校</div>
-
       </div>
     );
   };
 
-  // ── Preview scale ──
   const previewScale = 0.45;
-  const igW = 1080; const igH = 1350; // 4:5
-  const sqW = 1080; const sqH = 1080; // 1:1
+  const igW = 1080; const igH = 1350;
+  const sqW = 1080; const sqH = 1080;
 
   return (
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <h3 className="font-bold text-[#212121] text-xl">🎓 Your Certificate</h3>
-        <span className="px-3 py-1 rounded-full text-xs font-bold"
-          style={{ background: tier.border, color: tier.accent }}>
+        <span
+          className="px-3 py-1 rounded-full text-xs font-bold"
+          style={{ background: tier.border, color: tier.accent }}
+        >
           {tier.zh} {tier.name}
         </span>
       </div>
@@ -387,7 +393,6 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
 
       {/* Preview area */}
       <div className="flex justify-center mb-5 overflow-hidden">
-        {/* Instagram 4:5 preview */}
         <div style={{ display: previewFormat === 'ig' ? 'block' : 'none' }}>
           <div style={{
             transform: `scale(${previewScale})`,
@@ -400,7 +405,6 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
           </div>
         </div>
 
-        {/* Square 1:1 preview */}
         <div style={{ display: previewFormat === 'square' ? 'block' : 'none' }}>
           <div style={{
             transform: `scale(${previewScale})`,
@@ -421,14 +425,14 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
           disabled={downloading === 'ig'}
           className="px-5 py-3 bg-gradient-to-r from-[#C62828] to-[#E53935] text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 flex items-center gap-2 text-sm"
         >
-          {downloading === 'ig' ? '⏳' : '📱'} {downloading === 'ig' ? 'Generating...' : 'Download for Instagram'}
+          {downloading === 'ig' ? '⏳ Generating...' : '📱 Download for Instagram'}
         </button>
         <button
           onClick={() => handleDownload('square')}
           disabled={downloading === 'square'}
           className="px-5 py-3 bg-[#374151] text-white rounded-xl font-semibold hover:bg-[#1f2937] transition-all disabled:opacity-50 flex items-center gap-2 text-sm"
         >
-          {downloading === 'square' ? '⏳' : '⬜'} {downloading === 'square' ? 'Generating...' : 'Download Square'}
+          {downloading === 'square' ? '⏳ Generating...' : '⬜ Download Square'}
         </button>
         <button
           onClick={handleShare}

@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const SERVER_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "Mid-server-hOTepeRi7xa8Q5Rvaf694lhu";
+    const SERVER_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "Mid-server-DblCx0YbhzKPFdApz_jLpsxL";
 
     const body = await req.json();
     const { order_id, transaction_status, gross_amount, transaction_id, payment_type, status_code } = body;

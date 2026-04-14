@@ -73,8 +73,8 @@ export function PricingSection({ onPaymentSuccess }: PricingSectionProps) {
   const loadSnap = () => new Promise<void>((resolve) => {
     if ((window as any).snap) return resolve();
     const s = document.createElement('script');
-    s.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
-    s.setAttribute('data-client-key', 'Mid-client-toFuUska7vlgdsqx');
+    s.src = 'https://app.midtrans.com/snap/snap.js';
+    s.setAttribute('data-client-key', 'Mid-client-eA5hF-nhpgdwrUIv');
     s.onload = () => resolve();
     document.head.appendChild(s);
   });
@@ -98,14 +98,6 @@ export function PricingSection({ onPaymentSuccess }: PricingSectionProps) {
 
   const handlePayment = async () => {
   if (!confirmPkg || !user) return;
-
-  // TEMPORARY — hapus blok ini setelah Midtrans Production approved
-  const ALLOWED_TESTERS = ['irsan@jabotabekns.co.id'];
-  if (!ALLOWED_TESTERS.includes(user.email || '')) {
-    setError('Sistem pembayaran sedang dalam proses aktivasi. Hubungi admin via WhatsApp untuk upgrade manual.');
-    return;
-  }
-  // END TEMPORARY
 
   setLoadingId(confirmPkg.id);
     setError(null);

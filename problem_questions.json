@@ -1,0 +1,593 @@
+[
+  {
+    "id": 130021,
+    "subject": "Physics",
+    "topic": "Mechanics",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer C tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个物体从高度h处自由下落，下落到地面用时t。若将该物体从高度4h处自由下落，不计空气阻力，下落时间应为多少？"
+  },
+  {
+    "id": 130113,
+    "subject": "Physics",
+    "topic": "Mechanics",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "某次地震产生的地震波在地壳中传播，波速为6000 m/s，周期为2 s。求该地震波的波长。"
+  },
+  {
+    "id": 130121,
+    "subject": "Physics",
+    "topic": "Mechanics",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个物体在水平面上受到恒定的推力F，物体加速运动。若推力突然增加为2F，其他条件不变，则物体的加速度将如何变化？"
+  },
+  {
+    "id": 130124,
+    "subject": "Physics",
+    "topic": "Mechanics",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer C tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个物体在水平面上受到三个共面力的作用：向右的推力F₁=10N，向左的摩擦力f=3N，竖直向下的重力G=20N。物体保持"
+  },
+  {
+    "id": 130131,
+    "subject": "Physics",
+    "topic": "Electromagnetism",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "均匀电场的电场强度 E = 500 N/C，两个等电位面之间的距离为 d = 0.04 m。求这两个等电位面之间的电势差"
+  },
+  {
+    "id": 130149,
+    "subject": "Physics",
+    "topic": "Electromagnetism",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "两个电阻分别为R₁ = 6Ω和R₂ = 3Ω的电阻串联接在12V的电源上。求这两个电阻消耗的总电功率。"
+  },
+  {
+    "id": 130151,
+    "subject": "Physics",
+    "topic": "Electromagnetism",
+    "difficulty": "Hard",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai"
+    ],
+    "q_zh": "一个电热水器的电阻为48Ω，接在220V的电源上。现将其分成两段，每段电阻相等，分别用220V电源单独加热相同质量的水。"
+  },
+  {
+    "id": 130174,
+    "subject": "Physics",
+    "topic": "Electromagnetism",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个质量为m、电荷为q的正离子以速度v垂直进入均匀磁场B。离子在磁场中做圆周运动，半径为r。现在将磁场强度增加到2B，同"
+  },
+  {
+    "id": 130201,
+    "subject": "Physics",
+    "topic": "Electromagnetism",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer C tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个升压变压器的原线圈输入功率为880W，原线圈电压为110V。如果变压器是理想的，副线圈电压为220V，则副线圈的电流"
+  },
+  {
+    "id": 130245,
+    "subject": "Physics",
+    "topic": "Thermodynamics",
+    "difficulty": "Easy",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "一个密闭容器中的气体吸收了500焦耳的热量，同时对外界做功200焦耳。该气体的内能变化量是多少？"
+  },
+  {
+    "id": 130246,
+    "subject": "Physics",
+    "topic": "Thermodynamics",
+    "difficulty": "Easy",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "一个系统的内能减少了150焦耳，同时系统吸收了300焦耳的热量。系统对外界做了多少焦耳的功？"
+  },
+  {
+    "id": 130247,
+    "subject": "Physics",
+    "topic": "Thermodynamics",
+    "difficulty": "Easy",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "在绝热过程中，系统的内能如何变化？"
+  },
+  {
+    "id": 130279,
+    "subject": "Physics",
+    "topic": "Optics",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一束光从玻璃（折射率1.5）射向空气，入射角为40°。求折射角，若无法折射则说明原因。"
+  },
+  {
+    "id": 130337,
+    "subject": "Physics",
+    "topic": "Modern Physics",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个质量为9.1×10⁻³¹ kg的电子以3×10⁶ m/s的速度运动，求其德布罗意波长。（取h = 6.63×10⁻³"
+  },
+  {
+    "id": 130339,
+    "subject": "Physics",
+    "topic": "Modern Physics",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个电子从静止状态经过电势差为100V的加速电场加速后，计算其德布罗意波长。已知电子质量为9.11×10⁻³¹kg，电子"
+  },
+  {
+    "id": 130347,
+    "subject": "Physics",
+    "topic": "Modern Physics",
+    "difficulty": "Hard",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "某放射性样品初始质量为320克，经过3个半衰期后，剩余质量为40克。现在将该样品继续放置，要使剩余质量降至原始质量的1/"
+  },
+  {
+    "id": 130348,
+    "subject": "Physics",
+    "topic": "Modern Physics",
+    "difficulty": "Hard",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "某地铁遭受放射性污染，测得放射性核素浓度为16单位。该核素的半衰期为2年。地方政府计划在核素浓度降至0.5单位时宣布该地"
+  },
+  {
+    "id": 130370,
+    "subject": "Physics",
+    "topic": "Modern Physics",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer C tidak konsisten dengan explanation"
+    ],
+    "q_zh": "某放射性核素经过一次α衰变和两次β⁻衰变后，其质量数减少了4，原子序数增加了1。求该核素原始的质量数A和原子序数Z的关系"
+  },
+  {
+    "id": 130389,
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "将10克氯化钠溶解在90克水中,得到100克溶液。该溶液的质量分数是多少?"
+  },
+  {
+    "id": 130434,
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer D tidak konsisten dengan explanation"
+    ],
+    "q_zh": "某混合物由单质甲、单质乙和化合物丙组成。甲是黑色固体，乙是无色气体，丙的沸点高于100°C。下列判断中，最可能正确的是什"
+  },
+  {
+    "id": 130450,
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "difficulty": "Hard",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "某固体物质在常压下，其升华温度为78°C，熔点为-56°C。若将该物质置于密闭容器中加热，在60°C时观察到固体和液体共"
+  },
+  {
+    "id": 130459,
+    "subject": "Chemistry",
+    "topic": "Properties and Reactions",
+    "difficulty": "Hard",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "在反应 2KMnO₄ + 5H₂O₂ + 3H₂SO₄ → K₂SO₄ + 2MnSO₄ + 5O₂↑ + 8H₂O 中"
+  },
+  {
+    "id": 130475,
+    "subject": "Chemistry",
+    "topic": "Properties and Reactions",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "计算25 g NaOH完全溶于水后，所得溶液中NaOH的物质的量是多少？（NaOH相对分子质量为40）"
+  },
+  {
+    "id": 130482,
+    "subject": "Chemistry",
+    "topic": "Properties and Reactions",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer C tidak konsisten dengan explanation"
+    ],
+    "q_zh": "比较三种烃的相对分子质量：甲烷、乙烯、乙炔。若它们都含有2个碳原子，各自的相对分子质量是多少？"
+  },
+  {
+    "id": 130517,
+    "subject": "Chemistry",
+    "topic": "Chemical Theories and Laws",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "为什么同主族从上到下原子半径逐渐增大？"
+  },
+  {
+    "id": 130560,
+    "subject": "Chemistry",
+    "topic": "Chemical Theories and Laws",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer C tidak konsisten dengan explanation"
+    ],
+    "q_zh": "已知：①2H₂(g)+O₂(g)→2H₂O(l) ΔH₁=-571.6 kJ/mol；②2H₂O(l)→2H₂(g)+O"
+  },
+  {
+    "id": 130567,
+    "subject": "Chemistry",
+    "topic": "Chemical Experiments and Applications",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "使用排空气法收集氯气时，应该选择向上排空气还是向下排空气？原因是什么？"
+  },
+  {
+    "id": 130568,
+    "subject": "Chemistry",
+    "topic": "Chemical Experiments and Applications",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "向一种无色气体中通入澄清石灰水，溶液变浑浊。该气体最可能是什么？"
+  },
+  {
+    "id": 130577,
+    "subject": "Chemistry",
+    "topic": "Chemical Experiments and Applications",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "为了得到蒸馏水，应该对自来水进行什么操作？"
+  },
+  {
+    "id": 130593,
+    "subject": "Chemistry",
+    "topic": "Chemical Experiments and Applications",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "合成氨反应：N₂ + 3H₂ ⇌ 2NH₃，若消耗3 mol H₂，生成多少摩尔NH₃？"
+  },
+  {
+    "id": 130603,
+    "subject": "Chemistry",
+    "topic": "Chemical Experiments and Applications",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "向某溶液中加入硝酸银溶液，产生白色沉淀。继续加入过量稀氨水，沉淀溶解。该溶液中含有哪种离子？"
+  },
+  {
+    "id": 130609,
+    "subject": "Mathematics",
+    "topic": "Sets and Inequalities",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "设全集U={1,2,3,4,5,6,7,8}，集合A={x|x²<20，x∈U}，集合B={x|x是U中的偶数}。求(∁"
+  },
+  {
+    "id": 130671,
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "若指数函数f(x)=a^x经过点(2,9)，则a的值为多少？"
+  },
+  {
+    "id": 130690,
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "已知 sin α = 3/5，且 α 在第一象限，求 cos α 的值。"
+  },
+  {
+    "id": 130692,
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "若 sin 30° = 1/2，求 cos 60° + tan 45° 的值。"
+  },
+  {
+    "id": 130699,
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "已知等差数列的首项为2，第3项为8，求公差。"
+  },
+  {
+    "id": 130701,
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "difficulty": "Easy",
+    "problems": [
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "等差数列的首项为5，公差为3，求前4项的和。"
+  },
+  {
+    "id": 130712,
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "已知等比数列的第二项与第五项分别为6和48，且数列的所有项都为正数。求该数列的首项与公比，然后计算前10项的和。"
+  },
+  {
+    "id": 130766,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Easy",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "椭圆方程为 $\\frac{x^2}{25} + \\frac{y^2}{9} = 1$，求其焦距"
+  },
+  {
+    "id": 130767,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Easy",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "若椭圆的焦点在 y 轴上，方程为 $\\frac{x^2}{16} + \\frac{y^2}{25} = 1$，则 $c$"
+  },
+  {
+    "id": 130768,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Easy",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "椭圆的离心率 $e = \\frac{3}{5}$，长轴长为 10，则短轴长为"
+  },
+  {
+    "id": 130791,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "设复数z₁ = 3 + 4i，z₂ = 1 - 2i，求z₁ + z₂的模。"
+  },
+  {
+    "id": 130808,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个直角三角形的两条直角边分别为5和12，求斜边长度。"
+  },
+  {
+    "id": 130816,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "在三角形ABC中，已知a=6，b=8，C=60°。求边c的长度。"
+  },
+  {
+    "id": 130817,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "在三角形ABC中，a=10，A=45°，B=60°。求边b的长度。"
+  },
+  {
+    "id": 130818,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Easy",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "在三角形ABC中，A=30°，B=45°，a=6。求边b的长度。"
+  },
+  {
+    "id": 130819,
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "在三角形ABC中，已知a=2，b=3，∠C=60°，求边c的长度。"
+  },
+  {
+    "id": 130826,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Hard",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai",
+      "explanation_en terpotong/tidak selesai"
+    ],
+    "q_zh": "将6个不同的球放入4个不同的盒子中，每个盒子可以为空，求恰好有2个盒子为空的概率。"
+  },
+  {
+    "id": 130830,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Medium",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai"
+    ],
+    "q_zh": "某工厂有甲、乙两条生产线，甲线产品占60%，乙线产品占40%。甲线的次品率为5%，乙线的次品率为10%。随机抽取一件产品"
+  },
+  {
+    "id": 130831,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Medium",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai"
+    ],
+    "q_zh": "医院某项检测中，患病者的检测阳性率为99%，健康者的检测阳性率为1%。已知人群中患病率为0.5%。若一人检测为阳性，求此"
+  },
+  {
+    "id": 130832,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Medium",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai"
+    ],
+    "q_zh": "袋中有红球30个，白球20个。每次从袋中随机取出一球，不放回。求第二次取出红球的概率。"
+  },
+  {
+    "id": 130833,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Medium",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai"
+    ],
+    "q_zh": "某校学生中，男生占60%，女生占40%。已知男生中有20%喜欢数学，女生中有30%喜欢数学。从该校随机抽取一名学生，求该"
+  },
+  {
+    "id": 130840,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer B tidak konsisten dengan explanation"
+    ],
+    "q_zh": "有12个人，其中有3个相同的红球和9个不同的人。要从这12个人中选择4个人组成委员会，有多少种选法？"
+  },
+  {
+    "id": 130851,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Hard",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai"
+    ],
+    "q_zh": "某射手每次射击命中目标的概率为0.7。现在进行10次独立射击，求至少命中8次的概率。"
+  },
+  {
+    "id": 130852,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Hard",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个产品合格率为0.8。现从生产线上随机抽取15个产品进行检测，求不合格品数量恰好为2个的概率。（要求精确到小数点后4位"
+  },
+  {
+    "id": 130862,
+    "subject": "Mathematics",
+    "topic": "Probability and Statistics",
+    "difficulty": "Hard",
+    "problems": [
+      "explanation_zh terpotong/tidak selesai"
+    ],
+    "q_zh": "已知两个相互独立的随机变量X和Y，满足E(X)=3，D(X)=4；E(Y)=2，D(Y)=1。设Z=2X-Y+5，求D("
+  },
+  {
+    "id": 130892,
+    "subject": "Physics",
+    "topic": "Mechanics",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个物体从高处自由下落，经过2秒后速度为20 m/s。求该物体下落的加速度。（不计空气阻力）"
+  },
+  {
+    "id": 130898,
+    "subject": "Physics",
+    "topic": "Mechanics",
+    "difficulty": "Medium",
+    "problems": [
+      "Answer A tidak konsisten dengan explanation"
+    ],
+    "q_zh": "一个物体自由下落经过某点时速度为20 m/s，继续下落0.5秒后速度变为25 m/s。若不计空气阻力，这段时间内物体下落"
+  }
+]
