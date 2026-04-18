@@ -128,7 +128,7 @@ interface SubscriptionPackage {
   display_order: number;
 }
 
-export default function LandingPage({ onNavigate }: LandingPageProps) {
+export default function LandingPage({ onNavigate, onNavigateHsk }: LandingPageProps) {
   const [showAllUniversities, setShowAllUniversities] = useState(false);
   const [pricingTab, setPricingTab] = useState<'CN' | 'EN'>('CN');
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
