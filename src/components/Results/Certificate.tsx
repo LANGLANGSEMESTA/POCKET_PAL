@@ -230,7 +230,6 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
           {downloading === 'square' ? '⏳ Generating...' : '⬜ Download Square'}
         </button>
         <button onClick={handleShare} className="px-5 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all text-sm">📤 Share</button>
-        <button onClick={() => { const text = `I scored ${score}/100 on CSCA ${subject} and achieved ${tier.name} (${tier.zh})! 🎓 Practice at https://cscagateway.com`; window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank'); }} className="px-5 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-all text-sm">📱 WhatsApp</button>
       </div>
       <p className="text-xs text-gray-400 text-center mt-3">Certificate ID: {sessionId.slice(0, 8).toUpperCase()}</p>
     </div>
