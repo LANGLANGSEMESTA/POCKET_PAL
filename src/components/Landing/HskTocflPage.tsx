@@ -61,7 +61,7 @@ const T = {
 };
 
 export function HskTocflPage({ onBack }: HskTocflPageProps) {
-  const [lang, setLang] = useState<'id' | 'en' | 'zh'>('id');
+  const [lang, setLang] = useState<'id' | 'en' | 'zh'>('en');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [target, setTarget] = useState<'china' | 'taiwan' | 'both'>('both');
@@ -188,3 +188,4 @@ export function HskTocflPage({ onBack }: HskTocflPageProps) {
     </div>
   );
 }
+
