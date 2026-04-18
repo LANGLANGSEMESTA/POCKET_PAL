@@ -45,7 +45,7 @@ interface QuestionResult {
   difficulty: string;
   selected_answer: string | null;
   is_correct: boolean;
-  time_spent_sec: number;
+  time_spent_seconds: number;
 }
 
 interface BreakdownCell {
@@ -96,7 +96,7 @@ export function ExamResults({ sessionId, onClose }: ExamResultsProps) {
 
       const { data: answers } = await supabase
         .from('user_answers')
-        .select('question_id, selected_answer, is_correct, time_spent_sec')
+        .select('question_id, selected_answer, is_correct, time_spent_seconds')
         .eq('session_id', sessionId);
 
       const questionIds = answers?.map((a) => a.question_id) || [];
@@ -112,7 +112,7 @@ export function ExamResults({ sessionId, onClose }: ExamResultsProps) {
           ...q,
           selected_answer: answer?.selected_answer || null,
           is_correct: answer?.is_correct || false,
-          time_spent_sec: answer?.time_spent_sec || 0,
+          time_spent_seconds: answer?.time_spent_seconds || 0,
         };
       });
 
@@ -349,7 +349,7 @@ export function ExamResults({ sessionId, onClose }: ExamResultsProps) {
             {questionResults.map((q, idx) => {
               const qId = q.id.toString();
               const isExpanded = expandedQuestion === qId;
-              const isSlowAnswer = q.time_spent_sec > 90;
+              const isSlowAnswer = q.time_spent_seconds > 90;
 
               return (
                 <div
@@ -386,7 +386,7 @@ export function ExamResults({ sessionId, onClose }: ExamResultsProps) {
                               }`}
                             >
                               <Clock className="w-4 h-4" />
-                              {q.time_spent_sec}s
+                              {q.time_spent_seconds}s
                             </span>
                           </div>
                         </div>
