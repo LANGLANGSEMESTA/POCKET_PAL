@@ -20,11 +20,12 @@ import { FloatingContact } from './components/Contact/FloatingContact';
 import { ArrowLeft } from 'lucide-react';
 import AffiliateDashboard, { AffiliateGuide } from './components/Affiliate/AffiliateDashboard';
 import PaymentSuccess from './components/Payment/PaymentSuccess';
+import { HskTocflPage } from './components/Landing/HskTocflPage';
 
 type AppView =
   | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
   | 'dashboard' | 'exam' | 'results' | 'admin' | 'affiliate' | 'affiliate-guide'
-  | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary' | 'payment-success';
+  | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary' | 'payment-success' | 'hsk-tocfl';
 
 function AppContent() {
   const { user, loading } = useAuth();
@@ -61,6 +62,7 @@ function AppContent() {
 
   // ── Public pages (no login required) ──
   if (view === 'payment-success') return <PaymentSuccess onBack={() => setView('dashboard')} />;
+  if (view === 'hsk-tocfl') return <HskTocflPage onBack={() => setView('landing')} />;
   if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
   if (view === 'terms') return (<><TermsOfService /><Footer onNavigate={setView} /></>);
   if (view === 'refund') return (<><RefundPolicy /><Footer onNavigate={setView} /></>);
@@ -114,7 +116,7 @@ function AppContent() {
     if (view === 'reset-password') return <ResetPassword onSuccess={() => setView('login')} />;
     return (
       <>
-        <LandingPage onNavigate={(newView) => setView(newView as AppView)} />
+        <LandingPage onNavigate={(newView) => setView(newView as AppView)} onNavigateHsk={() => setView('hsk-tocfl')} />
         <Footer onNavigate={setView} />
       </>
     );

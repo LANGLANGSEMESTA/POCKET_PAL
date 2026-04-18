@@ -8,6 +8,7 @@ import { MockExamSection } from '../MockExam/MockExamSection';
 
 interface LandingPageProps {
   onNavigate?: (view: 'login' | 'register' | 'free-practice') => void;
+  onNavigateHsk?: () => void;
 }
 
 const C9_UNIVERSITIES = [
@@ -193,8 +194,27 @@ export default function LandingPage({ onNavigate }: LandingPageProps) {
     window.open(`https://wa.me/62811395415?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
+
+  // Announcement bar component
+  const AnnouncementBar = () => (
+    <div
+      onClick={onNavigateHsk}
+      className="w-full bg-gradient-to-r from-[#C62828] via-[#B71C1C] to-[#7B1FA2] text-white py-2.5 px-4 text-center cursor-pointer hover:opacity-90 transition-opacity relative overflow-hidden"
+    >
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0id2hpdGUiIG9wYWNpdHk9IjAuMSIvPjwvc3ZnPg==')] opacity-30" />
+      <div className="relative flex items-center justify-center gap-2 text-sm font-bold flex-wrap">
+        <span className="animate-pulse">🔥</span>
+        <span className="uppercase tracking-wider">NEW: HSK 3.0 & TOCFL 2026</span>
+        <span className="hidden sm:inline text-yellow-300">—</span>
+        <span className="hidden sm:inline text-yellow-200 font-normal">Simulator Pertama di Indonesia. Daftar Early Access →</span>
+        <span className="sm:hidden text-yellow-200 text-xs">Daftar Sekarang →</span>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #FFF8E7 0%, #F5E6CA 100%)' }}>
+      <AnnouncementBar />
 
       {/* Language Switcher */}
       <div className="fixed top-4 right-4 z-50">
