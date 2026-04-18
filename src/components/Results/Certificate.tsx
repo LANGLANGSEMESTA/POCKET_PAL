@@ -15,46 +15,11 @@ interface CertificateProps {
 }
 
 const TIERS = [
-  {
-    min: 90, max: 100,
-    name: 'MASTER', zh: '卓越', pinyin: 'Zhuóyuè',
-    subtitle: 'Certificate of Excellence',
-    bg: 'linear-gradient(160deg, #0d0800 0%, #2a1800 50%, #0d0800 100%)',
-    accent: '#FFD700', accent2: '#FFA500', border: '#B8860B',
-    glow: 'rgba(255,215,0,0.18)', stars: 5,
-  },
-  {
-    min: 75, max: 89,
-    name: 'ADVANCED', zh: '优秀', pinyin: 'Yōuxiù',
-    subtitle: 'Certificate of Achievement',
-    bg: 'linear-gradient(160deg, #001008 0%, #002a14 50%, #001008 100%)',
-    accent: '#4ade80', accent2: '#22c55e', border: '#16a34a',
-    glow: 'rgba(74,222,128,0.15)', stars: 4,
-  },
-  {
-    min: 60, max: 74,
-    name: 'INTERMEDIATE', zh: '良好', pinyin: 'Liánghǎo',
-    subtitle: 'Certificate of Completion',
-    bg: 'linear-gradient(160deg, #000d1a 0%, #001a3d 50%, #000d1a 100%)',
-    accent: '#60a5fa', accent2: '#3b82f6', border: '#2563eb',
-    glow: 'rgba(96,165,250,0.15)', stars: 3,
-  },
-  {
-    min: 40, max: 59,
-    name: 'BEGINNER', zh: '进步', pinyin: 'Jìnbù',
-    subtitle: 'Certificate of Participation',
-    bg: 'linear-gradient(160deg, #100500 0%, #2a0e00 50%, #100500 100%)',
-    accent: '#fb923c', accent2: '#f97316', border: '#ea580c',
-    glow: 'rgba(251,146,60,0.15)', stars: 2,
-  },
-  {
-    min: 0, max: 39,
-    name: 'PARTICIPANT', zh: '参与', pinyin: 'Cānyù',
-    subtitle: 'Certificate of Participation',
-    bg: 'linear-gradient(160deg, #0a0a0a 0%, #1c1c1c 50%, #0a0a0a 100%)',
-    accent: '#9ca3af', accent2: '#6b7280', border: '#374151',
-    glow: 'rgba(156,163,175,0.08)', stars: 1,
-  },
+  { min: 90, max: 100, name: 'MASTER', zh: '卓越', pinyin: 'Zhuóyuè', subtitle: 'Certificate of Excellence', bg: 'linear-gradient(160deg, #0d0800 0%, #2a1800 50%, #0d0800 100%)', accent: '#FFD700', border: '#B8860B', glow: 'rgba(255,215,0,0.18)', stars: 5 },
+  { min: 75, max: 89, name: 'ADVANCED', zh: '优秀', pinyin: 'Yōuxiù', subtitle: 'Certificate of Achievement', bg: 'linear-gradient(160deg, #001008 0%, #002a14 50%, #001008 100%)', accent: '#4ade80', border: '#16a34a', glow: 'rgba(74,222,128,0.15)', stars: 4 },
+  { min: 60, max: 74, name: 'INTERMEDIATE', zh: '良好', pinyin: 'Liánghǎo', subtitle: 'Certificate of Completion', bg: 'linear-gradient(160deg, #000d1a 0%, #001a3d 50%, #000d1a 100%)', accent: '#60a5fa', border: '#2563eb', glow: 'rgba(96,165,250,0.15)', stars: 3 },
+  { min: 40, max: 59, name: 'BEGINNER', zh: '进步', pinyin: 'Jìnbù', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #100500 0%, #2a0e00 50%, #100500 100%)', accent: '#fb923c', border: '#ea580c', glow: 'rgba(251,146,60,0.15)', stars: 2 },
+  { min: 0, max: 39, name: 'PARTICIPANT', zh: '参与', pinyin: 'Cānyù', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #0a0a0a 0%, #1c1c1c 50%, #0a0a0a 100%)', accent: '#9ca3af', border: '#374151', glow: 'rgba(156,163,175,0.08)', stars: 1 },
 ];
 
 const getTier = (score: number) => TIERS.find(t => score >= t.min && score <= t.max) || TIERS[4];
@@ -87,154 +52,73 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
     try {
       const html2canvas = (await import('html2canvas')).default;
       const canvas = await html2canvas(ref.current, {
-        scale: 3,
+        scale: 2,
         useCORS: false,
-        allowTaint: false,
-        backgroundColor: null,
+        allowTaint: true,
+        backgroundColor: '#0a0a0a',
         logging: false,
-        imageTimeout: 0,
+        imageTimeout: 15000,
       });
-      const link = document.createElement('a');
       const fmt = format === 'ig' ? 'Instagram-4x5' : 'Square-1x1';
-      link.download = `CSCA-${tier.name}-${subject}-${fmt}-${fullName.replace(/\s+/g, '-')}.png`;
-      link.href = canvas.toDataURL('image/png');
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `CSCA-${tier.name}-${subject}-${fmt}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
     } catch (err) {
       console.error('Download error:', err);
-      alert('Download gagal. Coba lagi.');
+      alert(`Download error: ${err}`);
     } finally {
       setDownloading(null);
     }
   };
 
   const handleShare = async () => {
-    const ref = previewFormat === 'ig' ? certIgRef : certSqRef;
-    if (!ref.current) return;
     try {
-      const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(ref.current, {
-        scale: 2, useCORS: false, allowTaint: false, backgroundColor: null, imageTimeout: 0,
-      });
-      canvas.toBlob(async (blob) => {
-        if (!blob) { handleDownload(previewFormat); return; }
-        const file = new File([blob], 'CSCA-Certificate.png', { type: 'image/png' });
-        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: `CSCA ${subject} - ${tier.name}`, files: [file] });
-        } else {
-          handleDownload(previewFormat);
-        }
-      });
+      await handleDownload(previewFormat);
     } catch {
-      handleDownload(previewFormat);
+      alert('Share gagal, coba Download.');
     }
   };
 
   const CertContent = ({ width, height }: { width: number; height: number }) => {
-    const pad = 48;
+    const pad = 60;
     const contentW = width - pad * 2;
+    const logoSize = 140;
 
     return (
-      <div style={{
-        width: `${width}px`, height: `${height}px`,
-        background: tier.bg,
-        position: 'relative', overflow: 'hidden',
-        fontFamily: 'Georgia, serif',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        gap: '0px',
-      }}>
-        {/* Borders */}
+      <div style={{ width: `${width}px`, height: `${height}px`, background: tier.bg, position: 'relative', overflow: 'hidden', fontFamily: 'Georgia, serif', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '14px' }}>
         <div style={{ position: 'absolute', inset: '16px', border: `2px solid ${tier.border}`, borderRadius: '8px', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', inset: '26px', border: `1px solid ${tier.accent}`, opacity: 0.2, borderRadius: '4px', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: '380px', color: tier.accent, opacity: 0.03, userSelect: 'none', lineHeight: 1 }}>{tier.zh}</div>
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '300px', background: `radial-gradient(ellipse at 50% 0%, ${tier.glow} 0%, transparent 70%)` }} />
 
-        {/* Watermark */}
-        <div style={{
-          position: 'absolute', top: '50%', left: '50%',
-          transform: 'translate(-50%, -50%)',
-          fontSize: width > 1000 ? '380px' : '300px',
-          color: tier.accent, opacity: 0.03,
-          userSelect: 'none', lineHeight: 1,
-        }}>{tier.zh}</div>
-
-        {/* Top glow */}
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: '300px',
-          background: `radial-gradient(ellipse at 50% 0%, ${tier.glow} 0%, transparent 70%)`,
-        }} />
-
-        {/* Corner ornaments */}
-        {[
-          { top: '32px', left: '32px', sx: 1, sy: 1 },
-          { top: '32px', right: '32px', sx: -1, sy: 1 },
-          { bottom: '32px', left: '32px', sx: 1, sy: -1 },
-          { bottom: '32px', right: '32px', sx: -1, sy: -1 },
-        ].map((c, i) => (
-          <svg key={i} width="40" height="40" style={{ position: 'absolute', ...c, opacity: 0.5, transform: `scale(${c.sx},${c.sy})` }}>
+        {[{top:'32px',left:'32px',sx:1,sy:1},{top:'32px',right:'32px',sx:-1,sy:1},{bottom:'32px',left:'32px',sx:1,sy:-1},{bottom:'32px',right:'32px',sx:-1,sy:-1}].map((c,i) => (
+          <svg key={i} width="40" height="40" style={{ position: 'absolute', ...c as any, opacity: 0.5, transform: `scale(${c.sx},${c.sy})` }}>
             <path d="M3 37 L3 3 L37 3" fill="none" stroke={tier.accent} strokeWidth="1.5" />
             <circle cx="10" cy="10" r="3" fill="none" stroke={tier.accent} strokeWidth="1" />
             <circle cx="10" cy="10" r="1" fill={tier.accent} />
           </svg>
         ))}
 
-        {/* CONTENT — flex column, centered, no absolute */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', width: `${contentW}px`, zIndex: 1 }}>
-
-          {/* Logo */}
-          <img src={LOGO_BASE64} style={{ width: '88px', height: '88px', borderRadius: '50%' }} alt="CSCA" />
-
-          {/* Platform */}
-          <div style={{ fontSize: '11px', letterSpacing: '5px', color: tier.accent, textTransform: 'uppercase', opacity: 0.85 }}>
-            CSCA · GATEWAY
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', width: `${contentW}px`, zIndex: 1 }}>
+          <img src={LOGO_BASE64} style={{ width: `${logoSize}px`, height: `${logoSize}px`, borderRadius: '50%' }} alt="CSCA" />
+          <div style={{ fontSize: '11px', letterSpacing: '5px', color: tier.accent, textTransform: 'uppercase', opacity: 0.85 }}>CSCA · GATEWAY</div>
+          <div style={{ background: 'rgba(0,0,0,0.4)', border: `1px solid ${tier.border}`, borderRadius: '20px', padding: '5px 20px' }}>
+            <span style={{ color: tier.accent, fontSize: '11px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>{'★ '.repeat(tier.stars).trim()}  {tier.name}</span>
           </div>
-
-          {/* Tier badge */}
-          <div style={{
-            background: 'rgba(0,0,0,0.4)', border: `1px solid ${tier.border}`,
-            borderRadius: '20px', padding: '5px 20px',
-          }}>
-            <span style={{ color: tier.accent, fontSize: '11px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>
-              {'★ '.repeat(tier.stars).trim()}  {tier.name}
-            </span>
-          </div>
-
-          {/* Subtitle */}
-          <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.55, fontStyle: 'italic' }}>
-            {tier.subtitle}
-          </div>
-
-          {/* Divider */}
+          <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.55, fontStyle: 'italic' }}>{tier.subtitle}</div>
           <div style={{ width: '100%', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`, opacity: 0.4 }} />
-
-          {/* This certifies */}
           <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.45, fontStyle: 'italic' }}>This certifies that</div>
-
-          {/* Name */}
-          <div style={{
-            fontSize: width > 1000 ? '44px' : '36px', fontWeight: 'bold',
-            color: '#ffffff', textAlign: 'center', lineHeight: 1.2,
-            letterSpacing: '1px',
-          }}>{fullName || 'Student Name'}</div>
-
-          {/* Name underline */}
+          <div style={{ fontSize: '44px', fontWeight: 'bold', color: '#ffffff', textAlign: 'center', lineHeight: 1.2, letterSpacing: '1px' }}>{fullName || 'Student Name'}</div>
           <div style={{ width: '280px', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)` }} />
-
-          {/* Has completed */}
           <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.45, fontStyle: 'italic' }}>has successfully completed the</div>
-
-          {/* Subject */}
-          <div style={{
-            fontSize: width > 1000 ? '22px' : '18px', fontWeight: 'bold',
-            color: tier.accent, textAlign: 'center', letterSpacing: '1px',
-          }}>{subject} Readiness Assessment</div>
-
-          {/* Score card */}
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '24px',
-            background: 'rgba(0,0,0,0.35)', border: `1px solid ${tier.border}`,
-            borderRadius: '12px', padding: '16px 32px',
-          }}>
+          <div style={{ fontSize: '22px', fontWeight: 'bold', color: tier.accent, textAlign: 'center', letterSpacing: '1px' }}>{subject} Readiness Assessment</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '24px', background: 'rgba(0,0,0,0.35)', border: `1px solid ${tier.border}`, borderRadius: '12px', padding: '16px 32px' }}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: width > 1000 ? '60px' : '48px', fontWeight: 'bold', color: tier.accent, lineHeight: 1, fontFamily: 'sans-serif' }}>{score}</div>
+              <div style={{ fontSize: '60px', fontWeight: 'bold', color: tier.accent, lineHeight: 1, fontFamily: 'sans-serif' }}>{score}</div>
               <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>/ 100</div>
             </div>
             <div style={{ width: '1px', height: '55px', background: tier.border, opacity: 0.4 }} />
@@ -248,20 +132,9 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
               <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>{tier.pinyin}</div>
             </div>
           </div>
-
-          {/* Divider */}
           <div style={{ width: '100%', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`, opacity: 0.4 }} />
-
-          {/* Date & ID */}
-          <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.4, fontFamily: 'sans-serif', letterSpacing: '1px', textAlign: 'center' }}>
-            {dateStr}  ·  ID: {sessionId.slice(0, 8).toUpperCase()}
-          </div>
-
-          {/* Footer */}
-          <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.25, fontFamily: 'sans-serif', letterSpacing: '3px', textAlign: 'center' }}>
-            CSCAGATEWAY.COM  ·  清华大学  北京大学  C9联盟高校
-          </div>
-
+          <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.4, fontFamily: 'sans-serif', letterSpacing: '1px', textAlign: 'center' }}>{dateStr}  ·  ID: {sessionId.slice(0, 8).toUpperCase()}</div>
+          <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.25, fontFamily: 'sans-serif', letterSpacing: '3px', textAlign: 'center' }}>CSCAGATEWAY.COM  ·  清华大学  北京大学  C9联盟高校</div>
         </div>
       </div>
     );
@@ -275,22 +148,12 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
       <div className="flex items-center justify-between mb-5">
         <h3 className="font-bold text-[#212121] text-xl">🎓 Your Certificate</h3>
-        <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: tier.border, color: tier.accent }}>
-          {tier.zh} {tier.name}
-        </span>
+        <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: tier.border, color: tier.accent }}>{tier.zh} {tier.name}</span>
       </div>
-
       <div className="flex gap-2 mb-5 justify-center">
-        <button onClick={() => setPreviewFormat('ig')}
-          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'ig' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
-          📱 Instagram 4:5
-        </button>
-        <button onClick={() => setPreviewFormat('square')}
-          className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'square' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
-          ⬜ Square 1:1
-        </button>
+        <button onClick={() => setPreviewFormat('ig')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'ig' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>📱 Instagram 4:5</button>
+        <button onClick={() => setPreviewFormat('square')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'square' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>⬜ Square 1:1</button>
       </div>
-
       <div className="flex justify-center mb-5 overflow-hidden">
         <div style={{ display: previewFormat === 'ig' ? 'block' : 'none' }}>
           <div style={{ transform: `scale(${previewScale})`, transformOrigin: 'top center', marginBottom: `${-(igH * (1 - previewScale))}px` }}>
@@ -303,28 +166,16 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
           </div>
         </div>
       </div>
-
       <div className="flex flex-wrap gap-3 justify-center mt-4">
-        <button onClick={() => handleDownload('ig')} disabled={downloading === 'ig'}
-          className="px-5 py-3 bg-gradient-to-r from-[#C62828] to-[#E53935] text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 text-sm">
+        <button onClick={() => handleDownload('ig')} disabled={downloading === 'ig'} className="px-5 py-3 bg-gradient-to-r from-[#C62828] to-[#E53935] text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 text-sm">
           {downloading === 'ig' ? '⏳ Generating...' : '📱 Download Instagram'}
         </button>
-        <button onClick={() => handleDownload('square')} disabled={downloading === 'square'}
-          className="px-5 py-3 bg-[#374151] text-white rounded-xl font-semibold hover:bg-[#1f2937] transition-all disabled:opacity-50 text-sm">
+        <button onClick={() => handleDownload('square')} disabled={downloading === 'square'} className="px-5 py-3 bg-[#374151] text-white rounded-xl font-semibold hover:bg-[#1f2937] transition-all disabled:opacity-50 text-sm">
           {downloading === 'square' ? '⏳ Generating...' : '⬜ Download Square'}
         </button>
-        <button onClick={handleShare}
-          className="px-5 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all text-sm">
-          📤 Share
-        </button>
-        <button onClick={() => {
-          const text = `I scored ${score}/100 on CSCA ${subject} and achieved ${tier.name} (${tier.zh})! 🎓 Practice at https://cscagateway.com`;
-          window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-        }} className="px-5 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-all text-sm">
-          📱 WhatsApp
-        </button>
+        <button onClick={handleShare} className="px-5 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all text-sm">📤 Share</button>
+        <button onClick={() => { const text = `I scored ${score}/100 on CSCA ${subject} and achieved ${tier.name} (${tier.zh})! 🎓 Practice at https://cscagateway.com`; window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank'); }} className="px-5 py-3 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600 transition-all text-sm">📱 WhatsApp</button>
       </div>
-
       <p className="text-xs text-gray-400 text-center mt-3">Certificate ID: {sessionId.slice(0, 8).toUpperCase()}</p>
     </div>
   );
