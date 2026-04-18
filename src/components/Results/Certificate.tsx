@@ -154,13 +154,13 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
         <button onClick={() => setPreviewFormat('ig')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'ig' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>📱 Instagram 4:5</button>
         <button onClick={() => setPreviewFormat('square')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'square' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>⬜ Square 1:1</button>
       </div>
-      <div className="flex justify-center mb-5 overflow-hidden">
-        <div style={{ display: previewFormat === 'ig' ? 'block' : 'none' }}>
+      <div className="flex justify-center mb-5 overflow-hidden" style={{ position: 'relative' }}>
+        <div style={{ visibility: previewFormat === 'ig' ? 'visible' : 'hidden', position: previewFormat === 'ig' ? 'relative' : 'absolute', top: 0, left: 0 }}>
           <div style={{ transform: `scale(${previewScale})`, transformOrigin: 'top center', marginBottom: `${-(igH * (1 - previewScale))}px` }}>
             <div ref={certIgRef}><CertContent width={igW} height={igH} /></div>
           </div>
         </div>
-        <div style={{ display: previewFormat === 'square' ? 'block' : 'none' }}>
+        <div style={{ visibility: previewFormat === 'square' ? 'visible' : 'hidden', position: previewFormat === 'square' ? 'relative' : 'absolute', top: 0, left: 0 }}>
           <div style={{ transform: `scale(${previewScale})`, transformOrigin: 'top center', marginBottom: `${-(sqH * (1 - previewScale))}px` }}>
             <div ref={certSqRef}><CertContent width={sqW} height={sqH} /></div>
           </div>
