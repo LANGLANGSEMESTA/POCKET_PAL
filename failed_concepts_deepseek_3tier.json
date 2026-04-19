@@ -1,0 +1,142 @@
+[
+  {
+    "concept_key": "Chemistry|Basic Chemical Concepts and Calculations|limiting reagent identification|Basic",
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "concept": "limiting reagent identification",
+    "tier": "Basic",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-16T13:31:55.952853Z"
+  },
+  {
+    "concept_key": "Chemistry|Basic Chemical Concepts and Calculations|molecular formula from empirical|Basic",
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "concept": "molecular formula from empirical",
+    "tier": "Basic",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-16T13:56:52.175082Z"
+  },
+  {
+    "concept_key": "Chemistry|Basic Chemical Concepts and Calculations|molecular formula from empirical|Medium",
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "concept": "molecular formula from empirical",
+    "tier": "Medium",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-16T13:59:53.760530Z"
+  },
+  {
+    "concept_key": "Chemistry|Basic Chemical Concepts and Calculations|molecular formula from empirical|Basic",
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "concept": "molecular formula from empirical",
+    "tier": "Basic",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T00:56:49.267512Z"
+  },
+  {
+    "concept_key": "Chemistry|Basic Chemical Concepts and Calculations|molecular formula from empirical|Medium",
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "concept": "molecular formula from empirical",
+    "tier": "Medium",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T00:59:10.724172Z"
+  },
+  {
+    "concept_key": "Mathematics|Functions|domain and range of rational functions|Basic",
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "concept": "domain and range of rational functions",
+    "tier": "Basic",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T02:04:36.737850Z"
+  },
+  {
+    "concept_key": "Mathematics|Functions|domain and range of rational functions|Hard",
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "concept": "domain and range of rational functions",
+    "tier": "Hard",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T02:11:16.795493Z"
+  },
+  {
+    "concept_key": "Chemistry|Basic Chemical Concepts and Calculations|molecular formula from empirical|Basic",
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "concept": "molecular formula from empirical",
+    "tier": "Basic",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T04:07:48.534397Z"
+  },
+  {
+    "concept_key": "Chemistry|Basic Chemical Concepts and Calculations|molecular formula from empirical|Medium",
+    "subject": "Chemistry",
+    "topic": "Basic Chemical Concepts and Calculations",
+    "concept": "molecular formula from empirical",
+    "tier": "Medium",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T04:10:20.030436Z"
+  },
+  {
+    "concept_key": "Mathematics|Functions|domain and range of rational functions|Basic",
+    "subject": "Mathematics",
+    "topic": "Functions",
+    "concept": "domain and range of rational functions",
+    "tier": "Basic",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T04:12:29.423008Z"
+  },
+  {
+    "concept_key": "Mathematics|Geometry and Algebra|hyperbola asymptotes|Medium",
+    "subject": "Mathematics",
+    "topic": "Geometry and Algebra",
+    "concept": "hyperbola asymptotes",
+    "tier": "Medium",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T05:10:35.295512Z"
+  },
+  {
+    "concept_key": "Mathematics|Sets and Inequalities|absolute value inequalities|Hard",
+    "subject": "Mathematics",
+    "topic": "Sets and Inequalities",
+    "concept": "absolute value inequalities",
+    "tier": "Hard",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T07:51:18.010548Z"
+  },
+  {
+    "concept_key": "Mathematics|Sets and Inequalities|logarithmic inequalities|Basic",
+    "subject": "Mathematics",
+    "topic": "Sets and Inequalities",
+    "concept": "logarithmic inequalities",
+    "tier": "Basic",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T08:07:02.863990Z"
+  },
+  {
+    "concept_key": "Mathematics|Sets and Inequalities|logarithmic inequalities|Medium",
+    "subject": "Mathematics",
+    "topic": "Sets and Inequalities",
+    "concept": "logarithmic inequalities",
+    "tier": "Medium",
+    "reason": "Failed after max retries",
+    "retries": 2,
+    "timestamp": "2026-04-17T08:09:06.059054Z"
+  }
+]

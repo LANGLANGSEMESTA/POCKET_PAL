@@ -1,9 +1,9 @@
-﻿import { PricingSection } from '../Pricing/PricingSection';
+import { PricingSection } from '../Pricing/PricingSection';
 import { MockExamSection } from '../MockExam/MockExamSection';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, ChevronRight, User, Shield, X, DollarSign } from 'lucide-react';
+import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, ChevronRight, User, Shield, X, DollarSign, Languages } from 'lucide-react';
 
 interface Subscription {
   id: string;
@@ -39,15 +39,16 @@ interface DashboardProps {
   onGlossary?: () => void;
   onUpgrade?: () => void;
   onAffiliate?: () => void;
+  onHskSimulator?: (level: 'HSK1' | 'HSK2') => void;
+  onTranslation?: () => void;
 }
 
 const SUBJECTS = [
-  { key: 'Mathematics', label: 'Mathematics', labelZh: 'æ•°å­¦', icon: Calculator, color: 'from-blue-500 to-blue-600', border: 'border-blue-200' },
-  { key: 'Chemistry', label: 'Chemistry', labelZh: 'åŒ–å­¦', icon: FlaskConical, color: 'from-green-500 to-green-600', border: 'border-green-200' },
-  { key: 'Physics', label: 'Physics', labelZh: 'ç‰©ç†', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
+  { key: 'Mathematics', label: 'Mathematics', labelZh: '数学', icon: Calculator, color: 'from-blue-500 to-blue-600', border: 'border-blue-200' },
+  { key: 'Chemistry', label: 'Chemistry', labelZh: '化学', icon: FlaskConical, color: 'from-green-500 to-green-600', border: 'border-green-200' },
+  { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
 ];
 
-// PERBAIKAN: UpgradeModal sekarang menggunakan PricingSection agar integrasi Midtrans berjalan
 function UpgradeModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
@@ -63,11 +64,8 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         </div>
-
         <div className="p-6">
-          {/* Memanggil PricingSection yang baru untuk handle pembayaran via Midtrans */}
           <PricingSection onPaymentSuccess={onClose} />
-
           <div className="mt-8 bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
             <p className="font-semibold text-amber-800 mb-2">Need help? Contact us:</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -87,7 +85,7 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onAffiliate }: DashboardProps) {
+export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onAffiliate, onHskSimulator, onTranslation }: DashboardProps) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
@@ -145,7 +143,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
     return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
   };
 
- const getLanguageBadge = () => {
+  const getLanguageBadge = () => {
     if (!subscription) return null;
     const mode = subscription.language_mode;
     if (mode === 'CN') return { label: 'Mandarin (CN)', flag: 'cn', color: 'bg-red-100 text-red-700' };
@@ -208,32 +206,32 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <User className="w-4 h-4" />
-              <span>{profile?.full_name || user?.email}</span>
+              <span className="hidden sm:inline">{profile?.full_name || user?.email}</span>
             </div>
             {onGlossary && (
               <button onClick={onGlossary} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-[#C62828] hover:bg-red-50 rounded-lg transition-all">
-                <BookOpen className="w-4 h-4" /><span>Glossary</span>
+                <BookOpen className="w-4 h-4" /><span className="hidden sm:inline">Glossary</span>
               </button>
             )}
             {onAffiliate && (
               <button onClick={onAffiliate} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-[#D4AF37] hover:bg-yellow-50 rounded-lg transition-all">
-                <DollarSign className="w-4 h-4" /><span>Affiliate</span>
+                <DollarSign className="w-4 h-4" /><span className="hidden sm:inline">Affiliate</span>
               </button>
             )}
-            {profile?.role === 'admin' && onAdminPanel && (
+            {isAdmin && onAdminPanel && (
               <button onClick={onAdminPanel} className="flex items-center gap-1 px-3 py-2 text-sm text-white bg-[#C62828] rounded-lg hover:bg-[#A61F1F] transition-all">
-                <Shield className="w-4 h-4" /><span>Admin Panel</span>
+                <Shield className="w-4 h-4" /><span>Admin</span>
               </button>
             )}
             <button onClick={onLogout} className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all">
-              <LogOut className="w-4 h-4" /><span>Logout</span>
+              <LogOut className="w-4 h-4" /><span className="hidden sm:inline">Logout</span>
             </button>
           </div>
         </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Subscription / Free Trial Status */}
+        {/* Subscription Status */}
         {subscription ? (
           <div className="bg-white rounded-2xl border-2 border-[#D4AF37]/30 p-6 mb-6 shadow-sm">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -242,11 +240,11 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                   <CheckCircle className="w-5 h-5 text-green-600" />
                   <span className="font-bold text-green-700">Active Subscription</span>
                   {langBadge && (
-  <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${langBadge.color}`}>
-    {langBadge.flag && <img src={`https://flagcdn.com/16x12/${langBadge.flag}.png`} alt="" className="rounded-sm" />}
-    {langBadge.label}
-  </span>
-)}
+                    <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${langBadge.color}`}>
+                      {langBadge.flag && <img src={`https://flagcdn.com/16x12/${langBadge.flag}.png`} alt="" className="rounded-sm" />}
+                      {langBadge.label}
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
                   {subscription.sessions_remaining !== null && (
@@ -275,7 +273,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
           <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border-2 border-green-200 p-6 mb-6">
             <div className="flex items-center gap-2">
               <Shield className="w-5 h-5 text-green-600" />
-              <span className="font-bold text-green-700">Admin Access â€” Unlimited</span>
+              <span className="font-bold text-green-700">Admin Access — Unlimited</span>
             </div>
             <p className="text-sm text-green-600 mt-1">Full access to all subjects and questions.</p>
           </div>
@@ -290,7 +288,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                 <p className="text-sm text-amber-700">
                   {freeRemaining > 0
                     ? `${freeRemaining} free questions remaining`
-                    : 'Free questions used up â€” upgrade to continue'}
+                    : 'Free questions used up — upgrade to continue'}
                 </p>
               </div>
               <div className="text-right">
@@ -302,13 +300,13 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
               <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                 <div className="flex-1 p-3 bg-white rounded-xl border border-amber-200">
                   <p className="text-sm text-gray-700 font-medium">Contact admin to upgrade:</p>
-                  <p className="text-sm text-gray-600">ðŸ“± WhatsApp: +62 811 8555 415 | Telegram: @cscagateway</p>
+                  <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 8555 415 | Telegram: @cscagateway</p>
                 </div>
                 <button
                   onClick={() => setShowUpgradeModal(true)}
                   className="px-6 py-3 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white rounded-xl font-semibold hover:opacity-90 shadow-md flex items-center gap-2 whitespace-nowrap"
                 >
-                  â­ View Packages
+                  ⭐ View Packages
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -316,11 +314,114 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
           </div>
         )}
 
-        {/* Subject Cards */}
+        {/* ── HSK / TOCFL Simulator Section ── */}
+        {onHskSimulator && (
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-[#212121] mb-4 flex items-center gap-2">
+              <Languages className="w-6 h-6 text-[#C62828]" />
+              HSK 3.0 Simulator
+              <span className="ml-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded-full">FREE</span>
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* HSK L1 */}
+              <div className="bg-white rounded-2xl border-2 border-red-100 shadow-sm overflow-hidden hover:shadow-lg hover:border-red-300 transition-all duration-300">
+                <div className="bg-gradient-to-r from-[#C62828] to-[#E53935] p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-white font-black text-xl">HSK Level 1</div>
+                      <div className="text-red-200 text-sm mt-1">Listening + Reading</div>
+                    </div>
+                    <div className="text-4xl">🇨🇳</div>
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    <span className="px-2 py-1 bg-red-50 text-red-700 text-xs rounded-full font-semibold">~300 vocab</span>
+                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">8 question types</span>
+                    <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">✓ Free Access</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mb-4">Basic vocabulary, everyday objects and situations. Official CTI format with audio.</p>
+                  <button
+                    onClick={() => onHskSimulator('HSK1')}
+                    className="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#C62828] to-[#E53935] hover:opacity-90 transition-all flex items-center justify-center gap-2"
+                  >
+                    Start HSK 1 <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* HSK L2 */}
+              <div className="bg-white rounded-2xl border-2 border-blue-100 shadow-sm overflow-hidden hover:shadow-lg hover:border-blue-300 transition-all duration-300">
+                <div className="bg-gradient-to-r from-[#1565C0] to-[#1976D2] p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-white font-black text-xl">HSK Level 2</div>
+                      <div className="text-blue-200 text-sm mt-1">Listening + Reading + Writing</div>
+                    </div>
+                    <div className="text-4xl">🇨🇳</div>
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full font-semibold">~500 vocab</span>
+                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">9 question types</span>
+                    <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">✓ Free Access</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mb-4">Elementary communication including writing. Includes character writing practice.</p>
+                  <button
+                    onClick={() => onHskSimulator('HSK2')}
+                    className="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#1565C0] to-[#1976D2] hover:opacity-90 transition-all flex items-center justify-center gap-2"
+                  >
+                    Start HSK 2 <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Translation Service Section ── */}
+        {onTranslation && (
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-[#212121] mb-4 flex items-center gap-2">
+              <span>📄</span>
+              Jasa Terjemahan Dokumen Tersumpah
+              <span className="ml-2 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">NEW</span>
+            </h2>
+            <div className="bg-white rounded-2xl border-2 border-blue-100 shadow-sm overflow-hidden hover:shadow-lg hover:border-blue-300 transition-all duration-300">
+              <div className="bg-gradient-to-r from-[#1565C0] to-[#1976D2] p-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-white font-black text-xl">Terjemahan Dokumen</div>
+                    <div className="text-blue-200 text-sm mt-1">Ijazah · Transkrip · Akte · Raport · dll</div>
+                  </div>
+                  <div className="text-4xl">📋</div>
+                </div>
+              </div>
+              <div className="p-4">
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full font-semibold">→ 🇨🇳 Mandarin</span>
+                  <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full font-semibold">→ 🌍 English</span>
+                  <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">Rp 150.000/halaman</span>
+                  <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">✓ Tersumpah</span>
+                </div>
+                <p className="text-xs text-gray-500 mb-4">Upload dokumen untuk kuliah di China atau Taiwan. Sistem otomatis menghitung halaman. Hasil PDF dalam 3-5 hari kerja.</p>
+                <button
+                  onClick={onTranslation}
+                  className="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#1565C0] to-[#1976D2] hover:opacity-90 transition-all flex items-center justify-center gap-2"
+                >
+                  Order Terjemahan <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Live Mock Exam */}
         <MockExamSection compact={true} />
 
-        <h2 className="text-2xl font-bold text-[#212121] mb-4">Choose Subject</h2>
+        {/* CSCA Subject Cards */}
+        <h2 className="text-2xl font-bold text-[#212121] mb-4">CSCA Exam Practice</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {SUBJECTS.map((subject) => {
             const Icon = subject.icon;
@@ -350,7 +451,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                     {subscription && (
                       <div className="text-center">
                         <div className="text-2xl font-bold text-[#C62828]">
-                          {subscription.sessions_remaining >= 9999 ? 'âˆž' : subscription.sessions_remaining}
+                          {subscription.sessions_remaining >= 9999 ? '∞' : subscription.sessions_remaining}
                         </div>
                         <div className="text-xs text-gray-500">Left</div>
                       </div>
@@ -361,7 +462,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                       onClick={() => setShowUpgradeModal(true)}
                       className="w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white hover:opacity-90 shadow-md transition-all"
                     >
-                      <span>â­ Upgrade to Access</span>
+                      <span>⭐ Upgrade to Access</span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   ) : (
@@ -431,4 +532,3 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
     </div>
   );
 }
-

@@ -2,11 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+*, *::before, *::after {
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'SimHei', 'STHeiti', sans-serif;
 }
+
+body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'SimHei', 'STHeiti', sans-serif;
+}
+
 :root {
-  /* CSCA China Warm Palette */
   --color-primary: #C62828;
   --color-secondary: #8D6E63;
   --color-accent: #D4AF37;

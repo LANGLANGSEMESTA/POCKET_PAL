@@ -1,0 +1,401 @@
+id,set,no,type,skill,audio_script,question_text_zh,shown_word_zh,pinyin,shown_word_en,shown_word_emoji,options,correct_answer,explanation_en
+844d40df-da74-4615-84fa-145ade9210ef,1,1,L1_P1,listening,早饭很好,听录音，判断图片是否正确。,晚上,wǎnshang,evening,🌙,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 早饭, but the image shows 晚上."
+eb455669-6e17-4686-8a8e-c76a379a503c,1,2,L1_P1,listening,我爱睡觉,听录音，判断图片是否正确。,睡觉,shuìjiào,sleep,😴,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (睡觉).
+aa5c896a-c3aa-4bc2-817f-47b163a76d4a,1,3,L1_P1,listening,爸爸吃饺子,听录音，判断图片是否正确。,饺子,jiǎozi,dumpling,🥟,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (饺子).
+66f8266c-6df8-4a47-86cf-1c4f08c40fd3,1,4,L1_P1,listening,下班很好,听录音，判断图片是否正确。,下班,xiàbān,finish work,🏠,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (下班).
+d6630d63-0702-4440-8053-b6e23b6def64,1,5,L1_P1,listening,这是菜,听录音，判断图片是否正确。,一,yī,one,1️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 菜, but the image shows 一."
+e27ed5c4-47dd-4f62-8414-0cc1d449d4a4,1,6,L1_P2,listening,一很好,听录音，选出对应的图片。,一,yī,one,1️⃣,"[""A. 🥤"", ""B. 1️⃣"", ""C. 💬""]",B,"The audio says '一很好', so the correct image is 一 (1️⃣)."
+1ede1dfb-ed45-49ee-b36e-17de9e62b88e,1,7,L1_P2,listening,床很好,听录音，选出对应的图片。,床,chuáng,bed,🛏️,"[""A. 🧑‍🎓"", ""B. 🐱"", ""C. 🛏️""]",C,"The audio says '我爱床', so the correct image is 床 (🛏️)."
+f67883df-4307-4e50-83cc-98bebefacab9,1,8,L1_P2,listening,我爱电话,听录音，选出对应的图片。,电话,diànhuà,telephone,📞,"[""A. 🥛"", ""B. 🚕"", ""C. 📞""]",C,"The audio says '我爱电话', so the correct image is 电话 (📞)."
+14e51bf4-1907-4e3d-84ca-9ec055742f81,1,9,L1_P2,listening,这是飞机,听录音，选出对应的图片。,飞机,fēijī,airplane,✈️,"[""A. ✈️"", ""B. 👱‍♂️"", ""C. 🥛""]",A,"The audio says '飞机很好', so the correct image is 飞机 (✈️)."
+90926bbf-aaf1-4dc5-b0f9-67c923395261,1,10,L1_P2,listening,五很好,听录音，选出对应的图片。,五,wǔ,five,5️⃣,"[""A. 5️⃣"", ""B. 🍽️"", ""C. 📚""]",A,"The audio says '我爱五', so the correct image is 五 (5️⃣)."
+72b12707-07c3-457b-ad09-f0241cb5c73f,1,11,L1_P3,listening,男：这是看吗？ 女：是，这是看。,听对话，选出对应的图片。,看,kàn,see,👀,"[""A. 👂"", ""B. 👀"", ""C. 🌤️""]",B,The dialog is about 看.
+00e39be9-bc16-4dfb-9499-8b8b26cab7de,1,12,L1_P3,listening,男：这是商店吗？ 女：是，这是商店。,听对话，选出对应的图片。,商店,shāngdiàn,shop,🏪,"[""A. 📺"", ""B. 🥚"", ""C. 🏪""]",C,The dialog is about 商店.
+a9813c05-cffd-4b7a-9e9f-7ef4e54d67f1,1,13,L1_P3,listening,男：这是上班吗？ 女：是，这是上班。,听对话，选出对应的图片。,上班,shàngbān,go to work,💼,"[""A. 🎓"", ""B. 💼"", ""C. 🌧️""]",B,The dialog is about 上班.
+db912a62-03cf-4464-b2d7-f015b264d603,1,14,L1_P3,listening,男：你有鸡蛋吗？ 女：有，我有鸡蛋。,听对话，选出对应的图片。,鸡蛋,jīdàn,egg,🥚,"[""A. 🥛"", ""B. 🥚"", ""C. 🍵""]",B,The dialog is about 鸡蛋.
+6cccd943-3d8d-4c57-942d-aa3bf8a03ee4,1,15,L1_P3,listening,男：你有上课吗？ 女：有，我有上课。,听对话，选出对应的图片。,上课,shàngkè,attend class,📚,"[""A. 🎓"", ""B. 🐶"", ""C. 📚""]",C,The dialog is about 上课.
+07df6a0b-116f-43ef-b88a-e62b9846ac09,1,16,L1_P4,listening,爸爸在钱工作。他在哪儿工作？,听录音，回答问题。,钱,qián,money,💰,"[""A. 钱"", ""B. 商店"", ""C. 图书馆""]",A. 钱,The audio says father works at 钱.
+bfb6e06d-3e8f-42ca-be5d-873e720e5432,1,17,L1_P4,listening,爸爸在汽车工作。他在哪儿工作？,听录音，回答问题。,汽车,qìchē,car,🚗,"[""A. 超市"", ""B. 汽车"", ""C. 家""]",B. 汽车,The audio says father works at 汽车.
+4673ba86-eef5-412c-b3af-440a3cf277f3,1,18,L1_P4,listening,爸爸在听工作。他在哪儿工作？,听录音，回答问题。,听,tīng,listen,👂,"[""A. 听"", ""B. 大学"", ""C. 图书馆""]",A. 听,The audio says father works at 听.
+90f53464-85e1-4d0c-bdb8-5923e2481265,1,19,L1_P4,listening,爸爸在医生工作。他在哪儿工作？,听录音，回答问题。,医生,yīshēng,doctor,👨‍⚕️,"[""A. 图书馆"", ""B. 超市"", ""C. 医生""]",C. 医生,The audio says father works at 医生.
+eaffc030-8b34-4904-8d9a-9a07ed5746bc,1,20,L1_P4,listening,爸爸在雨工作。他在哪儿工作？,听录音，回答问题。,雨,yǔ,rain,🌧️,"[""A. 超市"", ""B. 雨"", ""C. 医院""]",B. 雨,The audio says father works at 雨.
+3c7dc48e-a83f-4284-a330-995a153f5722,1,21,L1_R1,reading,,图片和词语是否匹配？,上班,shàngbān,go to work,💼,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 上班, but the word is 卖."
+2c7e3e51-c714-4e27-97aa-de1299f7564a,1,22,L1_R1,reading,,图片和词语是否匹配？,书店,shūdiàn,bookstore,📚,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 书店.
+6ff66e66-4bf7-4683-ab2e-77323d0c2cdd,1,23,L1_R1,reading,,图片和词语是否匹配？,水果,shuǐguǒ,fruit,🍎,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 水果.
+58bd3b94-eb2f-481e-b797-ea0b292cff71,1,24,L1_R1,reading,,图片和词语是否匹配？,中午,zhōngwǔ,noon,☀️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 中午, but the word is 晚上."
+bef0ebcc-5248-4299-b6d0-d3d391dda819,1,25,L1_R1,reading,,图片和词语是否匹配？,医院,yīyuàn,hospital,🏥,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 医院.
+f38e8700-c474-43a7-be14-5a8215ef5876,1,26,L1_R2,reading,,这是昨天。,昨天,zuótiān,yesterday,🗓️,"[""A. 🗓️"", ""B. 🐱"", ""C. 🛍️""]",A,"The sentence says '这是昨天。', so the correct image is 昨天."
+c7c82964-e150-4679-ab8a-31e20eacff57,1,27,L1_R2,reading,,我喜欢火车。,火车,huǒchē,train,🚂,"[""A. 👂"", ""B. 2️⃣"", ""C. 🚂""]",C,"The sentence says '我喜欢火车。', so the correct image is 火车."
+5c56bf5a-8f88-475d-a97e-161e2445c088,1,28,L1_R2,reading,,这是学生。,学生,xuéshēng,student,🧑‍🎓,"[""A. 🧑‍🎓"", ""B. 🍽️"", ""C. 🏥""]",A,"The sentence says '这是学生。', so the correct image is 学生."
+cdf76e37-a890-40be-a9da-ca186d9de397,1,29,L1_R2,reading,,这是吃。,吃,chī,eat,🍴,"[""A. 💬"", ""B. 6️⃣"", ""C. 🍴""]",C,"The sentence says '这是吃。', so the correct image is 吃."
+fce2db04-3772-43d7-955d-427fca4d5f5b,1,30,L1_R2,reading,,这是姐姐。,姐姐,jiějie,older sister,👱‍♀️,"[""A. 🌙"", ""B. 👨‍🍳"", ""C. 👱‍♀️""]",C,"The sentence says '这是姐姐。', so the correct image is 姐姐."
+7e3839a1-f622-4c17-a283-915252af5829,1,31,L1_R3,reading,,我喜欢吃______。,说,shuō,speak,💬,"[""A. 钱 (qián)"", ""B. 明天 (míngtiān)"", ""C. 昨天 (zuótiān)"", ""D. 饺子 (jiǎozi)"", ""E. 苹果 (píngguǒ)"", ""F. 说 (shuō)""]",F. 说 (shuō),The sentence needs the word 说.
+896ee57a-f840-4add-82a6-9bf47707a311,1,32,L1_R3,reading,,我喜欢吃______。,四,sì,four,4️⃣,"[""A. 开车 (kāichē)"", ""B. 医生 (yīshēng)"", ""C. 去 (qù)"", ""D. 四 (sì)"", ""E. 下雨 (xiàyǔ)"", ""F. 电话 (diànhuà)""]",D. 四 (sì),The sentence needs the word 四.
+6117197f-e877-44de-bb06-70386162b6e5,1,33,L1_R3,reading,,这是______。,出租车,chūzūchē,taxi,🚕,"[""A. 九 (jiǔ)"", ""B. 苹果 (píngguǒ)"", ""C. 妈妈 (māma)"", ""D. 起床 (qǐchuáng)"", ""E. 爸爸 (bàba)"", ""F. 出租车 (chūzūchē)""]",F. 出租车 (chūzūchē),The sentence needs the word 出租车.
+f0d19312-61ae-4126-b765-7c84f776819e,1,34,L1_R3,reading,,我喜欢吃______。,手机,shǒujī,mobile phone,📱,"[""A. 床 (chuáng)"", ""B. 手机 (shǒujī)"", ""C. 晚饭 (wǎnfàn)"", ""D. 爸爸 (bàba)"", ""E. 雪 (xuě)"", ""F. 七 (qī)""]",B. 手机 (shǒujī),The sentence needs the word 手机.
+4a3fc636-2246-46d2-88a4-fe24e8de7a7f,1,35,L1_R3,reading,,这是______。,桌子,zhuōzi,table,🪑,"[""A. 五 (wǔ)"", ""B. 上学 (shàngxué)"", ""C. 喝 (hē)"", ""D. 桌子 (zhuōzi)"", ""E. 去 (qù)"", ""F. 八 (bā)""]",D. 桌子 (zhuōzi),The sentence needs the word 桌子.
+cd026b34-8e98-42e0-bf47-a54532694619,1,36,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,午饭,wǔfàn,lunch,🍱,"[""A. 衣服"", ""B. 七"", ""C. 午饭""]",C. 午饭,The dialog needs the word 午饭.
+50dfa77a-e354-4240-9f52-ff4afef4c3f5,1,37,L1_R4,reading,,A: 这是什么？ B: 这是______。,做饭,zuòfàn,cook,👨‍🍳,"[""A. 超市"", ""B. 做饭"", ""C. 睡觉""]",B. 做饭,The dialog needs the word 做饭.
+2bed29d2-f6e7-4b4f-b487-2f8cda0bf70e,1,38,L1_R4,reading,,A: 这是什么？ B: 这是______。,家,jiā,home,🏠,"[""A. 家"", ""B. 昨天"", ""C. 妈妈""]",A. 家,The dialog needs the word 家.
+65520c00-8f8b-40e2-8f9a-7b428376f16a,1,39,L1_R4,reading,,A: 这是什么？ B: 这是______。,看病,kànbìng,see doctor,🏥,"[""A. 看病"", ""B. 狗"", ""C. 妈妈""]",A. 看病,The dialog needs the word 看病.
+b9e7d89e-1b89-44b2-9a63-2b79abef4aa4,1,40,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,鱼,yú,fish,🐟,"[""A. 鱼"", ""B. 八"", ""C. 一""]",A. 鱼,The dialog needs the word 鱼.
+7a54eb2b-1c09-475e-9545-59af5f832eee,2,41,L1_P1,listening,他喝水,听录音，判断图片是否正确。,饭店,fàndiàn,restaurant,🍽️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 水, but the image shows 饭店."
+2b6e9991-23a1-451a-bdad-1393f7692f83,2,42,L1_P1,listening,我去超市,听录音，判断图片是否正确。,超市,chāoshì,supermarket,🛒,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (超市).
+7dd81dc5-b4fd-458e-91d0-4928a8772a6e,2,43,L1_P1,listening,我爱雪,听录音，判断图片是否正确。,书店,shūdiàn,bookstore,📚,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 雪, but the image shows 书店."
+debe1044-a5ce-4ced-9211-6b6cef49cc1d,2,44,L1_P1,listening,我爱生病,听录音，判断图片是否正确。,妹妹,mèimei,younger sister,👧,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 生病, but the image shows 妹妹."
+42de9d3c-94ed-480b-b9aa-7344f12f656e,2,45,L1_P1,listening,我吃,听录音，判断图片是否正确。,吃,chī,eat,🍴,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (吃).
+6e9d2a96-bd68-453c-b77f-fef98917aaa8,2,46,L1_P2,listening,这是妹妹,听录音，选出对应的图片。,妹妹,mèimei,younger sister,👧,"[""A. 👱‍♀️"", ""B. 👧"", ""C. 6️⃣""]",B,"The audio says '我爱妹妹', so the correct image is 妹妹 (👧)."
+11aa5c66-942d-4724-ad7a-8a1b5fec63a7,2,47,L1_P2,listening,这是昨天,听录音，选出对应的图片。,昨天,zuótiān,yesterday,🗓️,"[""A. 🥛"", ""B. 👱‍♂️"", ""C. 🗓️""]",C,"The audio says '昨天很好', so the correct image is 昨天 (🗓️)."
+68e16cbb-067b-4f7c-9aa7-a60cb8d27c4b,2,48,L1_P2,listening,我爱火车,听录音，选出对应的图片。,火车,huǒchē,train,🚂,"[""A. 🚂"", ""B. 3️⃣"", ""C. 🏠""]",A,"The audio says '我爱火车', so the correct image is 火车 (🚂)."
+5faadfb9-00d3-4d84-ab48-6af920a3d054,2,49,L1_P2,listening,八很好,听录音，选出对应的图片。,八,bā,eight,8️⃣,"[""A. 🛒"", ""B. ✈️"", ""C. 8️⃣""]",C,"The audio says '八很好', so the correct image is 八 (8️⃣)."
+19523682-4fa6-4cb7-85d2-705b6d49acaf,2,50,L1_P2,listening,九很好,听录音，选出对应的图片。,九,jiǔ,nine,9️⃣,"[""A. ❄️"", ""B. 🌇"", ""C. 9️⃣""]",C,"The audio says '九很好', so the correct image is 九 (9️⃣)."
+b3a3cc7b-65f9-447c-85ee-676817264227,2,51,L1_P3,listening,男：你有医生吗？ 女：有，我有医生。,听对话，选出对应的图片。,医生,yīshēng,doctor,👨‍⚕️,"[""A. 👩‍🏫"", ""B. 🥤"", ""C. 👨‍⚕️""]",C,The dialog is about 医生.
+b9800276-b7c6-4752-9c8b-8c9c7d686e60,2,52,L1_P3,listening,男：你有起床吗？ 女：有，我有起床。,听对话，选出对应的图片。,起床,qǐchuáng,get up,🛏️,"[""A. 🚂"", ""B. 🛏️"", ""C. ☀️""]",B,The dialog is about 起床.
+2fd185bd-2b07-45c5-aa1b-23a0902fa64e,2,53,L1_P3,listening,男：这是电脑吗？ 女：是，这是电脑。,听对话，选出对应的图片。,电脑,diànnǎo,computer,💻,"[""A. 💻"", ""B. 🛏️"", ""C. 😴""]",A,The dialog is about 电脑.
+3d15af79-b4bf-4fb3-bf62-b3412823d871,2,54,L1_P3,listening,男：这是饭店吗？ 女：是，这是饭店。,听对话，选出对应的图片。,饭店,fàndiàn,restaurant,🍽️,"[""A. 🤒"", ""B. 🍽️"", ""C. 💻""]",B,The dialog is about 饭店.
+4720d4f8-368c-4318-a872-6ca832c5ecb2,2,55,L1_P3,listening,男：这是七吗？ 女：是，这是七。,听对话，选出对应的图片。,七,qī,seven,7️⃣,"[""A. 🥤"", ""B. 📚"", ""C. 7️⃣""]",C,The dialog is about 七.
+23cc7807-6eeb-489a-8541-4ce18ceaf8ea,2,56,L1_P4,listening,爸爸在下班工作。他在哪儿工作？,听录音，回答问题。,下班,xiàbān,finish work,🏠,"[""A. 电影院"", ""B. 下班"", ""C. 超市""]",B. 下班,The audio says father works at 下班.
+2d91b813-656e-4efb-a89a-4869ab2f93a0,2,57,L1_P4,listening,爸爸在手机工作。他在哪儿工作？,听录音，回答问题。,手机,shǒujī,mobile phone,📱,"[""A. 学校"", ""B. 商店"", ""C. 手机""]",C. 手机,The audio says father works at 手机.
+0d1b5885-6f77-496b-a232-1e168e5fe29c,2,58,L1_P4,listening,爸爸在汽车工作。他在哪儿工作？,听录音，回答问题。,汽车,qìchē,car,🚗,"[""A. 商店"", ""B. 汽车"", ""C. 超市""]",B. 汽车,The audio says father works at 汽车.
+61a3f7e0-b44e-4c7c-ad64-1b836c8492c5,2,59,L1_P4,listening,爸爸在电视工作。他在哪儿工作？,听录音，回答问题。,电视,diànshì,television,📺,"[""A. 电影院"", ""B. 电视"", ""C. 图书馆""]",B. 电视,The audio says father works at 电视.
+65ce5e6c-7bdc-4022-9632-d2b69bea62b4,2,60,L1_P4,listening,爸爸在卖工作。他在哪儿工作？,听录音，回答问题。,卖,mài,sell,🏷️,"[""A. 卖"", ""B. 饭店"", ""C. 医院""]",A. 卖,The audio says father works at 卖.
+731ae02c-5d8b-48a2-8d4c-7d8d14192144,2,61,L1_R1,reading,,图片和词语是否匹配？,狗,gǒu,dog,🐶,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 狗.
+f944b77b-59f9-478d-9ddc-164d1b010f2c,2,62,L1_R1,reading,,图片和词语是否匹配？,卖,mài,sell,🏷️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 卖, but the word is 雨."
+6b3fd1e9-0786-4031-9369-53ef06e4ed24,2,63,L1_R1,reading,,图片和词语是否匹配？,早饭,zǎofàn,breakfast,🍳,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 早饭, but the word is 衣服."
+4a2a46c6-639a-46dd-8327-30c179818dc8,2,64,L1_R1,reading,,图片和词语是否匹配？,五,wǔ,five,5️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 五, but the word is 上课."
+3ac79c98-1a6f-47cf-a7e6-db7ddb77369d,2,65,L1_R1,reading,,图片和词语是否匹配？,朋友,péngyou,friend,🤝,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 朋友.
+52e11053-9389-4559-a81f-7a07358b4b22,2,66,L1_R2,reading,,我喜欢五。,五,wǔ,five,5️⃣,"[""A. 👨‍⚕️"", ""B. 📞"", ""C. 5️⃣""]",C,"The sentence says '我喜欢五。', so the correct image is 五."
+578549c4-6948-4167-b546-9319fde12ee1,2,67,L1_R2,reading,,这是上班。,上班,shàngbān,go to work,💼,"[""A. 👱‍♂️"", ""B. 💼"", ""C. 🐶""]",B,"The sentence says '这是上班。', so the correct image is 上班."
+f3f3f8bf-2f81-4e76-bc3f-2cd54851b3b8,2,68,L1_R2,reading,,这是电话。,电话,diànhuà,telephone,📞,"[""A. 📱"", ""B. 📞"", ""C. 🌇""]",B,"The sentence says '这是电话。', so the correct image is 电话."
+218e8394-58e4-4655-bceb-a79866714477,2,69,L1_R2,reading,,我喜欢三。,三,sān,three,3️⃣,"[""A. 🍴"", ""B. 🚂"", ""C. 3️⃣""]",C,"The sentence says '我喜欢三。', so the correct image is 三."
+2bcea13d-b966-4bf6-8633-406da58c40d4,2,70,L1_R2,reading,,这是上学。,上学,shàngxué,go to school,🏫,"[""A. 📺"", ""B. 👨‍🍳"", ""C. 🏫""]",C,"The sentence says '这是上学。', so the correct image is 上学."
+a3b04b76-1421-430e-8000-fd876ad1b725,2,71,L1_R3,reading,,我喜欢吃______。,菜,cài,vegetable,🥬,"[""A. 菜 (cài)"", ""B. 学校 (xuéxiào)"", ""C. 商店 (shāngdiàn)"", ""D. 妹妹 (mèimei)"", ""E. 书店 (shūdiàn)"", ""F. 爸爸 (bàba)""]",A. 菜 (cài),The sentence needs the word 菜.
+5dc7442a-1f66-4fff-a049-92d59f8208e1,2,72,L1_R3,reading,,这是______。,弟弟,dìdi,younger brother,👦,"[""A. 弟弟 (dìdi)"", ""B. 七 (qī)"", ""C. 牛奶 (niúnǎi)"", ""D. 鱼 (yú)"", ""E. 电话 (diànhuà)"", ""F. 晚上 (wǎnshang)""]",A. 弟弟 (dìdi),The sentence needs the word 弟弟.
+6ab6f983-1d98-4938-9fa4-a35cc49412d6,2,73,L1_R3,reading,,我喜欢吃______。,面条,miàntiáo,noodles,🍜,"[""A. 电话 (diànhuà)"", ""B. 茶 (chá)"", ""C. 吃 (chī)"", ""D. 昨天 (zuótiān)"", ""E. 十 (shí)"", ""F. 面条 (miàntiáo)""]",F. 面条 (miàntiáo),The sentence needs the word 面条.
+707b7c94-0e4a-4d4c-b9de-2293b72b03c4,2,74,L1_R3,reading,,我喜欢吃______。,飞机,fēijī,airplane,✈️,"[""A. 明天 (míngtiān)"", ""B. 说 (shuō)"", ""C. 飞机 (fēijī)"", ""D. 火车 (huǒchē)"", ""E. 雪 (xuě)"", ""F. 看 (kàn)""]",C. 飞机 (fēijī),The sentence needs the word 飞机.
+0a88021e-2357-44e5-bf54-958d41876c76,2,75,L1_R3,reading,,这是______。,出租车,chūzūchē,taxi,🚕,"[""A. 老师 (lǎoshī)"", ""B. 天气 (tiānqì)"", ""C. 电话 (diànhuà)"", ""D. 睡觉 (shuìjiào)"", ""E. 出租车 (chūzūchē)"", ""F. 牛奶 (niúnǎi)""]",E. 出租车 (chūzūchē),The sentence needs the word 出租车.
+5c768cc3-4f71-41ac-94ee-664cae0d14e6,2,76,L1_R4,reading,,A: 这是什么？ B: 这是______。,听,tīng,listen,👂,"[""A. 鸡蛋"", ""B. 水"", ""C. 听""]",C. 听,The dialog needs the word 听.
+7c38ec6f-41d0-4527-bc11-8db2fa6bfb37,2,77,L1_R4,reading,,A: 这是什么？ B: 这是______。,早饭,zǎofàn,breakfast,🍳,"[""A. 中午"", ""B. 早饭"", ""C. 六""]",B. 早饭,The dialog needs the word 早饭.
+099ec2df-a4c5-4804-b34b-35b9f503c883,2,78,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,大学,dàxué,university,🎓,"[""A. 六"", ""B. 火车"", ""C. 大学""]",C. 大学,The dialog needs the word 大学.
+11b55cb5-06b2-48d0-8b83-68486428246c,2,79,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,上午,shàngwǔ,morning,🌅,"[""A. 上午"", ""B. 飞机"", ""C. 老师""]",A. 上午,The dialog needs the word 上午.
+b7c6dd51-cd13-498f-ab88-c3d8a45dab61,2,80,L1_R4,reading,,A: 这是什么？ B: 这是______。,下雨,xiàyǔ,rain (v),🌧️,"[""A. 下雨"", ""B. 商店"", ""C. 上学""]",A. 下雨,The dialog needs the word 下雨.
+5a310713-a0fa-47f9-adde-7c903fbdfbe3,3,81,L1_P1,listening,我去家,听录音，判断图片是否正确。,买,mǎi,buy,🛍️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 家, but the image shows 买."
+d5aae8c0-5b73-4c1a-915e-d87fb68cdd03,3,82,L1_P1,listening,下雨很好,听录音，判断图片是否正确。,下雨,xiàyǔ,rain (v),🌧️,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (下雨).
+46ef0e9a-6229-411c-a563-a07d67ff3054,3,83,L1_P1,listening,爸爸吃包子,听录音，判断图片是否正确。,茶,chá,tea,🍵,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 包子, but the image shows 茶."
+139feb74-21c0-4351-8e1f-994867265112,3,84,L1_P1,listening,这是书店,听录音，判断图片是否正确。,弟弟,dìdi,younger brother,👦,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 书店, but the image shows 弟弟."
+57d9d722-1654-437c-b64a-40cadf3c546a,3,85,L1_P1,listening,这是九,听录音，判断图片是否正确。,九,jiǔ,nine,9️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (九).
+eea732b0-40bb-49fb-a2ad-d94d987fe961,3,86,L1_P2,listening,我爱桌子,听录音，选出对应的图片。,桌子,zhuōzi,table,🪑,"[""A. 🏫"", ""B. 🪑"", ""C. 🍴""]",B,"The audio says '这是桌子', so the correct image is 桌子 (🪑)."
+80f5b3ed-2ecc-48bb-9930-d8f805570a70,3,87,L1_P2,listening,七很好,听录音，选出对应的图片。,七,qī,seven,7️⃣,"[""A. 8️⃣"", ""B. 4️⃣"", ""C. 7️⃣""]",C,"The audio says '这是七', so the correct image is 七 (7️⃣)."
+405a141a-91a0-404f-b80d-6e42cfea6304,3,88,L1_P2,listening,妈妈吃米饭,听录音，选出对应的图片。,米饭,mǐfàn,rice,🍚,"[""A. 🌤️"", ""B. 👱‍♀️"", ""C. 🍚""]",C,"The audio says '我吃米饭', so the correct image is 米饭 (🍚)."
+ef3df2da-18ac-441c-96c6-41e5b772efa9,3,89,L1_P2,listening,他喝茶,听录音，选出对应的图片。,茶,chá,tea,🍵,"[""A. 🐱"", ""B. 🍵"", ""C. 🌄""]",B,"The audio says '他喝茶', so the correct image is 茶 (🍵)."
+231f5c70-e9d8-4cfd-996e-32882a6a6acb,3,90,L1_P2,listening,妈妈很好,听录音，选出对应的图片。,妈妈,māma,mother,👩,"[""A. 🌤️"", ""B. 🌙"", ""C. 👩""]",C,"The audio says '这是妈妈', so the correct image is 妈妈 (👩)."
+3e169212-41eb-47ff-9b29-5b3baa9984bb,3,91,L1_P3,listening,男：你有爸爸吗？ 女：有，我有爸爸。,听对话，选出对应的图片。,爸爸,bàba,father,👨,"[""A. 6️⃣"", ""B. 📅"", ""C. 👨""]",C,The dialog is about 爸爸.
+803800c9-5bbf-4126-a712-e2e4cf2887a6,3,92,L1_P3,listening,男：你有三吗？ 女：有，我有三。,听对话，选出对应的图片。,三,sān,three,3️⃣,"[""A. 🏪"", ""B. 🏠"", ""C. 3️⃣""]",C,The dialog is about 三.
+19186dfb-615a-4214-a571-4aaca70450eb,3,93,L1_P3,listening,男：你有八吗？ 女：有，我有八。,听对话，选出对应的图片。,八,bā,eight,8️⃣,"[""A. 🧑‍🎓"", ""B. 🚂"", ""C. 8️⃣""]",C,The dialog is about 八.
+e8107fbb-f958-4502-8795-a585ea0906fd,3,94,L1_P3,listening,男：你有生病吗？ 女：有，我有生病。,听对话，选出对应的图片。,生病,shēngbìng,get sick,🤒,"[""A. ☀️"", ""B. 9️⃣"", ""C. 🤒""]",C,The dialog is about 生病.
+a9e930e6-b8ff-47a4-b928-4839b86331c8,3,95,L1_P3,listening,男：这是卖吗？ 女：是，这是卖。,听对话，选出对应的图片。,卖,mài,sell,🏷️,"[""A. 🏷️"", ""B. 🏠"", ""C. 🐶""]",A,The dialog is about 卖.
+92c57449-7796-4f4c-9dfb-1e843ff6ee5f,3,96,L1_P4,listening,爸爸在中午工作。他在哪儿工作？,听录音，回答问题。,中午,zhōngwǔ,noon,☀️,"[""A. 超市"", ""B. 中午"", ""C. 电影院""]",B. 中午,The audio says father works at 中午.
+069956a3-a7e8-45e8-828e-6642c65e9d96,3,97,L1_P4,listening,爸爸在面条工作。他在哪儿工作？,听录音，回答问题。,面条,miàntiáo,noodles,🍜,"[""A. 家"", ""B. 面条"", ""C. 学校""]",B. 面条,The audio says father works at 面条.
+edbc4e8f-5588-470c-bde6-b6ae995f9e17,3,98,L1_P4,listening,爸爸在今天工作。他在哪儿工作？,听录音，回答问题。,今天,jīntiān,today,📅,"[""A. 饭店"", ""B. 今天"", ""C. 商店""]",B. 今天,The audio says father works at 今天.
+7fdfe18a-e642-44a7-99e6-a6794084abee,3,99,L1_P4,listening,爸爸在雨工作。他在哪儿工作？,听录音，回答问题。,雨,yǔ,rain,🌧️,"[""A. 雨"", ""B. 电影院"", ""C. 商店""]",A. 雨,The audio says father works at 雨.
+74e4c837-5c86-4eee-ac1f-83218d319adb,3,100,L1_P4,listening,爸爸在做饭工作。他在哪儿工作？,听录音，回答问题。,做饭,zuòfàn,cook,👨‍🍳,"[""A. 学校"", ""B. 饭店"", ""C. 做饭""]",C. 做饭,The audio says father works at 做饭.
+744d7854-210f-477a-b27a-49de90f15513,3,101,L1_R1,reading,,图片和词语是否匹配？,饭店,fàndiàn,restaurant,🍽️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 饭店, but the word is 苹果."
+7dc3a9e9-c09f-4b6e-9a96-29012bec2774,3,102,L1_R1,reading,,图片和词语是否匹配？,杯子,bēizi,cup,🥤,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 杯子.
+2d125d7f-f35f-44f2-80c7-14c96b388f30,3,103,L1_R1,reading,,图片和词语是否匹配？,老师,lǎoshī,teacher,👩‍🏫,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 老师.
+a6dbd18e-ab76-4406-b1e8-718d40d97b04,3,104,L1_R1,reading,,图片和词语是否匹配？,鱼,yú,fish,🐟,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 鱼.
+c38b97df-969b-47cf-bd93-a58a775cec13,3,105,L1_R1,reading,,图片和词语是否匹配？,早上,zǎoshang,early morning,🌄,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 早上, but the word is 睡觉."
+67ff5331-fd63-426a-9f86-16f4cf1871e4,3,106,L1_R2,reading,,我喜欢昨天。,昨天,zuótiān,yesterday,🗓️,"[""A. 🥛"", ""B. 🤒"", ""C. 🗓️""]",C,"The sentence says '我喜欢昨天。', so the correct image is 昨天."
+6190c0e1-25dc-4b65-b0d8-591f3fc16e5f,3,107,L1_R2,reading,,这是电话。,电话,diànhuà,telephone,📞,"[""A. 🐟"", ""B. 📞"", ""C. 🛏️""]",B,"The sentence says '这是电话。', so the correct image is 电话."
+e11fac43-fab5-4cc3-80f9-d56ed5dc93d2,3,108,L1_R2,reading,,我喜欢说。,说,shuō,speak,💬,"[""A. 🐶"", ""B. 💬"", ""C. 👀""]",B,"The sentence says '我喜欢说。', so the correct image is 说."
+6667dcfd-3228-4ac9-8c95-4e633a68e014,3,109,L1_R2,reading,,我喜欢上午。,上午,shàngwǔ,morning,🌅,"[""A. ✈️"", ""B. 🌅"", ""C. 👱‍♀️""]",B,"The sentence says '我喜欢上午。', so the correct image is 上午."
+87d6b411-460b-42ae-b5aa-c6ec1539f3ad,3,110,L1_R2,reading,,我喜欢牛奶。,牛奶,niúnǎi,milk,🥛,"[""A. 🥛"", ""B. 👧"", ""C. 😴""]",A,"The sentence says '我喜欢牛奶。', so the correct image is 牛奶."
+bca6b1c4-4f04-4897-9214-984973bfbe46,3,111,L1_R3,reading,,我喜欢吃______。,水果,shuǐguǒ,fruit,🍎,"[""A. 水果 (shuǐguǒ)"", ""B. 昨天 (zuótiān)"", ""C. 上课 (shàngkè)"", ""D. 去 (qù)"", ""E. 上午 (shàngwǔ)"", ""F. 火车 (huǒchē)""]",A. 水果 (shuǐguǒ),The sentence needs the word 水果.
+2381fd54-6fb2-4a80-9f22-06410a120e2a,3,112,L1_R3,reading,,这是______。,喝,hē,drink,🥤,"[""A. 喝 (hē)"", ""B. 姐姐 (jiějie)"", ""C. 书店 (shūdiàn)"", ""D. 下雨 (xiàyǔ)"", ""E. 米饭 (mǐfàn)"", ""F. 一 (yī)""]",A. 喝 (hē),The sentence needs the word 喝.
+220a8f33-28f2-413b-b5a0-e97cf832c270,3,113,L1_R3,reading,,我喜欢吃______。,十,shí,ten,🔟,"[""A. 老师 (lǎoshī)"", ""B. 苹果 (píngguǒ)"", ""C. 晚饭 (wǎnfàn)"", ""D. 十 (shí)"", ""E. 中午 (zhōngwǔ)"", ""F. 面包 (miànbāo)""]",D. 十 (shí),The sentence needs the word 十.
+f62b71cd-8097-42dd-8725-dd2617324bbe,3,114,L1_R3,reading,,我喜欢吃______。,面包,miànbāo,bread,🍞,"[""A. 面包 (miànbāo)"", ""B. 早饭 (zǎofàn)"", ""C. 二 (èr)"", ""D. 医院 (yīyuàn)"", ""E. 上午 (shàngwǔ)"", ""F. 弟弟 (dìdi)""]",A. 面包 (miànbāo),The sentence needs the word 面包.
+326e9fe4-3e62-4712-be44-e438d21dc95e,3,115,L1_R3,reading,,这是______。,学校,xuéxiào,school,🏫,"[""A. 听 (tīng)"", ""B. 晚上 (wǎnshang)"", ""C. 衣服 (yīfu)"", ""D. 学校 (xuéxiào)"", ""E. 一 (yī)"", ""F. 水 (shuǐ)""]",D. 学校 (xuéxiào),The sentence needs the word 学校.
+35e3f801-680d-42ef-885c-c70cd03f5529,3,116,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,下午,xiàwǔ,afternoon,🌇,"[""A. 下午"", ""B. 早饭"", ""C. 喝""]",A. 下午,The dialog needs the word 下午.
+aed8a21e-d8e6-4f8c-a736-1900f2730df0,3,117,L1_R4,reading,,A: 这是什么？ B: 这是______。,大学,dàxué,university,🎓,"[""A. 书店"", ""B. 鱼"", ""C. 大学""]",C. 大学,The dialog needs the word 大学.
+3d0766aa-ec37-443e-ba50-e13ef9375040,3,118,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,医生,yīshēng,doctor,👨‍⚕️,"[""A. 医生"", ""B. 学生"", ""C. 上午""]",A. 医生,The dialog needs the word 医生.
+d9f8c6e1-bd42-4d79-9299-722761114f81,3,119,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,朋友,péngyou,friend,🤝,"[""A. 朋友"", ""B. 一"", ""C. 五""]",A. 朋友,The dialog needs the word 朋友.
+4622c389-2a50-4ec6-b328-118b2c74b624,3,120,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,猫,māo,cat,🐱,"[""A. 鸡蛋"", ""B. 猫"", ""C. 桌子""]",B. 猫,The dialog needs the word 猫.
+15f46bbd-7ded-4b8a-bf54-b4d44a8e2b5f,4,121,L1_P1,listening,猫很好,听录音，判断图片是否正确。,猫,māo,cat,🐱,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (猫).
+fdf8f175-284c-4f06-a2a4-9034828143ee,4,122,L1_P1,listening,我爱九,听录音，判断图片是否正确。,下午,xiàwǔ,afternoon,🌇,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 九, but the image shows 下午."
+20db3ae7-6b7e-4529-8687-030103ca683f,4,123,L1_P1,listening,一很好,听录音，判断图片是否正确。,下班,xiàbān,finish work,🏠,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 一, but the image shows 下班."
+19d52398-2187-4e4a-bfde-e675218c824a,4,124,L1_P1,listening,我看,听录音，判断图片是否正确。,下班,xiàbān,finish work,🏠,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 看, but the image shows 下班."
+11c65125-d35b-4df3-9056-6c06176e4d7d,4,125,L1_P1,listening,朋友很好,听录音，判断图片是否正确。,医生,yīshēng,doctor,👨‍⚕️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 朋友, but the image shows 医生."
+912be5b6-b7c3-44d9-83d1-1586c91da46a,4,126,L1_P2,listening,我吃鸡蛋,听录音，选出对应的图片。,鸡蛋,jīdàn,egg,🥚,"[""A. 👩"", ""B. 🥛"", ""C. 🥚""]",C,"The audio says '我吃鸡蛋', so the correct image is 鸡蛋 (🥚)."
+32aba71b-1c9e-42a6-a405-d4772d0eaea8,4,127,L1_P2,listening,我爱下雨,听录音，选出对应的图片。,下雨,xiàyǔ,rain (v),🌧️,"[""A. 🏥"", ""B. 🌧️"", ""C. 🚕""]",B,"The audio says '我爱下雨', so the correct image is 下雨 (🌧️)."
+eaa4845e-9789-495e-aa33-15939e76a933,4,128,L1_P2,listening,这是书,听录音，选出对应的图片。,书,shū,book,📖,"[""A. 📖"", ""B. 🏠"", ""C. 🪑""]",A,"The audio says '书很好', so the correct image is 书 (📖)."
+87f39dcf-1a1c-43a4-9c0d-e85b799da0b4,4,129,L1_P2,listening,这是天气,听录音，选出对应的图片。,天气,tiānqì,weather,🌤️,"[""A. 👕"", ""B. 🌤️"", ""C. 🪑""]",B,"The audio says '这是天气', so the correct image is 天气 (🌤️)."
+ccb61d31-e2b8-49e3-927e-67ae77bc78dc,4,130,L1_P2,listening,昨天很好,听录音，选出对应的图片。,昨天,zuótiān,yesterday,🗓️,"[""A. 🗓️"", ""B. 🥛"", ""C. 🏫""]",A,"The audio says '这是昨天', so the correct image is 昨天 (🗓️)."
+f441cbe2-f912-493a-afb1-428da3e86f1c,4,131,L1_P3,listening,男：这是大学吗？ 女：是，这是大学。,听对话，选出对应的图片。,大学,dàxué,university,🎓,"[""A. 🎓"", ""B. 🚕"", ""C. 🥛""]",A,The dialog is about 大学.
+43b86ac0-7d45-4009-8271-2a0b53b158dd,4,132,L1_P3,listening,男：这是电影院吗？ 女：是，这是电影院。,听对话，选出对应的图片。,电影院,diànyǐngyuàn,cinema,🎬,"[""A. 🎬"", ""B. 🥬"", ""C. 👕""]",A,The dialog is about 电影院.
+cd4fc670-c5fa-4ba7-a453-ad5db8a56470,4,133,L1_P3,listening,男：这是七吗？ 女：是，这是七。,听对话，选出对应的图片。,七,qī,seven,7️⃣,"[""A. 🥤"", ""B. 7️⃣"", ""C. 👨""]",B,The dialog is about 七.
+ef9666e3-f05a-4b1c-961a-c57293e8b3d7,4,134,L1_P3,listening,男：你有商店吗？ 女：有，我有商店。,听对话，选出对应的图片。,商店,shāngdiàn,shop,🏪,"[""A. 6️⃣"", ""B. 🥚"", ""C. 🏪""]",C,The dialog is about 商店.
+32ab90f1-adee-4b33-ab89-cc167291cc8b,4,135,L1_P3,listening,男：你有床吗？ 女：有，我有床。,听对话，选出对应的图片。,床,chuáng,bed,🛏️,"[""A. ✈️"", ""B. 🏥"", ""C. 🛏️""]",C,The dialog is about 床.
+8da6cd1a-ed45-496c-8a2d-0236a5bf6e5c,4,136,L1_P4,listening,爸爸在姐姐工作。他在哪儿工作？,听录音，回答问题。,姐姐,jiějie,older sister,👱‍♀️,"[""A. 饭店"", ""B. 姐姐"", ""C. 学校""]",B. 姐姐,The audio says father works at 姐姐.
+bfb0a856-496f-47cd-9147-0144c9de32c6,4,137,L1_P4,listening,爸爸在火车工作。他在哪儿工作？,听录音，回答问题。,火车,huǒchē,train,🚂,"[""A. 医院"", ""B. 火车"", ""C. 电影院""]",B. 火车,The audio says father works at 火车.
+f660129e-d71b-4562-9d5b-a87c41faf39f,4,138,L1_P4,listening,爸爸在来工作。他在哪儿工作？,听录音，回答问题。,来,lái,come,👋,"[""A. 大学"", ""B. 家"", ""C. 来""]",C. 来,The audio says father works at 来.
+9b34798e-492e-4683-8971-88d23b4dd67b,4,139,L1_P4,listening,爸爸在喝工作。他在哪儿工作？,听录音，回答问题。,喝,hē,drink,🥤,"[""A. 家"", ""B. 喝"", ""C. 超市""]",B. 喝,The audio says father works at 喝.
+13c7a958-7300-4f74-afb7-881e16cb1a22,4,140,L1_P4,listening,爸爸在爸爸工作。他在哪儿工作？,听录音，回答问题。,爸爸,bàba,father,👨,"[""A. 超市"", ""B. 家"", ""C. 爸爸""]",C. 爸爸,The audio says father works at 爸爸.
+34ad1de8-e1d2-4832-86a3-bf6974786f58,4,141,L1_R1,reading,,图片和词语是否匹配？,电视,diànshì,television,📺,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 电视.
+0ffef294-24f1-4869-adba-23f1a81fa055,4,142,L1_R1,reading,,图片和词语是否匹配？,超市,chāoshì,supermarket,🛒,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 超市, but the word is 说."
+0207dfc0-eeae-4736-a95d-2cca0c728c26,4,143,L1_R1,reading,,图片和词语是否匹配？,昨天,zuótiān,yesterday,🗓️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 昨天, but the word is 妈妈."
+76a511f8-7bb3-4968-a08e-296ec7277631,4,144,L1_R1,reading,,图片和词语是否匹配？,八,bā,eight,8️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 八.
+29656fdb-d5c5-4fe3-8f0d-bdc0bffb7a1f,4,145,L1_R1,reading,,图片和词语是否匹配？,包子,bāozi,steamed bun,🥟,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 包子.
+2aba33f1-5689-4e15-a2a3-5cb7f99b5b4f,4,146,L1_R2,reading,,我喜欢鱼。,鱼,yú,fish,🐟,"[""A. 🍵"", ""B. 🎬"", ""C. 🐟""]",C,"The sentence says '我喜欢鱼。', so the correct image is 鱼."
+812ffdcc-0706-40d6-919b-76ff9ead6e7e,4,147,L1_R2,reading,,这是早上。,早上,zǎoshang,early morning,🌄,"[""A. 🌄"", ""B. 4️⃣"", ""C. 📖""]",A,"The sentence says '这是早上。', so the correct image is 早上."
+9ea70a3a-2370-4b10-9de9-2c57fea76132,4,148,L1_R2,reading,,我喜欢电话。,电话,diànhuà,telephone,📞,"[""A. 🌄"", ""B. 📚"", ""C. 📞""]",C,"The sentence says '我喜欢电话。', so the correct image is 电话."
+86042697-d773-4e74-80c4-f0c965028a17,4,149,L1_R2,reading,,这是雨。,雨,yǔ,rain,🌧️,"[""A. 🌧️"", ""B. 📚"", ""C. 🚗""]",A,"The sentence says '这是雨。', so the correct image is 雨."
+eef5c3ec-7d7c-4321-b47c-fcc1d4b9817d,4,150,L1_R2,reading,,我喜欢午饭。,午饭,wǔfàn,lunch,🍱,"[""A. 5️⃣"", ""B. 👩"", ""C. 🍱""]",C,"The sentence says '我喜欢午饭。', so the correct image is 午饭."
+c60262c2-a7f3-44be-a55f-0d28af661dc5,4,151,L1_R3,reading,,我喜欢吃______。,上课,shàngkè,attend class,📚,"[""A. 水果 (shuǐguǒ)"", ""B. 上课 (shàngkè)"", ""C. 妹妹 (mèimei)"", ""D. 茶 (chá)"", ""E. 鸡蛋 (jīdàn)"", ""F. 苹果 (píngguǒ)""]",B. 上课 (shàngkè),The sentence needs the word 上课.
+72397a46-ef30-4ba9-b018-847b10fd50f9,4,152,L1_R3,reading,,这是______。,茶,chá,tea,🍵,"[""A. 明天 (míngtiān)"", ""B. 吃 (chī)"", ""C. 茶 (chá)"", ""D. 桌子 (zhuōzi)"", ""E. 饺子 (jiǎozi)"", ""F. 床 (chuáng)""]",C. 茶 (chá),The sentence needs the word 茶.
+d0a23dbe-e930-4543-9daa-a5832d483d12,4,153,L1_R3,reading,,我喜欢吃______。,杯子,bēizi,cup,🥤,"[""A. 上课 (shàngkè)"", ""B. 杯子 (bēizi)"", ""C. 五 (wǔ)"", ""D. 看病 (kànbìng)"", ""E. 面包 (miànbāo)"", ""F. 出租车 (chūzūchē)""]",B. 杯子 (bēizi),The sentence needs the word 杯子.
+b19ba3c4-8a9d-4d3d-a08d-2e48bfaa24c0,4,154,L1_R3,reading,,我喜欢吃______。,哥哥,gēge,older brother,👱‍♂️,"[""A. 鸡蛋 (jīdàn)"", ""B. 哥哥 (gēge)"", ""C. 下午 (xiàwǔ)"", ""D. 中午 (zhōngwǔ)"", ""E. 雪 (xuě)"", ""F. 医院 (yīyuàn)""]",B. 哥哥 (gēge),The sentence needs the word 哥哥.
+64659326-a26b-4d49-8256-7e5349305bcd,4,155,L1_R3,reading,,我喜欢吃______。,狗,gǒu,dog,🐶,"[""A. 卖 (mài)"", ""B. 上班 (shàngbān)"", ""C. 上学 (shàngxué)"", ""D. 医院 (yīyuàn)"", ""E. 吃 (chī)"", ""F. 狗 (gǒu)""]",F. 狗 (gǒu),The sentence needs the word 狗.
+71846647-6fde-46c5-a3ad-739955b72a16,4,156,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,晚饭,wǎnfàn,dinner,🍽️,"[""A. 大学"", ""B. 水"", ""C. 晚饭""]",C. 晚饭,The dialog needs the word 晚饭.
+aeb31e85-4bf6-49ee-9507-54685fcbb847,4,157,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,中午,zhōngwǔ,noon,☀️,"[""A. 中午"", ""B. 衣服"", ""C. 九""]",A. 中午,The dialog needs the word 中午.
+b1f8f295-1880-46db-8cd8-20b8d3a9c87a,4,158,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,出租车,chūzūchē,taxi,🚕,"[""A. 下午"", ""B. 出租车"", ""C. 包子""]",B. 出租车,The dialog needs the word 出租车.
+0ef84d5a-8aaa-4baa-9c59-4398eeca5c75,4,159,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,弟弟,dìdi,younger brother,👦,"[""A. 弟弟"", ""B. 火车"", ""C. 听""]",A. 弟弟,The dialog needs the word 弟弟.
+8046d12f-3f6d-4207-b93b-82e5dd0c36e7,4,160,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,手机,shǒujī,mobile phone,📱,"[""A. 手机"", ""B. 苹果"", ""C. 菜""]",A. 手机,The dialog needs the word 手机.
+4651401f-e0ec-4856-af78-9f17309f9295,5,161,L1_P1,listening,书店很好,听录音，判断图片是否正确。,茶,chá,tea,🍵,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 书店, but the image shows 茶."
+fa18e8ec-db66-47a7-a36b-7fb0728bd3d1,5,162,L1_P1,listening,妈妈去超市,听录音，判断图片是否正确。,床,chuáng,bed,🛏️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 超市, but the image shows 床."
+de04545e-e4e6-4e98-b36e-27c96d0efbe7,5,163,L1_P1,listening,这是下班,听录音，判断图片是否正确。,下班,xiàbān,finish work,🏠,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (下班).
+502d69a3-3985-4c14-90fe-6725b5e0804e,5,164,L1_P1,listening,晚上很好,听录音，判断图片是否正确。,水,shuǐ,water,💧,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 晚上, but the image shows 水."
+ab8d7894-4589-42e1-9bf6-a31c3d1f29a9,5,165,L1_P1,listening,我爱二,听录音，判断图片是否正确。,椅子,yǐzi,chair,🪑,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 二, but the image shows 椅子."
+d47efa06-0d32-4b14-b074-ccdcdf983ab7,5,166,L1_P2,listening,六很好,听录音，选出对应的图片。,六,liù,six,6️⃣,"[""A. 🍴"", ""B. 🥬"", ""C. 6️⃣""]",C,"The audio says '六很好', so the correct image is 六 (6️⃣)."
+c54ab276-244d-400c-a193-1a2d9face5cb,5,167,L1_P2,listening,爸爸吃鸡蛋,听录音，选出对应的图片。,鸡蛋,jīdàn,egg,🥚,"[""A. 🥤"", ""B. 🍜"", ""C. 🥚""]",C,"The audio says '爸爸吃鸡蛋', so the correct image is 鸡蛋 (🥚)."
+e1bf330f-b60e-4c37-862f-737a24a9a6fd,5,168,L1_P2,listening,这是妹妹,听录音，选出对应的图片。,妹妹,mèimei,younger sister,👧,"[""A. 5️⃣"", ""B. 👧"", ""C. 2️⃣""]",B,"The audio says '我爱妹妹', so the correct image is 妹妹 (👧)."
+f40bf275-8c16-41d6-922f-c73885ea8bdc,5,169,L1_P2,listening,这是弟弟,听录音，选出对应的图片。,弟弟,dìdi,younger brother,👦,"[""A. 📆"", ""B. 👦"", ""C. 📞""]",B,"The audio says '弟弟很好', so the correct image is 弟弟 (👦)."
+480ea29c-231c-4f06-9df7-4eabdd6f3fb4,5,170,L1_P2,listening,汽车很好,听录音，选出对应的图片。,汽车,qìchē,car,🚗,"[""A. 🤒"", ""B. 🚗"", ""C. 👨""]",B,"The audio says '这是汽车', so the correct image is 汽车 (🚗)."
+4acee59f-2e4e-4eb7-8788-d1344773f58c,5,171,L1_P3,listening,男：这是九吗？ 女：是，这是九。,听对话，选出对应的图片。,九,jiǔ,nine,9️⃣,"[""A. 🎓"", ""B. 👨"", ""C. 9️⃣""]",C,The dialog is about 九.
+b737c429-db35-48d4-b121-d4b757238389,5,172,L1_P3,listening,男：这是出租车吗？ 女：是，这是出租车。,听对话，选出对应的图片。,出租车,chūzūchē,taxi,🚕,"[""A. 🚕"", ""B. 🥟"", ""C. 🍜""]",A,The dialog is about 出租车.
+caecf86f-d66d-41eb-929a-d56f5bc2181b,5,173,L1_P3,listening,男：这是电话吗？ 女：是，这是电话。,听对话，选出对应的图片。,电话,diànhuà,telephone,📞,"[""A. 🚶"", ""B. 📅"", ""C. 📞""]",C,The dialog is about 电话.
+3e266f48-0123-4785-9ff9-0ed89e5614c2,5,174,L1_P3,listening,男：这是医院吗？ 女：是，这是医院。,听对话，选出对应的图片。,医院,yīyuàn,hospital,🏥,"[""A. 🏥"", ""B. 📖"", ""C. 🐟""]",A,The dialog is about 医院.
+7ee6bd6a-2fd4-48ee-9d36-2a095c570eeb,5,175,L1_P3,listening,男：这是明天吗？ 女：是，这是明天。,听对话，选出对应的图片。,明天,míngtiān,tomorrow,📆,"[""A. 📱"", ""B. 🥟"", ""C. 📆""]",C,The dialog is about 明天.
+4185f242-8381-4bba-8530-e4b1bbc00495,5,176,L1_P4,listening,爸爸在飞机工作。他在哪儿工作？,听录音，回答问题。,飞机,fēijī,airplane,✈️,"[""A. 大学"", ""B. 饭店"", ""C. 飞机""]",C. 飞机,The audio says father works at 飞机.
+273e67dc-8242-46b2-8c79-eb5ea2b3d5cc,5,177,L1_P4,listening,爸爸在水工作。他在哪儿工作？,听录音，回答问题。,水,shuǐ,water,💧,"[""A. 水"", ""B. 医院"", ""C. 大学""]",A. 水,The audio says father works at 水.
+37b5b6ee-f990-4556-ad74-2dc06f514679,5,178,L1_P4,listening,爸爸在雪工作。他在哪儿工作？,听录音，回答问题。,雪,xuě,snow,❄️,"[""A. 电影院"", ""B. 雪"", ""C. 商店""]",B. 雪,The audio says father works at 雪.
+bf29648c-5d88-4486-bc39-4b1a96dff0ab,5,179,L1_P4,listening,爸爸在昨天工作。他在哪儿工作？,听录音，回答问题。,昨天,zuótiān,yesterday,🗓️,"[""A. 昨天"", ""B. 饭店"", ""C. 家""]",A. 昨天,The audio says father works at 昨天.
+34324c47-e038-44b8-9484-87a1b2870583,5,180,L1_P4,listening,爸爸在饭店工作。他在哪儿工作？,听录音，回答问题。,饭店,fàndiàn,restaurant,🍽️,"[""A. 超市"", ""B. 饭店"", ""C. 医院""]",B. 饭店,The audio says father works at 饭店.
+350ebe1a-e102-402d-856a-4452eeec7ee7,5,181,L1_R1,reading,,图片和词语是否匹配？,钱,qián,money,💰,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 钱, but the word is 下午."
+fcb5b0ad-1797-4f7a-8005-7cf9b2d7a862,5,182,L1_R1,reading,,图片和词语是否匹配？,五,wǔ,five,5️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 五.
+efb7683b-ab3a-4e7b-b435-afd27828e48d,5,183,L1_R1,reading,,图片和词语是否匹配？,妈妈,māma,mother,👩,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 妈妈.
+4b0781e7-9289-45bc-9765-dcd0df53bd9b,5,184,L1_R1,reading,,图片和词语是否匹配？,爸爸,bàba,father,👨,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 爸爸, but the word is 水果."
+b37565aa-3fa9-4dad-84ef-467686cf905d,5,185,L1_R1,reading,,图片和词语是否匹配？,晚饭,wǎnfàn,dinner,🍽️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 晚饭, but the word is 去."
+07b44e52-81c1-468a-844e-af443cb2b8ac,5,186,L1_R2,reading,,这是说。,说,shuō,speak,💬,"[""A. 🏷️"", ""B. 💬"", ""C. 📺""]",B,"The sentence says '这是说。', so the correct image is 说."
+5546e5ec-05bf-4b1e-9542-b4b032564ee1,5,187,L1_R2,reading,,这是鱼。,鱼,yú,fish,🐟,"[""A. ❄️"", ""B. 🐟"", ""C. 👋""]",B,"The sentence says '这是鱼。', so the correct image is 鱼."
+6bbd0ed2-a7a6-4ad4-9ed2-caeffd93db62,5,188,L1_R2,reading,,这是喝。,喝,hē,drink,🥤,"[""A. ✈️"", ""B. 🥤"", ""C. 📚""]",B,"The sentence says '这是喝。', so the correct image is 喝."
+46a89369-bdb0-4b19-bfff-bce67107f82f,5,189,L1_R2,reading,,我喜欢家。,家,jiā,home,🏠,"[""A. 🍳"", ""B. 📆"", ""C. 🏠""]",C,"The sentence says '我喜欢家。', so the correct image is 家."
+4a39ebc8-ed4a-48a2-9a17-145fd7e4521b,5,190,L1_R2,reading,,这是早上。,早上,zǎoshang,early morning,🌄,"[""A. 🏥"", ""B. 👨‍⚕️"", ""C. 🌄""]",C,"The sentence says '这是早上。', so the correct image is 早上."
+86f89058-1fee-4862-9bdf-0fc9a19e823a,5,191,L1_R3,reading,,我喜欢吃______。,来,lái,come,👋,"[""A. 火车 (huǒchē)"", ""B. 饭店 (fàndiàn)"", ""C. 飞机 (fēijī)"", ""D. 开车 (kāichē)"", ""E. 姐姐 (jiějie)"", ""F. 来 (lái)""]",F. 来 (lái),The sentence needs the word 来.
+6e576b17-efc4-4ee3-a2f5-7f1f21f457c5,5,192,L1_R3,reading,,这是______。,七,qī,seven,7️⃣,"[""A. 妈妈 (māma)"", ""B. 七 (qī)"", ""C. 饭店 (fàndiàn)"", ""D. 八 (bā)"", ""E. 牛奶 (niúnǎi)"", ""F. 中午 (zhōngwǔ)""]",B. 七 (qī),The sentence needs the word 七.
+eb1867e9-0410-4bb4-b94d-aa35fa96e3af,5,193,L1_R3,reading,,这是______。,上班,shàngbān,go to work,💼,"[""A. 茶 (chá)"", ""B. 卖 (mài)"", ""C. 说 (shuō)"", ""D. 上班 (shàngbān)"", ""E. 饭店 (fàndiàn)"", ""F. 十 (shí)""]",D. 上班 (shàngbān),The sentence needs the word 上班.
+91d041d7-0916-44e2-9c31-7093c2607ac1,5,194,L1_R3,reading,,我喜欢吃______。,大学,dàxué,university,🎓,"[""A. 大学 (dàxué)"", ""B. 去 (qù)"", ""C. 睡觉 (shuìjiào)"", ""D. 衣服 (yīfu)"", ""E. 火车 (huǒchē)"", ""F. 一 (yī)""]",A. 大学 (dàxué),The sentence needs the word 大学.
+25106dae-7122-4407-aaa0-fc9d0ca0a875,5,195,L1_R3,reading,,我喜欢吃______。,看病,kànbìng,see doctor,🏥,"[""A. 看病 (kànbìng)"", ""B. 书 (shū)"", ""C. 苹果 (píngguǒ)"", ""D. 电话 (diànhuà)"", ""E. 狗 (gǒu)"", ""F. 去 (qù)""]",A. 看病 (kànbìng),The sentence needs the word 看病.
+41cd34c0-4795-4089-aa59-95155fb35e91,5,196,L1_R4,reading,,A: 这是什么？ B: 这是______。,四,sì,four,4️⃣,"[""A. 商店"", ""B. 四"", ""C. 看病""]",B. 四,The dialog needs the word 四.
+fe050d97-200d-41e2-9fed-fbfde7152a58,5,197,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,起床,qǐchuáng,get up,🛏️,"[""A. 上午"", ""B. 起床"", ""C. 去""]",B. 起床,The dialog needs the word 起床.
+906de247-8caa-47c7-bf41-673643659680,5,198,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,手机,shǒujī,mobile phone,📱,"[""A. 杯子"", ""B. 书店"", ""C. 手机""]",C. 手机,The dialog needs the word 手机.
+06d5be5f-7c5a-457f-a012-b2e3291ad97a,5,199,L1_R4,reading,,A: 这是什么？ B: 这是______。,买,mǎi,buy,🛍️,"[""A. 买"", ""B. 牛奶"", ""C. 火车""]",A. 买,The dialog needs the word 买.
+148179d6-d83a-4836-a567-090f2aadd9dc,5,200,L1_R4,reading,,A: 这是什么？ B: 这是______。,老师,lǎoshī,teacher,👩‍🏫,"[""A. 饺子"", ""B. 老师"", ""C. 上课""]",B. 老师,The dialog needs the word 老师.
+a017556d-8186-4db7-86fe-1453dcb7526a,6,201,L1_P1,listening,妈妈去商店,听录音，判断图片是否正确。,杯子,bēizi,cup,🥤,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 商店, but the image shows 杯子."
+103471ec-2fe1-4a68-9825-7fd5600342bd,6,202,L1_P1,listening,天气很好,听录音，判断图片是否正确。,朋友,péngyou,friend,🤝,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 天气, but the image shows 朋友."
+adf3bad3-e56c-4b88-98ba-10f40770e40e,6,203,L1_P1,listening,杯子很好,听录音，判断图片是否正确。,杯子,bēizi,cup,🥤,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (杯子).
+9cbba495-b9f7-4f65-b49e-6f3b0552543f,6,204,L1_P1,listening,七很好,听录音，判断图片是否正确。,明天,míngtiān,tomorrow,📆,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 七, but the image shows 明天."
+42026834-d8b8-44fd-8fea-d81f1c52c126,6,205,L1_P1,listening,她喝牛奶,听录音，判断图片是否正确。,下班,xiàbān,finish work,🏠,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 牛奶, but the image shows 下班."
+16d01e16-c817-41b8-ad6f-4c1277c967f8,6,206,L1_P2,listening,爸爸去大学,听录音，选出对应的图片。,大学,dàxué,university,🎓,"[""A. 🪑"", ""B. 🥤"", ""C. 🎓""]",C,"The audio says '我去大学', so the correct image is 大学 (🎓)."
+5268e470-f23b-421e-a6a5-21af051f7f9e,6,207,L1_P2,listening,面条很好,听录音，选出对应的图片。,面条,miàntiáo,noodles,🍜,"[""A. 🌅"", ""B. 🍜"", ""C. 👨‍⚕️""]",B,"The audio says '我爱面条', so the correct image is 面条 (🍜)."
+fffd3e92-f93c-442d-9142-74a50d26723a,6,208,L1_P2,listening,他喝茶,听录音，选出对应的图片。,茶,chá,tea,🍵,"[""A. 👱‍♂️"", ""B. 🍵"", ""C. 🍱""]",B,"The audio says '他喝茶', so the correct image is 茶 (🍵)."
+ddebdef1-f055-4ce2-b738-fefb8e0b704a,6,209,L1_P2,listening,妈妈吃苹果,听录音，选出对应的图片。,苹果,píngguǒ,apple,🍎,"[""A. 📖"", ""B. 🐶"", ""C. 🍎""]",C,"The audio says '妈妈吃苹果', so the correct image is 苹果 (🍎)."
+9b89f099-59bf-455e-bd0d-10a4f77a2f3c,6,210,L1_P2,listening,这是床,听录音，选出对应的图片。,床,chuáng,bed,🛏️,"[""A. 👋"", ""B. 🛏️"", ""C. 🏫""]",B,"The audio says '这是床', so the correct image is 床 (🛏️)."
+10c3eea3-0249-4bd6-a34a-568212725aff,6,211,L1_P3,listening,男：这是哥哥吗？ 女：是，这是哥哥。,听对话，选出对应的图片。,哥哥,gēge,older brother,👱‍♂️,"[""A. 👱‍♂️"", ""B. 🛏️"", ""C. 📚""]",A,The dialog is about 哥哥.
+d750b888-014a-4b7c-b5dd-1a2e60664068,6,212,L1_P3,listening,男：你有起床吗？ 女：有，我有起床。,听对话，选出对应的图片。,起床,qǐchuáng,get up,🛏️,"[""A. 🛏️"", ""B. 9️⃣"", ""C. 🧑‍🎓""]",A,The dialog is about 起床.
+0b86ed88-705d-49fc-b19b-cb8d9c5a7ebf,6,213,L1_P3,listening,男：你有朋友吗？ 女：有，我有朋友。,听对话，选出对应的图片。,朋友,péngyou,friend,🤝,"[""A. 🤝"", ""B. 🏫"", ""C. 🏥""]",A,The dialog is about 朋友.
+451b0a2a-0ad5-47c0-af0d-4487da8cb375,6,214,L1_P3,listening,男：这是吃吗？ 女：是，这是吃。,听对话，选出对应的图片。,吃,chī,eat,🍴,"[""A. 📖"", ""B. 🍴"", ""C. 🐶""]",B,The dialog is about 吃.
+734bd5d5-7b91-416c-a121-183c88647f20,6,215,L1_P3,listening,男：你有水吗？ 女：有，我有水。,听对话，选出对应的图片。,水,shuǐ,water,💧,"[""A. 🏠"", ""B. 💧"", ""C. 👨""]",B,The dialog is about 水.
+43495717-6ecf-4a53-8fc9-b80a197e5717,6,216,L1_P4,listening,爸爸在说工作。他在哪儿工作？,听录音，回答问题。,说,shuō,speak,💬,"[""A. 大学"", ""B. 超市"", ""C. 说""]",C. 说,The audio says father works at 说.
+d2bc756e-5904-44e3-9ac3-8bc4b72f87ea,6,217,L1_P4,listening,爸爸在米饭工作。他在哪儿工作？,听录音，回答问题。,米饭,mǐfàn,rice,🍚,"[""A. 家"", ""B. 图书馆"", ""C. 米饭""]",C. 米饭,The audio says father works at 米饭.
+a1ef709c-8446-4673-8297-26148abd8718,6,218,L1_P4,listening,爸爸在书工作。他在哪儿工作？,听录音，回答问题。,书,shū,book,📖,"[""A. 超市"", ""B. 书"", ""C. 电影院""]",B. 书,The audio says father works at 书.
+2d8f289f-cd68-4f51-9270-c8844672c52b,6,219,L1_P4,listening,爸爸在上午工作。他在哪儿工作？,听录音，回答问题。,上午,shàngwǔ,morning,🌅,"[""A. 饭店"", ""B. 上午"", ""C. 学校""]",B. 上午,The audio says father works at 上午.
+a476fe1d-400c-4d3f-9d2c-01c9759444d1,6,220,L1_P4,listening,爸爸在学生工作。他在哪儿工作？,听录音，回答问题。,学生,xuéshēng,student,🧑‍🎓,"[""A. 图书馆"", ""B. 学生"", ""C. 医院""]",B. 学生,The audio says father works at 学生.
+15cd5b4f-fef8-485f-b54a-247c8df667a9,6,221,L1_R1,reading,,图片和词语是否匹配？,上班,shàngbān,go to work,💼,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 上班.
+17d5643e-04f1-4445-a183-a18b7a2f02f0,6,222,L1_R1,reading,,图片和词语是否匹配？,三,sān,three,3️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 三, but the word is 来."
+4eafb862-f871-48b8-94bd-a2fb7277106f,6,223,L1_R1,reading,,图片和词语是否匹配？,雨,yǔ,rain,🌧️,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 雨.
+b14ae0b7-e56a-4598-ac36-e1be0f61146e,6,224,L1_R1,reading,,图片和词语是否匹配？,晚上,wǎnshang,evening,🌙,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 晚上.
+9e0efa6d-9b30-48cb-943d-070afed37d1a,6,225,L1_R1,reading,,图片和词语是否匹配？,弟弟,dìdi,younger brother,👦,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 弟弟.
+5f32e093-559b-49d9-84dd-b2fb5bb39990,6,226,L1_R2,reading,,我喜欢喝。,喝,hē,drink,🥤,"[""A. 🥤"", ""B. ✈️"", ""C. 🏠""]",A,"The sentence says '我喜欢喝。', so the correct image is 喝."
+b5a64df2-68bb-4f57-a245-5ef2c6b4d98c,6,227,L1_R2,reading,,我喜欢四。,四,sì,four,4️⃣,"[""A. 4️⃣"", ""B. 💬"", ""C. 🍚""]",A,"The sentence says '我喜欢四。', so the correct image is 四."
+30744652-9f8c-42fa-bf28-4b3e086ee7cf,6,228,L1_R2,reading,,我喜欢下午。,下午,xiàwǔ,afternoon,🌇,"[""A. 🎬"", ""B. 8️⃣"", ""C. 🌇""]",C,"The sentence says '我喜欢下午。', so the correct image is 下午."
+a36a075b-4dad-498b-b600-2adadde87e66,6,229,L1_R2,reading,,我喜欢今天。,今天,jīntiān,today,📅,"[""A. 👩‍🏫"", ""B. 📅"", ""C. 📖""]",B,"The sentence says '我喜欢今天。', so the correct image is 今天."
+1ce42bd7-99a2-4ae6-adea-fe15e3268aba,6,230,L1_R2,reading,,这是飞机。,飞机,fēijī,airplane,✈️,"[""A. 🌧️"", ""B. 🐶"", ""C. ✈️""]",C,"The sentence says '这是飞机。', so the correct image is 飞机."
+dca28d1d-4319-4d51-bbcb-b5732c9510c8,6,231,L1_R3,reading,,我喜欢吃______。,超市,chāoshì,supermarket,🛒,"[""A. 包子 (bāozi)"", ""B. 天气 (tiānqì)"", ""C. 杯子 (bēizi)"", ""D. 喝 (hē)"", ""E. 姐姐 (jiějie)"", ""F. 超市 (chāoshì)""]",F. 超市 (chāoshì),The sentence needs the word 超市.
+2140cd24-32c7-41c3-a29d-2dea84873d1d,6,232,L1_R3,reading,,我喜欢吃______。,出租车,chūzūchē,taxi,🚕,"[""A. 鱼 (yú)"", ""B. 超市 (chāoshì)"", ""C. 杯子 (bēizi)"", ""D. 饭店 (fàndiàn)"", ""E. 出租车 (chūzūchē)"", ""F. 起床 (qǐchuáng)""]",E. 出租车 (chūzūchē),The sentence needs the word 出租车.
+0838a85a-7a09-418e-a48e-221b929eb4c9,6,233,L1_R3,reading,,这是______。,早饭,zǎofàn,breakfast,🍳,"[""A. 上午 (shàngwǔ)"", ""B. 水 (shuǐ)"", ""C. 出租车 (chūzūchē)"", ""D. 书 (shū)"", ""E. 早饭 (zǎofàn)"", ""F. 睡觉 (shuìjiào)""]",E. 早饭 (zǎofàn),The sentence needs the word 早饭.
+bb452c04-7431-4c99-a1ba-358d7f01d0db,6,234,L1_R3,reading,,这是______。,钱,qián,money,💰,"[""A. 明天 (míngtiān)"", ""B. 钱 (qián)"", ""C. 爸爸 (bàba)"", ""D. 起床 (qǐchuáng)"", ""E. 书 (shū)"", ""F. 电脑 (diànnǎo)""]",B. 钱 (qián),The sentence needs the word 钱.
+8e9e9910-d265-4c4b-a5a2-52fcf38d8730,6,235,L1_R3,reading,,我喜欢吃______。,猫,māo,cat,🐱,"[""A. 五 (wǔ)"", ""B. 火车 (huǒchē)"", ""C. 老师 (lǎoshī)"", ""D. 学校 (xuéxiào)"", ""E. 猫 (māo)"", ""F. 下雨 (xiàyǔ)""]",E. 猫 (māo),The sentence needs the word 猫.
+06f6c981-f0d6-4e4e-8c22-6e3ccb9673c8,6,236,L1_R4,reading,,A: 这是什么？ B: 这是______。,火车,huǒchē,train,🚂,"[""A. 火车"", ""B. 二"", ""C. 生病""]",A. 火车,The dialog needs the word 火车.
+6701b5c1-69b3-40ac-89cd-21012a3f2b33,6,237,L1_R4,reading,,A: 这是什么？ B: 这是______。,开车,kāichē,drive,🚗,"[""A. 开车"", ""B. 狗"", ""C. 二""]",A. 开车,The dialog needs the word 开车.
+582781ce-2cc6-464e-a177-0e9402bd3ded,6,238,L1_R4,reading,,A: 这是什么？ B: 这是______。,睡觉,shuìjiào,sleep,😴,"[""A. 睡觉"", ""B. 鸡蛋"", ""C. 水""]",A. 睡觉,The dialog needs the word 睡觉.
+ce06ce3a-899e-4b4a-8da2-427ded377d05,6,239,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,电影院,diànyǐngyuàn,cinema,🎬,"[""A. 三"", ""B. 电影院"", ""C. 今天""]",B. 电影院,The dialog needs the word 电影院.
+6c892f4f-1dd5-49cb-8d44-586b889b1bff,6,240,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,医生,yīshēng,doctor,👨‍⚕️,"[""A. 包子"", ""B. 起床"", ""C. 医生""]",C. 医生,The dialog needs the word 医生.
+1bdf591b-9872-4208-ba69-c58e08d40dd4,7,241,L1_P1,listening,我爱猫,听录音，判断图片是否正确。,超市,chāoshì,supermarket,🛒,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 猫, but the image shows 超市."
+21b420a4-e06b-415a-9ddc-9dfac0365fba,7,242,L1_P1,listening,雨很好,听录音，判断图片是否正确。,商店,shāngdiàn,shop,🏪,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 雨, but the image shows 商店."
+6335785b-8eb4-4931-bcc5-1cb9848e2c19,7,243,L1_P1,listening,弟弟很好,听录音，判断图片是否正确。,弟弟,dìdi,younger brother,👦,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (弟弟).
+07688ef4-8c32-4516-8e0f-ab88eb0fd64a,7,244,L1_P1,listening,我爱晚饭,听录音，判断图片是否正确。,电脑,diànnǎo,computer,💻,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 晚饭, but the image shows 电脑."
+abaec723-e615-4dd1-b676-7392c77c1a69,7,245,L1_P1,listening,上课很好,听录音，判断图片是否正确。,中午,zhōngwǔ,noon,☀️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 上课, but the image shows 中午."
+e04b4fe5-15ba-41af-99fa-27629a65d016,7,246,L1_P2,listening,面条很好,听录音，选出对应的图片。,面条,miàntiáo,noodles,🍜,"[""A. ☀️"", ""B. 2️⃣"", ""C. 🍜""]",C,"The audio says '这是面条', so the correct image is 面条 (🍜)."
+fed5ff96-cfd8-41af-a731-44d2fe545ab9,7,247,L1_P2,listening,我去商店,听录音，选出对应的图片。,商店,shāngdiàn,shop,🏪,"[""A. 💼"", ""B. 🏠"", ""C. 🏪""]",C,"The audio says '爸爸去商店', so the correct image is 商店 (🏪)."
+019f2a42-ddbc-4e72-821f-13e9c51ae7d5,7,248,L1_P2,listening,我爱爸爸,听录音，选出对应的图片。,爸爸,bàba,father,👨,"[""A. 🌅"", ""B. 👨"", ""C. 🛏️""]",B,"The audio says '我爱爸爸', so the correct image is 爸爸 (👨)."
+25d40bec-1e24-47ae-91ef-1eb6465d4fed,7,249,L1_P2,listening,我爱妈妈,听录音，选出对应的图片。,妈妈,māma,mother,👩,"[""A. 👩"", ""B. ✈️"", ""C. 🍎""]",A,"The audio says '妈妈很好', so the correct image is 妈妈 (👩)."
+4e2a7a31-bda5-47a3-9054-216d1b96fca9,7,250,L1_P2,listening,我去医院,听录音，选出对应的图片。,医院,yīyuàn,hospital,🏥,"[""A. 🏥"", ""B. 🚗"", ""C. 💰""]",A,"The audio says '我去医院', so the correct image is 医院 (🏥)."
+b4d73ea2-5717-4fe4-8575-7dd94766819d,7,251,L1_P3,listening,男：这是早上吗？ 女：是，这是早上。,听对话，选出对应的图片。,早上,zǎoshang,early morning,🌄,"[""A. 🌄"", ""B. 🍽️"", ""C. 📺""]",A,The dialog is about 早上.
+547bc3a5-2c87-4e09-b0a5-0301a4a0ef72,7,252,L1_P3,listening,男：你有手机吗？ 女：有，我有手机。,听对话，选出对应的图片。,手机,shǒujī,mobile phone,📱,"[""A. 📱"", ""B. 📚"", ""C. 💰""]",A,The dialog is about 手机.
+bf8d48c7-548b-46aa-94e9-4c4773704177,7,253,L1_P3,listening,男：你有上午吗？ 女：有，我有上午。,听对话，选出对应的图片。,上午,shàngwǔ,morning,🌅,"[""A. 🎬"", ""B. 👩‍🏫"", ""C. 🌅""]",C,The dialog is about 上午.
+24445bfc-187d-4dae-ab27-a2ce7f10cd9a,7,254,L1_P3,listening,男：你有三吗？ 女：有，我有三。,听对话，选出对应的图片。,三,sān,three,3️⃣,"[""A. 9️⃣"", ""B. 3️⃣"", ""C. 🌅""]",B,The dialog is about 三.
+470defed-b5a0-40a7-93ea-a0bf761bed36,7,255,L1_P3,listening,男：你有家吗？ 女：有，我有家。,听对话，选出对应的图片。,家,jiā,home,🏠,"[""A. 3️⃣"", ""B. 🥛"", ""C. 🏠""]",C,The dialog is about 家.
+a096829c-dc2f-4132-a58e-c956d6ddc3ad,7,256,L1_P4,listening,爸爸在午饭工作。他在哪儿工作？,听录音，回答问题。,午饭,wǔfàn,lunch,🍱,"[""A. 午饭"", ""B. 图书馆"", ""C. 商店""]",A. 午饭,The audio says father works at 午饭.
+e4ccdb56-bb50-460c-ab4a-f8184ebc3076,7,257,L1_P4,listening,爸爸在医生工作。他在哪儿工作？,听录音，回答问题。,医生,yīshēng,doctor,👨‍⚕️,"[""A. 饭店"", ""B. 医生"", ""C. 商店""]",B. 医生,The audio says father works at 医生.
+06ca6394-a26b-4d18-a04d-50d3482119bc,7,258,L1_P4,listening,爸爸在桌子工作。他在哪儿工作？,听录音，回答问题。,桌子,zhuōzi,table,🪑,"[""A. 医院"", ""B. 桌子"", ""C. 学校""]",B. 桌子,The audio says father works at 桌子.
+fc98ca87-5d31-492d-a58a-1162e7e15b8d,7,259,L1_P4,listening,爸爸在牛奶工作。他在哪儿工作？,听录音，回答问题。,牛奶,niúnǎi,milk,🥛,"[""A. 电影院"", ""B. 商店"", ""C. 牛奶""]",C. 牛奶,The audio says father works at 牛奶.
+1bb42be5-261f-4e05-b801-8278fea250c3,7,260,L1_P4,listening,爸爸在朋友工作。他在哪儿工作？,听录音，回答问题。,朋友,péngyou,friend,🤝,"[""A. 大学"", ""B. 朋友"", ""C. 图书馆""]",B. 朋友,The audio says father works at 朋友.
+567b03ae-872f-4ff8-a8c1-0e76aad6ee5b,7,261,L1_R1,reading,,图片和词语是否匹配？,学生,xuéshēng,student,🧑‍🎓,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 学生.
+a8debd0c-ac5a-4f95-a39c-113cdb496845,7,262,L1_R1,reading,,图片和词语是否匹配？,弟弟,dìdi,younger brother,👦,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 弟弟, but the word is 床."
+a9c0712a-fa63-45c5-8ef9-819736ace738,7,263,L1_R1,reading,,图片和词语是否匹配？,书店,shūdiàn,bookstore,📚,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 书店.
+d4f838ef-a68f-4bc6-877f-89b184f241ed,7,264,L1_R1,reading,,图片和词语是否匹配？,四,sì,four,4️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 四.
+e9d18951-8c9c-4027-b6c3-405b31433ea3,7,265,L1_R1,reading,,图片和词语是否匹配？,妈妈,māma,mother,👩,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 妈妈, but the word is 电视."
+704e5685-c619-4202-b2c2-60532937e0f7,7,266,L1_R2,reading,,这是米饭。,米饭,mǐfàn,rice,🍚,"[""A. 🐶"", ""B. 🍚"", ""C. 🌇""]",B,"The sentence says '这是米饭。', so the correct image is 米饭."
+3ddf5b8f-8b93-485f-8af1-23626e54f443,7,267,L1_R2,reading,,这是六。,六,liù,six,6️⃣,"[""A. 👦"", ""B. 6️⃣"", ""C. 🥤""]",B,"The sentence says '这是六。', so the correct image is 六."
+f383f00e-7fc2-40ca-bceb-391a0cc054a5,7,268,L1_R2,reading,,这是鱼。,鱼,yú,fish,🐟,"[""A. 📚"", ""B. 🍚"", ""C. 🐟""]",C,"The sentence says '这是鱼。', so the correct image is 鱼."
+ba5384b6-cd8f-4992-b345-b54d870cdd6a,7,269,L1_R2,reading,,这是老师。,老师,lǎoshī,teacher,👩‍🏫,"[""A. 🌤️"", ""B. 👩‍🏫"", ""C. 🥟""]",B,"The sentence says '这是老师。', so the correct image is 老师."
+22259a5f-4cd6-40eb-9f70-3d4f4ff04ad2,7,270,L1_R2,reading,,这是电话。,电话,diànhuà,telephone,📞,"[""A. 📺"", ""B. 📞"", ""C. 📱""]",B,"The sentence says '这是电话。', so the correct image is 电话."
+9bfd044a-9fe0-4be0-8fb2-d59b00825b11,7,271,L1_R3,reading,,这是______。,狗,gǒu,dog,🐶,"[""A. 听 (tīng)"", ""B. 大学 (dàxué)"", ""C. 六 (liù)"", ""D. 狗 (gǒu)"", ""E. 水 (shuǐ)"", ""F. 学生 (xuéshēng)""]",D. 狗 (gǒu),The sentence needs the word 狗.
+780c34c6-7e41-47a4-89a5-633dfd5d5266,7,272,L1_R3,reading,,这是______。,喝,hē,drink,🥤,"[""A. 椅子 (yǐzi)"", ""B. 茶 (chá)"", ""C. 大学 (dàxué)"", ""D. 做饭 (zuòfàn)"", ""E. 喝 (hē)"", ""F. 上课 (shàngkè)""]",E. 喝 (hē),The sentence needs the word 喝.
+ee9f1b5c-03be-4de0-a0e2-4e9cdb55c99c,7,273,L1_R3,reading,,这是______。,书,shū,book,📖,"[""A. 牛奶 (niúnǎi)"", ""B. 医院 (yīyuàn)"", ""C. 上班 (shàngbān)"", ""D. 书 (shū)"", ""E. 开车 (kāichē)"", ""F. 说 (shuō)""]",D. 书 (shū),The sentence needs the word 书.
+703e9c74-ceb9-4129-915c-28c6569aac32,7,274,L1_R3,reading,,我喜欢吃______。,去,qù,go,🚶,"[""A. 去 (qù)"", ""B. 医院 (yīyuàn)"", ""C. 菜 (cài)"", ""D. 爸爸 (bàba)"", ""E. 来 (lái)"", ""F. 九 (jiǔ)""]",A. 去 (qù),The sentence needs the word 去.
+90a347ab-5d52-455a-bfba-df02114a13e3,7,275,L1_R3,reading,,我喜欢吃______。,七,qī,seven,7️⃣,"[""A. 医院 (yīyuàn)"", ""B. 七 (qī)"", ""C. 出租车 (chūzūchē)"", ""D. 家 (jiā)"", ""E. 八 (bā)"", ""F. 牛奶 (niúnǎi)""]",B. 七 (qī),The sentence needs the word 七.
+6c467c00-1d98-4d34-8455-5eba3989b83a,7,276,L1_R4,reading,,A: 这是什么？ B: 这是______。,饺子,jiǎozi,dumpling,🥟,"[""A. 饺子"", ""B. 猫"", ""C. 出租车""]",A. 饺子,The dialog needs the word 饺子.
+8b7ee463-c6bf-4972-93d9-7199f27734dc,7,277,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,听,tīng,listen,👂,"[""A. 弟弟"", ""B. 明天"", ""C. 听""]",C. 听,The dialog needs the word 听.
+117ec97b-b51f-45df-8397-1fb75f2ae847,7,278,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,一,yī,one,1️⃣,"[""A. 睡觉"", ""B. 看"", ""C. 一""]",C. 一,The dialog needs the word 一.
+1f409e72-a017-4212-bc17-57e5afaf7fc2,7,279,L1_R4,reading,,A: 这是什么？ B: 这是______。,开车,kāichē,drive,🚗,"[""A. 椅子"", ""B. 大学"", ""C. 开车""]",C. 开车,The dialog needs the word 开车.
+b40879c5-7a02-4977-a66f-dd20be7dc013,7,280,L1_R4,reading,,A: 这是什么？ B: 这是______。,看,kàn,see,👀,"[""A. 面包"", ""B. 晚上"", ""C. 看""]",C. 看,The dialog needs the word 看.
+6b785e87-d9d9-44ba-8dc0-3b87a270d04a,8,281,L1_P1,listening,我爱今天,听录音，判断图片是否正确。,买,mǎi,buy,🛍️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 今天, but the image shows 买."
+1e313445-4acd-4652-b2bc-86bebf42020c,8,282,L1_P1,listening,我爱菜,听录音，判断图片是否正确。,狗,gǒu,dog,🐶,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 菜, but the image shows 狗."
+5283a5fc-ae03-4fa5-9da9-b3ae68596a8f,8,283,L1_P1,listening,明天很好,听录音，判断图片是否正确。,听,tīng,listen,👂,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 明天, but the image shows 听."
+18271b0e-54b5-4e72-9c69-29419fcfb1f4,8,284,L1_P1,listening,我吃,听录音，判断图片是否正确。,吃,chī,eat,🍴,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (吃).
+331152ec-6584-4639-9b3a-14418dfde507,8,285,L1_P1,listening,我爱中午,听录音，判断图片是否正确。,中午,zhōngwǔ,noon,☀️,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (中午).
+86548b8b-7591-4774-a430-33925588aee3,8,286,L1_P2,listening,十很好,听录音，选出对应的图片。,十,shí,ten,🔟,"[""A. 🔟"", ""B. 💰"", ""C. 👨‍⚕️""]",A,"The audio says '我爱十', so the correct image is 十 (🔟)."
+bc250ffb-d76c-4a6a-9f5a-7ea8407b6f59,8,287,L1_P2,listening,我爱面条,听录音，选出对应的图片。,面条,miàntiáo,noodles,🍜,"[""A. 🚂"", ""B. 🍱"", ""C. 🍜""]",C,"The audio says '我爱面条', so the correct image is 面条 (🍜)."
+dff6288b-fdbd-4ad4-a5fa-940495694b2d,8,288,L1_P2,listening,我爱下午,听录音，选出对应的图片。,下午,xiàwǔ,afternoon,🌇,"[""A. 🌇"", ""B. 🛏️"", ""C. 🤝""]",A,"The audio says '我爱下午', so the correct image is 下午 (🌇)."
+36d22460-abb5-4d4e-b25f-68db0b5eeeed,8,289,L1_P2,listening,这是飞机,听录音，选出对应的图片。,飞机,fēijī,airplane,✈️,"[""A. 👦"", ""B. 🌧️"", ""C. ✈️""]",C,"The audio says '飞机很好', so the correct image is 飞机 (✈️)."
+8570701b-20e0-4ec7-b014-caa16d51c9d0,8,290,L1_P2,listening,朋友很好,听录音，选出对应的图片。,朋友,péngyou,friend,🤝,"[""A. 👨‍⚕️"", ""B. 🌤️"", ""C. 🤝""]",C,"The audio says '朋友很好', so the correct image is 朋友 (🤝)."
+e1001da8-901c-4e35-b4d1-456c99be159a,8,291,L1_P3,listening,男：你有雪吗？ 女：有，我有雪。,听对话，选出对应的图片。,雪,xuě,snow,❄️,"[""A. 📖"", ""B. 🪑"", ""C. ❄️""]",C,The dialog is about 雪.
+bfcb0668-b799-4c45-8c8a-ee0695a1e79e,8,292,L1_P3,listening,男：你有电视吗？ 女：有，我有电视。,听对话，选出对应的图片。,电视,diànshì,television,📺,"[""A. 🎓"", ""B. 🍱"", ""C. 📺""]",C,The dialog is about 电视.
+5666e9ba-50a9-4678-82fe-07f992d28de1,8,293,L1_P3,listening,男：你有饭店吗？ 女：有，我有饭店。,听对话，选出对应的图片。,饭店,fàndiàn,restaurant,🍽️,"[""A. 🏥"", ""B. 🍽️"", ""C. 🚶""]",B,The dialog is about 饭店.
+159c9a20-ab87-44cb-8c0d-25ed82536dba,8,294,L1_P3,listening,男：你有鸡蛋吗？ 女：有，我有鸡蛋。,听对话，选出对应的图片。,鸡蛋,jīdàn,egg,🥚,"[""A. 🥬"", ""B. 📺"", ""C. 🥚""]",C,The dialog is about 鸡蛋.
+bbcaa2e7-38d7-4fb3-a977-0beb105c0281,8,295,L1_P3,listening,男：你有书店吗？ 女：有，我有书店。,听对话，选出对应的图片。,书店,shūdiàn,bookstore,📚,"[""A. 🥬"", ""B. 🎓"", ""C. 📚""]",C,The dialog is about 书店.
+16219655-22d8-4d29-ac5d-18676c273a2e,8,296,L1_P4,listening,爸爸在大学工作。他在哪儿工作？,听录音，回答问题。,大学,dàxué,university,🎓,"[""A. 家"", ""B. 大学"", ""C. 电影院""]",B. 大学,The audio says father works at 大学.
+9f9ea1b7-7315-416c-9d7a-d65e6d797b2e,8,297,L1_P4,listening,爸爸在桌子工作。他在哪儿工作？,听录音，回答问题。,桌子,zhuōzi,table,🪑,"[""A. 家"", ""B. 学校"", ""C. 桌子""]",C. 桌子,The audio says father works at 桌子.
+84985126-c527-44fb-ac1f-91a1d8cf40dd,8,298,L1_P4,listening,爸爸在妈妈工作。他在哪儿工作？,听录音，回答问题。,妈妈,māma,mother,👩,"[""A. 家"", ""B. 超市"", ""C. 妈妈""]",C. 妈妈,The audio says father works at 妈妈.
+f22cf7ae-1796-49a4-b105-42203beeecaf,8,299,L1_P4,listening,爸爸在家工作。他在哪儿工作？,听录音，回答问题。,家,jiā,home,🏠,"[""A. 饭店"", ""B. 家"", ""C. 商店""]",B. 家,The audio says father works at 家.
+90ca3f2e-03e6-4751-b691-cc9972a2d8ac,8,300,L1_P4,listening,爸爸在晚饭工作。他在哪儿工作？,听录音，回答问题。,晚饭,wǎnfàn,dinner,🍽️,"[""A. 晚饭"", ""B. 超市"", ""C. 商店""]",A. 晚饭,The audio says father works at 晚饭.
+a9b46727-9dd4-4da3-93da-eb93aac56778,8,301,L1_R1,reading,,图片和词语是否匹配？,杯子,bēizi,cup,🥤,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 杯子.
+75af3581-5210-4c11-b218-895b04d66b5b,8,302,L1_R1,reading,,图片和词语是否匹配？,雨,yǔ,rain,🌧️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 雨, but the word is 火车."
+464a393b-c2d5-4955-ac4b-7e403c2b5d65,8,303,L1_R1,reading,,图片和词语是否匹配？,下雨,xiàyǔ,rain (v),🌧️,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 下雨.
+b0cb3d2d-3323-4012-9e20-5b8cbecf4343,8,304,L1_R1,reading,,图片和词语是否匹配？,鱼,yú,fish,🐟,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 鱼, but the word is 早上."
+a95d0821-911b-442b-97be-19f508b4f37a,8,305,L1_R1,reading,,图片和词语是否匹配？,哥哥,gēge,older brother,👱‍♂️,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 哥哥.
+dc1c2c23-c4bc-44d8-9b39-cd96ddd0aba1,8,306,L1_R2,reading,,这是苹果。,苹果,píngguǒ,apple,🍎,"[""A. 👂"", ""B. 🛒"", ""C. 🍎""]",C,"The sentence says '这是苹果。', so the correct image is 苹果."
+0f0b78c8-fe57-4cb8-85c2-f81a22a685ba,8,307,L1_R2,reading,,我喜欢早饭。,早饭,zǎofàn,breakfast,🍳,"[""A. 🍳"", ""B. 🥤"", ""C. 🍴""]",A,"The sentence says '我喜欢早饭。', so the correct image is 早饭."
+d3b4f033-938b-4a3d-8f47-2f6eb1747ce0,8,308,L1_R2,reading,,我喜欢生病。,生病,shēngbìng,get sick,🤒,"[""A. 🤒"", ""B. 🍵"", ""C. 🪑""]",A,"The sentence says '我喜欢生病。', so the correct image is 生病."
+bc279743-729a-47d9-80e7-e39d66cd1745,8,309,L1_R2,reading,,这是开车。,开车,kāichē,drive,🚗,"[""A. 🚗"", ""B. 🍵"", ""C. 🍴""]",A,"The sentence says '这是开车。', so the correct image is 开车."
+1409bab6-aa40-4c1a-a40b-bec70c22e6ee,8,310,L1_R2,reading,,我喜欢牛奶。,牛奶,niúnǎi,milk,🥛,"[""A. 🥛"", ""B. 👋"", ""C. 🌄""]",A,"The sentence says '我喜欢牛奶。', so the correct image is 牛奶."
+aa4f7bca-aeee-4e2c-ab7f-86bc10d2f827,8,311,L1_R3,reading,,这是______。,六,liù,six,6️⃣,"[""A. 上学 (shàngxué)"", ""B. 钱 (qián)"", ""C. 上课 (shàngkè)"", ""D. 六 (liù)"", ""E. 上班 (shàngbān)"", ""F. 吃 (chī)""]",D. 六 (liù),The sentence needs the word 六.
+d0c46634-ad5f-452c-88fc-a855e96bc81f,8,312,L1_R3,reading,,我喜欢吃______。,手机,shǒujī,mobile phone,📱,"[""A. 学校 (xuéxiào)"", ""B. 手机 (shǒujī)"", ""C. 书店 (shūdiàn)"", ""D. 面包 (miànbāo)"", ""E. 上学 (shàngxué)"", ""F. 买 (mǎi)""]",B. 手机 (shǒujī),The sentence needs the word 手机.
+d75efaa6-d871-4232-b55f-9a37f09433b7,8,313,L1_R3,reading,,我喜欢吃______。,上学,shàngxué,go to school,🏫,"[""A. 上学 (shàngxué)"", ""B. 面包 (miànbāo)"", ""C. 手机 (shǒujī)"", ""D. 中午 (zhōngwǔ)"", ""E. 茶 (chá)"", ""F. 学校 (xuéxiào)""]",A. 上学 (shàngxué),The sentence needs the word 上学.
+b32e6057-f11d-46d0-a2c1-517268b327bb,8,314,L1_R3,reading,,这是______。,电影院,diànyǐngyuàn,cinema,🎬,"[""A. 电影院 (diànyǐngyuàn)"", ""B. 哥哥 (gēge)"", ""C. 苹果 (píngguǒ)"", ""D. 猫 (māo)"", ""E. 包子 (bāozi)"", ""F. 吃 (chī)""]",A. 电影院 (diànyǐngyuàn),The sentence needs the word 电影院.
+0fc9ec2f-9f65-461a-83c8-09ea31a00ed6,8,315,L1_R3,reading,,我喜欢吃______。,听,tīng,listen,👂,"[""A. 朋友 (péngyou)"", ""B. 书 (shū)"", ""C. 睡觉 (shuìjiào)"", ""D. 雨 (yǔ)"", ""E. 十 (shí)"", ""F. 听 (tīng)""]",F. 听 (tīng),The sentence needs the word 听.
+c22d494a-b20a-4386-9a83-25174b44502b,8,316,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,医院,yīyuàn,hospital,🏥,"[""A. 五"", ""B. 杯子"", ""C. 医院""]",C. 医院,The dialog needs the word 医院.
+358fafef-baf0-4953-a20e-80a86e2e8563,8,317,L1_R4,reading,,A: 这是什么？ B: 这是______。,上班,shàngbān,go to work,💼,"[""A. 三"", ""B. 大学"", ""C. 上班""]",C. 上班,The dialog needs the word 上班.
+30baa941-7e56-47ae-83f2-ed0ff222adbe,8,318,L1_R4,reading,,A: 这是什么？ B: 这是______。,妹妹,mèimei,younger sister,👧,"[""A. 来"", ""B. 妹妹"", ""C. 面包""]",B. 妹妹,The dialog needs the word 妹妹.
+025990a5-b722-4d7a-8dcb-bddc7ec47434,8,319,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,出租车,chūzūchē,taxi,🚕,"[""A. 饭店"", ""B. 六"", ""C. 出租车""]",C. 出租车,The dialog needs the word 出租车.
+c1cba330-d1e9-443b-b3c3-0e44cd791ced,8,320,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,卖,mài,sell,🏷️,"[""A. 水"", ""B. 明天"", ""C. 卖""]",C. 卖,The dialog needs the word 卖.
+274bd883-49e4-4fd9-afff-f5f692e407ea,9,321,L1_P1,listening,妈妈去医院,听录音，判断图片是否正确。,医院,yīyuàn,hospital,🏥,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (医院).
+86ab74d0-2c20-4397-a63c-38c3a617d858,9,322,L1_P1,listening,我买,听录音，判断图片是否正确。,买,mǎi,buy,🛍️,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (买).
+7e64e4ca-a81f-46ef-9c8f-a2b05788aa13,9,323,L1_P1,listening,我爱汽车,听录音，判断图片是否正确。,昨天,zuótiān,yesterday,🗓️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 汽车, but the image shows 昨天."
+10aa27f5-9119-47de-ad18-bdb71c1c4a85,9,324,L1_P1,listening,一很好,听录音，判断图片是否正确。,妹妹,mèimei,younger sister,👧,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 一, but the image shows 妹妹."
+9a392ab4-1a55-45c7-aad0-fd218ac11e7d,9,325,L1_P1,listening,我爱七,听录音，判断图片是否正确。,七,qī,seven,7️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (七).
+8f406eba-eb68-4531-846f-f5148b69cf1d,9,326,L1_P2,listening,下雨很好,听录音，选出对应的图片。,下雨,xiàyǔ,rain (v),🌧️,"[""A. 🍽️"", ""B. 🌧️"", ""C. 🎬""]",B,"The audio says '这是下雨', so the correct image is 下雨 (🌧️)."
+01e76a97-7d4d-4ad9-ad59-e0134d3bc6f8,9,327,L1_P2,listening,我爱姐姐,听录音，选出对应的图片。,姐姐,jiějie,older sister,👱‍♀️,"[""A. 😴"", ""B. 🍽️"", ""C. 👱‍♀️""]",C,"The audio says '姐姐很好', so the correct image is 姐姐 (👱‍♀️)."
+2e9fd5f5-1a7e-4172-82ec-cb7edf6a258f,9,328,L1_P2,listening,我爱下午,听录音，选出对应的图片。,下午,xiàwǔ,afternoon,🌇,"[""A. 🪑"", ""B. 👂"", ""C. 🌇""]",C,"The audio says '下午很好', so the correct image is 下午 (🌇)."
+8f845979-85f8-47d9-96d1-4a49974df791,9,329,L1_P2,listening,这是面条,听录音，选出对应的图片。,面条,miàntiáo,noodles,🍜,"[""A. 👀"", ""B. 🏥"", ""C. 🍜""]",C,"The audio says '这是面条', so the correct image is 面条 (🍜)."
+1d0b4100-ba37-4129-9760-54ef9d0149a6,9,330,L1_P2,listening,这是学生,听录音，选出对应的图片。,学生,xuéshēng,student,🧑‍🎓,"[""A. 📱"", ""B. 6️⃣"", ""C. 🧑‍🎓""]",C,"The audio says '学生很好', so the correct image is 学生 (🧑‍🎓)."
+68065781-f841-423a-97b0-a189761d3a0e,9,331,L1_P3,listening,男：你有昨天吗？ 女：有，我有昨天。,听对话，选出对应的图片。,昨天,zuótiān,yesterday,🗓️,"[""A. 🗓️"", ""B. 📞"", ""C. 🥤""]",A,The dialog is about 昨天.
+8c504364-ec80-4e8d-82e5-e7fe2be50619,9,332,L1_P3,listening,男：你有朋友吗？ 女：有，我有朋友。,听对话，选出对应的图片。,朋友,péngyou,friend,🤝,"[""A. 🏠"", ""B. 🤝"", ""C. 😴""]",B,The dialog is about 朋友.
+f8699a75-6c92-4f32-abcd-81a7552b62ce,9,333,L1_P3,listening,男：你有电话吗？ 女：有，我有电话。,听对话，选出对应的图片。,电话,diànhuà,telephone,📞,"[""A. 📞"", ""B. 🤝"", ""C. 🍞""]",A,The dialog is about 电话.
+95014f83-9430-4bda-a71a-5812af8881ad,9,334,L1_P3,listening,男：这是书吗？ 女：是，这是书。,听对话，选出对应的图片。,书,shū,book,📖,"[""A. 📖"", ""B. 🥚"", ""C. 7️⃣""]",A,The dialog is about 书.
+c4a6caab-945a-4e85-8585-307c7c090e7d,9,335,L1_P3,listening,男：你有电视吗？ 女：有，我有电视。,听对话，选出对应的图片。,电视,diànshì,television,📺,"[""A. 📺"", ""B. 🛏️"", ""C. 📖""]",A,The dialog is about 电视.
+09e1ef2b-c376-4d09-a0a9-77fe10960e2c,9,336,L1_P4,listening,爸爸在六工作。他在哪儿工作？,听录音，回答问题。,六,liù,six,6️⃣,"[""A. 医院"", ""B. 六"", ""C. 商店""]",B. 六,The audio says father works at 六.
+b644a59e-8c4e-4563-9232-a4656c962b35,9,337,L1_P4,listening,爸爸在早饭工作。他在哪儿工作？,听录音，回答问题。,早饭,zǎofàn,breakfast,🍳,"[""A. 饭店"", ""B. 电影院"", ""C. 早饭""]",C. 早饭,The audio says father works at 早饭.
+caeb5a38-6857-467e-9309-fdc627e0150c,9,338,L1_P4,listening,爸爸在出租车工作。他在哪儿工作？,听录音，回答问题。,出租车,chūzūchē,taxi,🚕,"[""A. 出租车"", ""B. 电影院"", ""C. 图书馆""]",A. 出租车,The audio says father works at 出租车.
+188b5ba8-dfd2-4929-baf4-a4bc4a51395b,9,339,L1_P4,listening,爸爸在卖工作。他在哪儿工作？,听录音，回答问题。,卖,mài,sell,🏷️,"[""A. 大学"", ""B. 电影院"", ""C. 卖""]",C. 卖,The audio says father works at 卖.
+b09ae5a3-286e-4d41-837b-587e51197d4d,9,340,L1_P4,listening,爸爸在吃工作。他在哪儿工作？,听录音，回答问题。,吃,chī,eat,🍴,"[""A. 家"", ""B. 图书馆"", ""C. 吃""]",C. 吃,The audio says father works at 吃.
+284529cd-e3a8-470d-be44-3a55c3ec3c35,9,341,L1_R1,reading,,图片和词语是否匹配？,买,mǎi,buy,🛍️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 买, but the word is 米饭."
+cef723ab-4ddf-40c9-bd71-9c114051fc4d,9,342,L1_R1,reading,,图片和词语是否匹配？,妈妈,māma,mother,👩,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 妈妈.
+f0050c42-92e1-4015-952f-23075f16dd6b,9,343,L1_R1,reading,,图片和词语是否匹配？,鱼,yú,fish,🐟,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 鱼, but the word is 上午."
+af766897-233f-409f-a051-85bb473ed9c8,9,344,L1_R1,reading,,图片和词语是否匹配？,做饭,zuòfàn,cook,👨‍🍳,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 做饭.
+9e41e683-5536-4616-831b-be6ecb57e211,9,345,L1_R1,reading,,图片和词语是否匹配？,听,tīng,listen,👂,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 听.
+bcca5488-7443-467d-987f-6c1b440ec3ce,9,346,L1_R2,reading,,我喜欢下班。,下班,xiàbān,finish work,🏠,"[""A. 🏠"", ""B. 🛒"", ""C. 🏷️""]",A,"The sentence says '我喜欢下班。', so the correct image is 下班."
+8ebeb291-a8ed-4eb8-84c8-55f5e9ad472f,9,347,L1_R2,reading,,我喜欢学校。,学校,xuéxiào,school,🏫,"[""A. 🏪"", ""B. 🏫"", ""C. 👨‍⚕️""]",B,"The sentence says '我喜欢学校。', so the correct image is 学校."
+aac7ab06-f0e2-4331-b14e-ee0c9eba3aa3,9,348,L1_R2,reading,,这是衣服。,衣服,yīfu,clothes,👕,"[""A. 👨"", ""B. 👕"", ""C. 🍵""]",B,"The sentence says '这是衣服。', so the correct image is 衣服."
+faffe6b5-3456-441f-951a-54c42bea8bf5,9,349,L1_R2,reading,,这是说。,说,shuō,speak,💬,"[""A. 🍽️"", ""B. 📅"", ""C. 💬""]",C,"The sentence says '这是说。', so the correct image is 说."
+5a898282-1b66-4cdc-a1a9-ae7257e44be2,9,350,L1_R2,reading,,我喜欢妹妹。,妹妹,mèimei,younger sister,👧,"[""A. 👧"", ""B. 📞"", ""C. 🏠""]",A,"The sentence says '我喜欢妹妹。', so the correct image is 妹妹."
+3be0b874-7f21-41f5-848f-8330c34e68be,9,351,L1_R3,reading,,我喜欢吃______。,鸡蛋,jīdàn,egg,🥚,"[""A. 买 (mǎi)"", ""B. 妹妹 (mèimei)"", ""C. 姐姐 (jiějie)"", ""D. 面条 (miàntiáo)"", ""E. 鸡蛋 (jīdàn)"", ""F. 钱 (qián)""]",E. 鸡蛋 (jīdàn),The sentence needs the word 鸡蛋.
+f84a381c-6163-4eeb-b2b9-09a043343294,9,352,L1_R3,reading,,我喜欢吃______。,明天,míngtiān,tomorrow,📆,"[""A. 明天 (míngtiān)"", ""B. 八 (bā)"", ""C. 电视 (diànshì)"", ""D. 妈妈 (māma)"", ""E. 饭店 (fàndiàn)"", ""F. 起床 (qǐchuáng)""]",A. 明天 (míngtiān),The sentence needs the word 明天.
+33d2a09b-a38a-4605-931e-b3f6359c15bd,9,353,L1_R3,reading,,我喜欢吃______。,猫,māo,cat,🐱,"[""A. 猫 (māo)"", ""B. 苹果 (píngguǒ)"", ""C. 弟弟 (dìdi)"", ""D. 包子 (bāozi)"", ""E. 书 (shū)"", ""F. 中午 (zhōngwǔ)""]",A. 猫 (māo),The sentence needs the word 猫.
+97cf18f6-f5d5-47b1-8ba4-e7801876dabe,9,354,L1_R3,reading,,我喜欢吃______。,中午,zhōngwǔ,noon,☀️,"[""A. 桌子 (zhuōzi)"", ""B. 猫 (māo)"", ""C. 做饭 (zuòfàn)"", ""D. 姐姐 (jiějie)"", ""E. 医生 (yīshēng)"", ""F. 中午 (zhōngwǔ)""]",F. 中午 (zhōngwǔ),The sentence needs the word 中午.
+3d886e23-bb5b-46b6-a687-6d97745698d2,9,355,L1_R3,reading,,我喜欢吃______。,睡觉,shuìjiào,sleep,😴,"[""A. 睡觉 (shuìjiào)"", ""B. 姐姐 (jiějie)"", ""C. 九 (jiǔ)"", ""D. 十 (shí)"", ""E. 电脑 (diànnǎo)"", ""F. 明天 (míngtiān)""]",A. 睡觉 (shuìjiào),The sentence needs the word 睡觉.
+725ac450-344d-46aa-8be5-311ec52aa331,9,356,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,大学,dàxué,university,🎓,"[""A. 饭店"", ""B. 卖"", ""C. 大学""]",C. 大学,The dialog needs the word 大学.
+00ad4eda-7a11-4348-9848-eb19e4e2c456,9,357,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,狗,gǒu,dog,🐶,"[""A. 狗"", ""B. 家"", ""C. 苹果""]",A. 狗,The dialog needs the word 狗.
+a070586d-d234-4290-aca8-1a2b53e9f272,9,358,L1_R4,reading,,A: 这是什么？ B: 这是______。,天气,tiānqì,weather,🌤️,"[""A. 天气"", ""B. 昨天"", ""C. 电话""]",A. 天气,The dialog needs the word 天气.
+d349f482-18c8-4b0a-a6a3-98b0b7ee3957,9,359,L1_R4,reading,,A: 这是什么？ B: 这是______。,超市,chāoshì,supermarket,🛒,"[""A. 电视"", ""B. 超市"", ""C. 猫""]",B. 超市,The dialog needs the word 超市.
+b320bf9a-f5d4-4618-82c7-e502cd574421,9,360,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,去,qù,go,🚶,"[""A. 牛奶"", ""B. 下雨"", ""C. 去""]",C. 去,The dialog needs the word 去.
+9b930d29-ccf2-4dee-b12c-c81db9fd4558,10,361,L1_P1,listening,我爱五,听录音，判断图片是否正确。,五,wǔ,five,5️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (五).
+e4296f12-b594-4a48-968c-ac16f50b51c6,10,362,L1_P1,listening,我爱下午,听录音，判断图片是否正确。,来,lái,come,👋,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 下午, but the image shows 来."
+03a1a8b4-d690-4bad-b3f5-b624c616cba2,10,363,L1_P1,listening,我爱午饭,听录音，判断图片是否正确。,看,kàn,see,👀,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 午饭, but the image shows 看."
+5fc2234c-b140-4199-b361-82129ba1d36f,10,364,L1_P1,listening,这是中午,听录音，判断图片是否正确。,下雨,xiàyǔ,rain (v),🌧️,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The audio says 中午, but the image shows 下雨."
+17d157f1-7e8e-4ff6-bb38-61f351c1b30e,10,365,L1_P1,listening,我爱上课,听录音，判断图片是否正确。,上课,shàngkè,attend class,📚,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The audio matches the image (上课).
+cf7c929d-26d8-4d88-a80b-f94adfa5ae30,10,366,L1_P2,listening,水果很好,听录音，选出对应的图片。,水果,shuǐguǒ,fruit,🍎,"[""A. 🍎"", ""B. 🐱"", ""C. 🏥""]",A,"The audio says '我爱水果', so the correct image is 水果 (🍎)."
+9dd2c1b6-316e-43bf-949a-64fa3fef0bf2,10,367,L1_P2,listening,晚上很好,听录音，选出对应的图片。,晚上,wǎnshang,evening,🌙,"[""A. 🛏️"", ""B. 🥚"", ""C. 🌙""]",C,"The audio says '这是晚上', so the correct image is 晚上 (🌙)."
+695cb752-aa9c-4c49-9533-7ebe1af2859f,10,368,L1_P2,listening,这是电话,听录音，选出对应的图片。,电话,diànhuà,telephone,📞,"[""A. 📞"", ""B. 🔟"", ""C. 🌤️""]",A,"The audio says '这是电话', so the correct image is 电话 (📞)."
+905098bb-d87e-4aec-a4f4-e81d579a717a,10,369,L1_P2,listening,这是卖,听录音，选出对应的图片。,卖,mài,sell,🏷️,"[""A. 🏷️"", ""B. 🗓️"", ""C. 🛒""]",A,"The audio says '卖很好', so the correct image is 卖 (🏷️)."
+1d9186f5-a77a-46fc-9dbe-d15c496afc0e,10,370,L1_P2,listening,这是火车,听录音，选出对应的图片。,火车,huǒchē,train,🚂,"[""A. 🍎"", ""B. 🚂"", ""C. ☀️""]",B,"The audio says '我爱火车', so the correct image is 火车 (🚂)."
+84cfb5ef-ac34-4573-a849-60c9df684d82,10,371,L1_P3,listening,男：这是早上吗？ 女：是，这是早上。,听对话，选出对应的图片。,早上,zǎoshang,early morning,🌄,"[""A. 👨‍⚕️"", ""B. 🍴"", ""C. 🌄""]",C,The dialog is about 早上.
+8e38ba7e-3283-4243-9c42-8c55ebf6eec4,10,372,L1_P3,listening,男：这是六吗？ 女：是，这是六。,听对话，选出对应的图片。,六,liù,six,6️⃣,"[""A. 6️⃣"", ""B. 📆"", ""C. 🏥""]",A,The dialog is about 六.
+d16a8075-8e39-4ac4-b546-846143c2c182,10,373,L1_P3,listening,男：这是昨天吗？ 女：是，这是昨天。,听对话，选出对应的图片。,昨天,zuótiān,yesterday,🗓️,"[""A. 🐟"", ""B. 🗓️"", ""C. 🍱""]",B,The dialog is about 昨天.
+f73c797c-e18c-431f-b4b5-1052cab9ff53,10,374,L1_P3,listening,男：你有雪吗？ 女：有，我有雪。,听对话，选出对应的图片。,雪,xuě,snow,❄️,"[""A. ❄️"", ""B. 🏠"", ""C. 🥚""]",A,The dialog is about 雪.
+50cc1628-c2b3-474f-aa53-ad1ffd34ad34,10,375,L1_P3,listening,男：这是衣服吗？ 女：是，这是衣服。,听对话，选出对应的图片。,衣服,yīfu,clothes,👕,"[""A. 🚕"", ""B. 🥟"", ""C. 👕""]",C,The dialog is about 衣服.
+0120ba56-26e4-44a5-a4a7-aed6b9574cbf,10,376,L1_P4,listening,爸爸在四工作。他在哪儿工作？,听录音，回答问题。,四,sì,four,4️⃣,"[""A. 四"", ""B. 商店"", ""C. 大学""]",A. 四,The audio says father works at 四.
+7747bf88-0063-4406-8b93-2b8af5c5848b,10,377,L1_P4,listening,爸爸在哥哥工作。他在哪儿工作？,听录音，回答问题。,哥哥,gēge,older brother,👱‍♂️,"[""A. 哥哥"", ""B. 医院"", ""C. 商店""]",A. 哥哥,The audio says father works at 哥哥.
+c418b01d-0c43-441e-8996-16dd6054ff1a,10,378,L1_P4,listening,爸爸在书工作。他在哪儿工作？,听录音，回答问题。,书,shū,book,📖,"[""A. 商店"", ""B. 图书馆"", ""C. 书""]",C. 书,The audio says father works at 书.
+73ce669e-4e2f-4119-85cd-c6763e6aa53a,10,379,L1_P4,listening,爸爸在茶工作。他在哪儿工作？,听录音，回答问题。,茶,chá,tea,🍵,"[""A. 茶"", ""B. 图书馆"", ""C. 医院""]",A. 茶,The audio says father works at 茶.
+811963e4-e887-4556-aa1a-f37accabe49b,10,380,L1_P4,listening,爸爸在妈妈工作。他在哪儿工作？,听录音，回答问题。,妈妈,māma,mother,👩,"[""A. 大学"", ""B. 图书馆"", ""C. 妈妈""]",C. 妈妈,The audio says father works at 妈妈.
+640fcdfb-f7c4-4ee0-9e13-43df0a6247be,10,381,L1_R1,reading,,图片和词语是否匹配？,汽车,qìchē,car,🚗,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 汽车.
+685fdb66-c5fc-4c30-9bec-ae474f97b85f,10,382,L1_R1,reading,,图片和词语是否匹配？,电影院,diànyǐngyuàn,cinema,🎬,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 电影院.
+29bf90ef-ca8c-48ff-bc6b-b2fd625eb931,10,383,L1_R1,reading,,图片和词语是否匹配？,爸爸,bàba,father,👨,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 爸爸, but the word is 看病."
+20ce84db-dfe0-4338-b7b6-c3df52fa49a5,10,384,L1_R1,reading,,图片和词语是否匹配？,椅子,yǐzi,chair,🪑,"[""A. 对 ✓"", ""B. 错 ✗""]",A. 对 ✓,The image matches the word 椅子.
+43e332e3-e6aa-4b1a-910f-906c096111cb,10,385,L1_R1,reading,,图片和词语是否匹配？,七,qī,seven,7️⃣,"[""A. 对 ✓"", ""B. 错 ✗""]",B. 错 ✗,"The image shows 七, but the word is 手机."
+02f6e8b7-3561-4e7d-b2ee-a0154f802701,10,386,L1_R2,reading,,这是饺子。,饺子,jiǎozi,dumpling,🥟,"[""A. 🥟"", ""B. 🏥"", ""C. 📚""]",A,"The sentence says '这是饺子。', so the correct image is 饺子."
+0078c882-c661-43c6-8bbe-f72afb042a11,10,387,L1_R2,reading,,这是看。,看,kàn,see,👀,"[""A. 👀"", ""B. 🐶"", ""C. 🏥""]",A,"The sentence says '这是看。', so the correct image is 看."
+bac98ced-2a8a-4a6f-a9b2-3343d9249015,10,388,L1_R2,reading,,这是家。,家,jiā,home,🏠,"[""A. 🌇"", ""B. 📚"", ""C. 🏠""]",C,"The sentence says '这是家。', so the correct image is 家."
+66e7734a-9766-4b41-8947-fed95fa47e43,10,389,L1_R2,reading,,这是一。,一,yī,one,1️⃣,"[""A. 🌤️"", ""B. 🥛"", ""C. 1️⃣""]",C,"The sentence says '这是一。', so the correct image is 一."
+b9a34003-79f8-490b-b9c5-db0d9c905e45,10,390,L1_R2,reading,,这是狗。,狗,gǒu,dog,🐶,"[""A. 📅"", ""B. 🐶"", ""C. 💬""]",B,"The sentence says '这是狗。', so the correct image is 狗."
+64be3996-c3cf-4fcc-b3e3-40c7f3b5ba4a,10,391,L1_R3,reading,,我喜欢吃______。,十,shí,ten,🔟,"[""A. 上午 (shàngwǔ)"", ""B. 三 (sān)"", ""C. 十 (shí)"", ""D. 雨 (yǔ)"", ""E. 睡觉 (shuìjiào)"", ""F. 早上 (zǎoshang)""]",C. 十 (shí),The sentence needs the word 十.
+28384ae8-5ae8-4834-99a8-84d2c9b5a9a2,10,392,L1_R3,reading,,我喜欢吃______。,超市,chāoshì,supermarket,🛒,"[""A. 超市 (chāoshì)"", ""B. 做饭 (zuòfàn)"", ""C. 早饭 (zǎofàn)"", ""D. 手机 (shǒujī)"", ""E. 电影院 (diànyǐngyuàn)"", ""F. 菜 (cài)""]",A. 超市 (chāoshì),The sentence needs the word 超市.
+5c0727c5-da1c-4b59-8ca0-48226040aba4,10,393,L1_R3,reading,,我喜欢吃______。,明天,míngtiān,tomorrow,📆,"[""A. 明天 (míngtiān)"", ""B. 椅子 (yǐzi)"", ""C. 晚饭 (wǎnfàn)"", ""D. 手机 (shǒujī)"", ""E. 杯子 (bēizi)"", ""F. 妹妹 (mèimei)""]",A. 明天 (míngtiān),The sentence needs the word 明天.
+f8d9ed9b-7681-4313-bf13-c67f94758109,10,394,L1_R3,reading,,我喜欢吃______。,鸡蛋,jīdàn,egg,🥚,"[""A. 钱 (qián)"", ""B. 起床 (qǐchuáng)"", ""C. 苹果 (píngguǒ)"", ""D. 鱼 (yú)"", ""E. 鸡蛋 (jīdàn)"", ""F. 书店 (shūdiàn)""]",E. 鸡蛋 (jīdàn),The sentence needs the word 鸡蛋.
+1ccc3e43-c748-4ada-95fb-0215ebfab360,10,395,L1_R3,reading,,这是______。,饭店,fàndiàn,restaurant,🍽️,"[""A. 天气 (tiānqì)"", ""B. 上课 (shàngkè)"", ""C. 苹果 (píngguǒ)"", ""D. 饭店 (fàndiàn)"", ""E. 五 (wǔ)"", ""F. 一 (yī)""]",D. 饭店 (fàndiàn),The sentence needs the word 饭店.
+55562fde-f79d-4985-b0e4-f1020c260850,10,396,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,包子,bāozi,steamed bun,🥟,"[""A. 包子"", ""B. 电话"", ""C. 面条""]",A. 包子,The dialog needs the word 包子.
+f41c6787-cdd2-4870-8f9a-6037a3eb7215,10,397,L1_R4,reading,,A: 这是什么？ B: 这是______。,苹果,píngguǒ,apple,🍎,"[""A. 去"", ""B. 电视"", ""C. 苹果""]",C. 苹果,The dialog needs the word 苹果.
+7e75ffe8-0b76-44cc-86e9-759f38206055,10,398,L1_R4,reading,,A: 你喜欢______吗？ B: 喜欢。,姐姐,jiějie,older sister,👱‍♀️,"[""A. 今天"", ""B. 雨"", ""C. 姐姐""]",C. 姐姐,The dialog needs the word 姐姐.
+afaf5851-4868-469b-9182-c491df02750a,10,399,L1_R4,reading,,A: 这是什么？ B: 这是______。,钱,qián,money,💰,"[""A. 钱"", ""B. 五"", ""C. 做饭""]",A. 钱,The dialog needs the word 钱.
+8f5c2d5d-20dc-44dc-8e13-ceb1d3f76b05,10,400,L1_R4,reading,,A: 这是什么？ B: 这是______。,生病,shēngbìng,get sick,🤒,"[""A. 桌子"", ""B. 出租车"", ""C. 生病""]",C. 生病,The dialog needs the word 生病.

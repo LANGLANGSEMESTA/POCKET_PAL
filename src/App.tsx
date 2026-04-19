@@ -8,6 +8,7 @@ import { ForgotPassword } from './components/Auth/ForgotPassword';
 import { ResetPassword } from './components/Auth/ResetPassword';
 import { Dashboard } from './components/Dashboard/Dashboard';
 import { SubjectExam } from './components/Exam/SubjectExam';
+import { HskSimulator } from './components/Exam/HskSimulator';
 import { Results } from './components/Results/Results';
 import { AdminPanel } from './components/Admin/AdminPanel';
 import PrivacyPolicy from './components/Legal/PrivacyPolicy';
@@ -21,11 +22,13 @@ import { ArrowLeft } from 'lucide-react';
 import AffiliateDashboard, { AffiliateGuide } from './components/Affiliate/AffiliateDashboard';
 import PaymentSuccess from './components/Payment/PaymentSuccess';
 import { HskTocflPage } from './components/Landing/HskTocflPage';
+import { TranslationService } from './components/Translation/TranslationService';
 
 type AppView =
   | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
   | 'dashboard' | 'exam' | 'results' | 'admin' | 'affiliate' | 'affiliate-guide'
-  | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary' | 'payment-success' | 'hsk-tocfl';
+  | 'privacy' | 'terms' | 'refund' | 'contact' | 'glossary' | 'payment-success'
+  | 'hsk-tocfl' | 'hsk-simulator-l1' | 'hsk-simulator-l2' | 'translation';
 
 function AppContent() {
   const { user, loading } = useAuth();
@@ -40,7 +43,6 @@ function AppContent() {
     return () => subscription.unsubscribe();
   }, []);
 
-  
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setView('landing');
@@ -116,7 +118,7 @@ function AppContent() {
     if (view === 'reset-password') return <ResetPassword onSuccess={() => setView('login')} />;
     return (
       <>
-        <LandingPage onNavigate={(newView) => setView(newView as AppView)} onNavigateHsk={() => setView('hsk-tocfl')} />
+        <LandingPage onNavigate={(newView) => setView(newView as AppView)} onNavigateHsk={() => setView('hsk-tocfl')} onNavigateTranslation={() => setView('register')} />
         <Footer onNavigate={setView} />
       </>
     );
@@ -125,6 +127,18 @@ function AppContent() {
   // ── Authenticated pages ──
   if (view === 'forgot-password') return <ForgotPassword onBack={() => setView('login')} />;
   if (view === 'reset-password') return <ResetPassword onSuccess={() => setView('login')} />;
+
+  // HSK Simulator — L1 & L2 (free tier, login required)
+  if (view === 'hsk-simulator-l1') {
+    return <HskSimulator level="HSK1" onBack={() => setView('dashboard')} />;
+  }
+  if (view === 'hsk-simulator-l2') {
+    return <HskSimulator level="HSK2" onBack={() => setView('dashboard')} />;
+  }
+
+  if (view === 'translation') {
+    return <TranslationService onBack={() => setView('dashboard')} />;
+  }
 
   if (view === 'exam') {
     return (
@@ -201,6 +215,8 @@ function AppContent() {
         onGlossary={() => setView('glossary')}
         onAffiliate={() => setView('affiliate')}
         onUpgrade={() => setView('payment-success')}
+        onHskSimulator={(level) => setView(level === 'HSK1' ? 'hsk-simulator-l1' : 'hsk-simulator-l2')}
+        onTranslation={() => setView('translation')}
       />
       <Footer onNavigate={setView} />
     </>
