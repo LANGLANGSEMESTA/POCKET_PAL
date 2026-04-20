@@ -221,6 +221,9 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
         <button onClick={() => handleDownload('square')} disabled={downloading !== null} className="px-5 py-3 bg-[#374151] text-white rounded-xl font-semibold hover:bg-[#1f2937] transition-all disabled:opacity-50 text-sm">
           {downloading === 'square' ? '⏳ Generating...' : '⬜ Download Square'}
         </button>
+        <button onClick={() => handleDownload(previewFormat)} disabled={downloading !== null} className="px-5 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 text-sm">
+          {downloading !== null ? '⏳ Generating...' : '📤 Share'}
+        </button>
       </div>
       <p className="text-xs text-gray-400 text-center mt-3">Certificate ID: {sessionId.slice(0, 8).toUpperCase()}</p>
     </div>
