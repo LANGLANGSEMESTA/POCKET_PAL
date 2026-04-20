@@ -309,10 +309,9 @@ export function Results({ sessionId, onClose }: ResultsProps) {
             })}
           </div>
         </div>
-/>
-            </div>
-          </div>
-        )}
+          />
+        </div>
+
 
         <div className="mt-6 text-center">
           <button onClick={onClose} className="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors">
