@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { motion } from 'framer-motion';
-import {
-  Trophy, Clock, CheckCircle, XCircle, AlertTriangle, TrendingUp, Languages, BookOpen, Share2,
-} from 'lucide-react';
+import { Trophy, Clock, CheckCircle, XCircle, AlertTriangle, TrendingUp, Languages, BookOpen } from 'lucide-react';
 import { Certificate } from './Certificate';
 
 interface ResultsProps {
@@ -41,7 +39,6 @@ export function Results({ sessionId, onClose }: ResultsProps) {
   const [showPinyin, setShowPinyin] = useState(false);
   const [showEnglish, setShowEnglish] = useState(false);
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
-  const [userName, setUserName] = useState('CSCA Student');
 
   useEffect(() => { if (user) loadResults(); }, [user, sessionId]);
 
@@ -51,18 +48,15 @@ export function Results({ sessionId, onClose }: ResultsProps) {
       const { data: session } = await supabase.from('exam_sessions').select('*').eq('id', sessionId).single();
       if (!session) throw new Error('Session not found');
 
-      const { data: profile } = await supabase.from('user_profiles').select('full_name').eq('id', user.id).maybeSingle();
-      if (profile?.full_name) setUserName(profile.full_name);
-
       const { data: answers } = await supabase.from('user_answers')
         .select('question_id, selected_answer, is_correct, time_spent_seconds')
         .eq('session_id', sessionId);
 
-      const questionIds = answers?.map((a) => a.question_id) || [];
+      const questionIds = answers?.map((a: any) => a.question_id) || [];
       const { data: questions } = await supabase.from('question_bank').select('*').in('id', questionIds);
 
-      const results: QuestionResult[] = (questions || []).map((q) => {
-        const answer = answers?.find((a) => a.question_id === q.id);
+      const results: QuestionResult[] = (questions || []).map((q: any) => {
+        const answer = answers?.find((a: any) => a.question_id === q.id);
         return { ...q, selected_answer: answer?.selected_answer || null, is_correct: answer?.is_correct || false, time_spent_seconds: answer?.time_spent_seconds || 0 };
       });
 
@@ -74,7 +68,6 @@ export function Results({ sessionId, onClose }: ResultsProps) {
         if (q.is_correct) breakdownData[q.topic][q.difficulty].correct += 1;
       });
 
-      // Auto-expand wrong answers
       const wrongIds = new Set(results.map((r, i) => !r.is_correct ? String(i) : null).filter(Boolean) as string[]);
       setExpandedQuestions(wrongIds);
       setSessionData(session);
@@ -87,15 +80,6 @@ export function Results({ sessionId, onClose }: ResultsProps) {
     }
   };
 
-  const calculateDifficultyBreakdown = () => {
-    const db = { Easy: { correct: 0, total: 0 }, Medium: { correct: 0, total: 0 }, Hard: { correct: 0, total: 0 } };
-    questionResults.forEach((q) => {
-      const d = q.difficulty as 'Easy' | 'Medium' | 'Hard';
-      if (db[d]) { db[d].total += 1; if (q.is_correct) db[d].correct += 1; }
-    });
-    return db;
-  };
-
   const getLangLabel = (mode: string) => {
     if (mode === 'CN') return '🇨🇳 Bahasa Pengantar: Chinese (中文)';
     if (mode === 'EN') return '🌍 Bahasa Pengantar: English Only';
@@ -103,17 +87,21 @@ export function Results({ sessionId, onClose }: ResultsProps) {
     return mode;
   };
 
-  if (loading) return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center">
-      <div className="text-blue-900 text-xl">Loading results...</div>
-    </div>
-  );
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center">
+        <div className="text-blue-900 text-xl">Loading results...</div>
+      </div>
+    );
+  }
 
-  if (!sessionData) return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center">
-      <div className="text-red-900 text-xl">Session not found</div>
-    </div>
-  );
+  if (!sessionData) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center">
+        <div className="text-red-900 text-xl">Session not found</div>
+      </div>
+    );
+  }
 
   const scorePercentage = sessionData.score_percentage || 0;
   const predictedScore = sessionData.predicted_csca_score || 0;
@@ -121,10 +109,12 @@ export function Results({ sessionId, onClose }: ResultsProps) {
   const tabSwitchCount = sessionData.tab_switch_count || 0;
   const examMode = sessionData.exam_mode || 'exam';
   const languageMode = sessionData.language_mode || null;
+  const subject = sessionData.subject || 'Physics';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 py-8 px-4">
       <div className="max-w-6xl mx-auto">
+
         {wasAutoSubmitted && (
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
             className="bg-red-600 text-white p-4 rounded-lg mb-6 flex items-center gap-3">
@@ -188,7 +178,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
                     return (
                       <tr key={topic} className="border-b border-gray-200 hover:bg-gray-50">
                         <td className="px-4 py-3 font-medium text-gray-900">{topic}</td>
-                        {['Easy','Medium','Hard'].map(d => (
+                        {['Easy', 'Medium', 'Hard'].map(d => (
                           <td key={d} className="px-4 py-3 text-center">
                             {difficulties[d] ? (
                               <span className={`inline-block px-2 py-1 rounded ${difficulties[d].correct === difficulties[d].total ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
@@ -197,7 +187,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
                             ) : <span className="text-gray-400">-</span>}
                           </td>
                         ))}
-                        <td className="px-4 py-3 text-center font-bold">{correct}/{total} ({((correct/total)*100).toFixed(0)}%)</td>
+                        <td className="px-4 py-3 text-center font-bold">{correct}/{total} ({((correct / total) * 100).toFixed(0)}%)</td>
                       </tr>
                     );
                   })}
@@ -207,11 +197,10 @@ export function Results({ sessionId, onClose }: ResultsProps) {
           </div>
         </div>
 
-        {/* Certificate */}
         <div className="mb-6">
           <Certificate
             sessionId={sessionId}
-            subject={sessionData.subject || (sessionData.set_id?.includes('Math') ? 'Mathematics' : sessionData.set_id?.includes('Chem') ? 'Chemistry' : 'Physics')}
+            subject={subject}
             languageMode={languageMode}
             score={Math.round(scorePercentage)}
             predictedScore={Math.round(predictedScore)}
@@ -221,7 +210,6 @@ export function Results({ sessionId, onClose }: ResultsProps) {
           />
         </div>
 
-        {/* Question Review */}
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-gray-900">Question Review</h2>
@@ -244,11 +232,16 @@ export function Results({ sessionId, onClose }: ResultsProps) {
               const isSlowAnswer = q.time_spent_seconds > 90;
               return (
                 <div key={qId} className={`border-2 rounded-lg ${q.is_correct ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'}`}>
-                  <div className="p-4 cursor-pointer" onClick={() => setExpandedQuestions(prev => {
-                    const n = new Set(prev); isExpanded ? n.delete(qId) : n.add(qId); return n;
-                  })}>
+                  <div className="p-4 cursor-pointer" onClick={() => {
+                    const n = new Set(expandedQuestions);
+                    isExpanded ? n.delete(qId) : n.add(qId);
+                    setExpandedQuestions(n);
+                  }}>
                     <div className="flex items-start gap-3">
-                      {q.is_correct ? <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" /> : <XCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />}
+                      {q.is_correct
+                        ? <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
+                        : <XCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+                      }
                       <div className="flex-1">
                         <p className="font-semibold text-gray-900">Question {idx + 1}: {q.question_zh}</p>
                         <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
@@ -269,7 +262,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
                         {showPinyin && q.question_py && <p className="text-gray-600 italic">{q.question_py}</p>}
                         {showEnglish && q.question_en && <p className="text-blue-700">{q.question_en}</p>}
                         <div className="grid grid-cols-1 gap-2">
-                          {['A','B','C','D'].map((option) => {
+                          {['A', 'B', 'C', 'D'].map((option) => {
                             const optZh = `opt_${option.toLowerCase()}_zh` as keyof QuestionResult;
                             const optPy = `opt_${option.toLowerCase()}_py` as keyof QuestionResult;
                             const optEn = `opt_${option.toLowerCase()}_en` as keyof QuestionResult;
@@ -315,6 +308,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
             Back to Dashboard
           </button>
         </div>
+
       </div>
     </div>
   );
