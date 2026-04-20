@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import {
   Trophy, Clock, CheckCircle, XCircle, AlertTriangle, TrendingUp, Languages, BookOpen, Share2,
 } from 'lucide-react';
-import { ShareableResultCard } from '../SocialShare/ShareableResultCard';
 import { Certificate } from './Certificate';
 
 interface ResultsProps {
@@ -212,7 +211,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
         <div className="mb-6">
           <Certificate
             sessionId={sessionId}
-            subject={sessionData.subject || sessionData.set_id?.includes('Math') ? 'Mathematics' : sessionData.set_id?.includes('Chem') ? 'Chemistry' : 'Physics'}
+            subject={sessionData.subject || (sessionData.set_id?.includes('Math') ? 'Mathematics' : sessionData.set_id?.includes('Chem') ? 'Chemistry' : 'Physics')}
             languageMode={languageMode}
             score={Math.round(scorePercentage)}
             predictedScore={Math.round(predictedScore)}
@@ -310,28 +309,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
             })}
           </div>
         </div>
-
-        {sessionData.share_token && (
-          <div className="mt-8">
-            <div className="bg-white rounded-2xl shadow-xl p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <Share2 className="w-6 h-6 text-blue-600" />
-                <h2 className="text-2xl font-bold text-gray-900">Share Your Results</h2>
-              </div>
-              <ShareableResultCard
-                userName={userName}
-                subject={sessionData.set_id?.includes('Math') ? 'Mathematics' : sessionData.set_id?.includes('Chem') ? 'Chemistry' : 'Physics'}
-                score={scorePercentage}
-                predictedScore={predictedScore}
-                easyCorrect={calculateDifficultyBreakdown().Easy.correct}
-                easyTotal={calculateDifficultyBreakdown().Easy.total}
-                mediumCorrect={calculateDifficultyBreakdown().Medium.correct}
-                mediumTotal={calculateDifficultyBreakdown().Medium.total}
-                hardCorrect={calculateDifficultyBreakdown().Hard.correct}
-                hardTotal={calculateDifficultyBreakdown().Hard.total}
-                shareToken={sessionData.share_token}
-                testDate={new Date(sessionData.submitted_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}
-              />
+/>
             </div>
           </div>
         )}
