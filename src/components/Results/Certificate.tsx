@@ -71,13 +71,24 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
     const ref = format === 'ig' ? certIgRef : certSqRef;
     if (!ref.current) return;
     setDownloading(format);
+    // Wait for images to fully load
+    await new Promise(resolve => setTimeout(resolve, 500));
     try {
       const html2canvas = (await import('html2canvas')).default;
       const el = ref.current;
+      if (!el || el.offsetWidth === 0 || el.offsetHeight === 0) {
+        alert('Please wait a moment and try again.');
+        setDownloading(null);
+        return;
+      }
       const canvas = await html2canvas(el, {
         scale: 2, useCORS: false, allowTaint: true,
         backgroundColor: '#0a0a0a', logging: false,
         width: el.offsetWidth, height: el.offsetHeight,
+        onclone: (doc) => {
+          const imgs = doc.querySelectorAll('img');
+          imgs.forEach(img => { if (!img.complete) img.style.display = 'none'; });
+        },
       });
       const fmt = format === 'ig' ? 'Instagram-4x5' : 'Square-1x1';
       const link = document.createElement('a');
