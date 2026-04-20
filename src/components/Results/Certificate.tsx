@@ -112,6 +112,60 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
     }
   };
 
+  const handleShare = async () => {
+    const ref = previewFormat === 'ig' ? certIgRef : certSqRef;
+    if (!ref.current) return;
+    setDownloading(previewFormat);
+    const el = ref.current;
+    el.style.position = 'fixed';
+    el.style.top = '0';
+    el.style.left = '0';
+    el.style.zIndex = '9999';
+    el.style.opacity = '0';
+    el.style.pointerEvents = 'none';
+    await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await html2canvas(el, {
+        scale: 2, useCORS: false, allowTaint: true,
+        backgroundColor: '#0a0a0a', logging: false,
+        width: el.offsetWidth, height: el.offsetHeight,
+      });
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], `CSCA-Certificate.png`, { type: 'image/png' });
+        if (navigator.share && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'CSCA Certificate',
+            text: `I scored ${score}/100 on CSCA Gateway! 🎓`,
+            files: [file],
+          });
+        } else {
+          // Fallback: download then show share links
+          const url = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = 'CSCA-Certificate.png';
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          const text = encodeURIComponent(`I scored ${score}/100 on CSCA Gateway! 🎓 Practice at https://cscagateway.com`);
+          window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+      }, 'image/png');
+    } catch (err) {
+      console.error('Share error:', err);
+    } finally {
+      el.style.position = 'absolute';
+      el.style.top = '-99999px';
+      el.style.left = '-99999px';
+      el.style.zIndex = '-1';
+      el.style.opacity = '1';
+      el.style.pointerEvents = 'auto';
+      setDownloading(null);
+    }
+  };
+
   const CertContent = ({ width, height }: { width: number; height: number }) => {
     const pad = 60;
     const contentW = width - pad * 2;
@@ -221,7 +275,7 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
         <button onClick={() => handleDownload('square')} disabled={downloading !== null} className="px-5 py-3 bg-[#374151] text-white rounded-xl font-semibold hover:bg-[#1f2937] transition-all disabled:opacity-50 text-sm">
           {downloading === 'square' ? '⏳ Generating...' : '⬜ Download Square'}
         </button>
-        <button onClick={() => handleDownload(previewFormat)} disabled={downloading !== null} className="px-5 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 text-sm">
+        <button onClick={handleShare} disabled={downloading !== null} className="px-5 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 text-sm">
           {downloading !== null ? '⏳ Generating...' : '📤 Share'}
         </button>
       </div>
