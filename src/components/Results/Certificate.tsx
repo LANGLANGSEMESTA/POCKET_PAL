@@ -29,7 +29,8 @@ type Format = 'ig' | 'square';
 
 export function Certificate({ sessionId, subject, languageMode, score, correctAnswers, totalQuestions, submittedAt }: CertificateProps) {
   const { user } = useAuth();
-  const previewRef = useRef<HTMLDivElement>(null);
+  const certIgRef = useRef<HTMLDivElement>(null);
+  const certSqRef = useRef<HTMLDivElement>(null);
   const [fullName, setFullName] = useState('');
   const [downloading, setDownloading] = useState<Format | null>(null);
   const [previewFormat, setPreviewFormat] = useState<Format>('ig');
@@ -67,21 +68,31 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
   };
 
   const handleDownload = async (format: Format) => {
-    if (!previewRef.current) return;
+    const ref = format === 'ig' ? certIgRef : certSqRef;
+    if (!ref.current) return;
     setDownloading(format);
-    await new Promise(resolve => setTimeout(resolve, 300));
+    // Make visible temporarily for html2canvas
+    const el = ref.current;
+    el.style.position = 'fixed';
+    el.style.top = '0';
+    el.style.left = '0';
+    el.style.zIndex = '9999';
+    el.style.opacity = '0';
+    el.style.pointerEvents = 'none';
+    await new Promise(resolve => setTimeout(resolve, 500));
     try {
       const html2canvas = (await import('html2canvas')).default;
-      const el = previewRef.current;
       const canvas = await html2canvas(el, {
         scale: 2,
         useCORS: false,
         allowTaint: true,
         backgroundColor: '#0a0a0a',
         logging: false,
+        width: el.offsetWidth,
+        height: el.offsetHeight,
       });
-      const link = document.createElement('a');
       const fmt = format === 'ig' ? 'Instagram-4x5' : 'Square-1x1';
+      const link = document.createElement('a');
       link.download = `CSCA-${tier.name}-${subject}-${fmt}.png`;
       link.href = canvas.toDataURL('image/png');
       document.body.appendChild(link);
@@ -91,16 +102,87 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
       console.error('Download error:', err);
       alert('Download gagal, coba lagi.');
     } finally {
+      el.style.position = 'absolute';
+      el.style.top = '-99999px';
+      el.style.left = '-99999px';
+      el.style.zIndex = '-1';
+      el.style.opacity = '1';
+      el.style.pointerEvents = 'auto';
       setDownloading(null);
     }
   };
 
+  const CertContent = ({ width, height }: { width: number; height: number }) => {
+    const pad = 60;
+    const contentW = width - pad * 2;
+    const logoSize = Math.floor(width / 3);
+    const langLabel = getLangLabel(languageMode);
+    return (
+      <div style={{ width: `${width}px`, height: `${height}px`, background: tier.bg, position: 'relative', overflow: 'hidden', fontFamily: 'Georgia, serif', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+        <div style={{ position: 'absolute', inset: '16px', border: `2px solid ${tier.border}`, borderRadius: '8px', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: '26px', border: `1px solid ${tier.accent}`, opacity: 0.2, borderRadius: '4px', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: '380px', color: tier.accent, opacity: 0.03, userSelect: 'none', lineHeight: 1 }}>{tier.zh}</div>
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '300px', background: `radial-gradient(ellipse at 50% 0%, ${tier.glow} 0%, transparent 70%)` }} />
+        {[{top:'32px',left:'32px',sx:1,sy:1},{top:'32px',right:'32px',sx:-1,sy:1},{bottom:'32px',left:'32px',sx:1,sy:-1},{bottom:'32px',right:'32px',sx:-1,sy:-1}].map((c,i) => (
+          <svg key={i} width="40" height="40" style={{ position: 'absolute', ...c as any, opacity: 0.5, transform: `scale(${c.sx},${c.sy})` }}>
+            <path d="M3 37 L3 3 L37 3" fill="none" stroke={tier.accent} strokeWidth="1.5" />
+            <circle cx="10" cy="10" r="3" fill="none" stroke={tier.accent} strokeWidth="1" />
+            <circle cx="10" cy="10" r="1" fill={tier.accent} />
+          </svg>
+        ))}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', width: `${contentW}px`, zIndex: 1 }}>
+          <img src={LOGO_BASE64} style={{ width: `${logoSize}px`, height: `${logoSize}px`, borderRadius: '50%', objectFit: 'cover' }} alt="CSCA" />
+          <div style={{ fontSize: '12px', letterSpacing: '5px', color: tier.accent, textTransform: 'uppercase', opacity: 0.85 }}>CSCA · GATEWAY</div>
+          <div style={{ background: 'rgba(0,0,0,0.4)', border: `1px solid ${tier.border}`, borderRadius: '20px', padding: '5px 20px' }}>
+            <span style={{ color: tier.accent, fontSize: '11px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>{"★ ".repeat(tier.stars).trim()}  {tier.name}</span>
+          </div>
+          <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.55, fontStyle: 'italic' }}>{tier.subtitle}</div>
+          <div style={{ width: '100%', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`, opacity: 0.4 }} />
+          <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.45, fontStyle: 'italic' }}>This certifies that</div>
+          <div style={{ fontSize: '40px', fontWeight: 'bold', color: '#ffffff', textAlign: 'center', lineHeight: 1.2 }}>{fullName || 'Student Name'}</div>
+          <div style={{ width: '280px', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)` }} />
+          <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.45, fontStyle: 'italic' }}>has successfully completed the</div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+            <div style={{ fontSize: '20px', fontWeight: 'bold', color: tier.accent, textAlign: 'center', letterSpacing: '1px' }}>{subject} Readiness Assessment</div>
+            {langLabel && (
+              <div style={{ fontSize: '11px', background: 'rgba(0,0,0,0.4)', border: `1px solid ${tier.border}`, borderRadius: '10px', padding: '3px 14px', color: tier.accent, fontFamily: 'sans-serif', letterSpacing: '1px' }}>
+                {langLabel}
+              </div>
+            )}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', background: 'rgba(0,0,0,0.35)', border: `1px solid ${tier.border}`, borderRadius: '12px', padding: '14px 28px' }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '54px', fontWeight: 'bold', color: tier.accent, lineHeight: 1, fontFamily: 'sans-serif' }}>{score}</div>
+              <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>/ 100</div>
+            </div>
+            <div style={{ width: '1px', height: '50px', background: tier.border, opacity: 0.4 }} />
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '16px', fontWeight: 'bold', color: tier.accent, fontFamily: 'sans-serif' }}>{correctAnswers}/{totalQuestions}</div>
+              <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>correct</div>
+            </div>
+            <div style={{ width: '1px', height: '50px', background: tier.border, opacity: 0.4 }} />
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '26px', color: tier.accent }}>{tier.zh}</div>
+              <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>{tier.pinyin}</div>
+            </div>
+          </div>
+          <div style={{ width: '100%', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`, opacity: 0.4 }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            {qrBase64 && <img src={qrBase64} style={{ width: '72px', height: '72px', borderRadius: '6px', border: `1px solid ${tier.border}` }} alt="QR" />}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>Scan to practice:</div>
+              <div style={{ fontSize: '14px', color: tier.accent, fontFamily: 'sans-serif', fontWeight: 'bold', letterSpacing: '1px' }}>cscagateway.com</div>
+              <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.35, fontFamily: 'sans-serif' }}>{dateStr}  ·  ID: {sessionId.slice(0, 8).toUpperCase()}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const previewScale = 0.42;
   const igW = 1080; const igH = 1350;
   const sqW = 1080; const sqH = 1080;
-  const width = previewFormat === 'ig' ? igW : sqW;
-  const height = previewFormat === 'ig' ? igH : sqH;
-  const previewScale = 0.42;
-  const langLabel = getLangLabel(languageMode);
 
   return (
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
@@ -113,68 +195,23 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
         <button onClick={() => setPreviewFormat('square')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'square' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>⬜ Square 1:1</button>
       </div>
 
+      {/* Hidden full-res for download - absolute positioned off screen */}
+      <div style={{ position: 'absolute', top: '-99999px', left: '-99999px', zIndex: -1 }}>
+        <div ref={certIgRef}><CertContent width={igW} height={igH} /></div>
+        <div ref={certSqRef}><CertContent width={sqW} height={sqH} /></div>
+      </div>
+
+      {/* Preview */}
       <div className="flex justify-center mb-5 overflow-hidden">
-        <div ref={previewRef} style={{ transform: `scale(${previewScale})`, transformOrigin: 'top center', marginBottom: `${-(height * (1 - previewScale))}px` }}>
-          <div style={{ width: `${width}px`, height: `${height}px`, background: tier.bg, position: 'relative', overflow: 'hidden', fontFamily: 'Georgia, serif', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-            <div style={{ position: 'absolute', inset: '16px', border: `2px solid ${tier.border}`, borderRadius: '8px', pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', inset: '26px', border: `1px solid ${tier.accent}`, opacity: 0.2, borderRadius: '4px', pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: '380px', color: tier.accent, opacity: 0.03, userSelect: 'none', lineHeight: 1 }}>{tier.zh}</div>
-            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '300px', background: `radial-gradient(ellipse at 50% 0%, ${tier.glow} 0%, transparent 70%)` }} />
-            {[{top:'32px',left:'32px',sx:1,sy:1},{top:'32px',right:'32px',sx:-1,sy:1},{bottom:'32px',left:'32px',sx:1,sy:-1},{bottom:'32px',right:'32px',sx:-1,sy:-1}].map((c,i) => (
-              <svg key={i} width="40" height="40" style={{ position: 'absolute', ...c as any, opacity: 0.5, transform: `scale(${c.sx},${c.sy})` }}>
-                <path d="M3 37 L3 3 L37 3" fill="none" stroke={tier.accent} strokeWidth="1.5" />
-                <circle cx="10" cy="10" r="3" fill="none" stroke={tier.accent} strokeWidth="1" />
-                <circle cx="10" cy="10" r="1" fill={tier.accent} />
-              </svg>
-            ))}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', width: `${width - 120}px`, zIndex: 1 }}>
-              <img src={LOGO_BASE64} style={{ width: `${Math.floor(width/3)}px`, height: `${Math.floor(width/3)}px`, borderRadius: '50%', objectFit: 'cover' }} alt="CSCA" />
-              <div style={{ fontSize: '12px', letterSpacing: '5px', color: tier.accent, textTransform: 'uppercase', opacity: 0.85 }}>CSCA · GATEWAY</div>
-              <div style={{ background: 'rgba(0,0,0,0.4)', border: `1px solid ${tier.border}`, borderRadius: '20px', padding: '5px 20px' }}>
-                <span style={{ color: tier.accent, fontSize: '11px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>{'★ '.repeat(tier.stars).trim()}  {tier.name}</span>
-              </div>
-              <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.55, fontStyle: 'italic' }}>{tier.subtitle}</div>
-              <div style={{ width: '100%', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`, opacity: 0.4 }} />
-              <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.45, fontStyle: 'italic' }}>This certifies that</div>
-              <div style={{ fontSize: '40px', fontWeight: 'bold', color: '#ffffff', textAlign: 'center', lineHeight: 1.2 }}>{fullName || 'Student Name'}</div>
-              <div style={{ width: '280px', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)` }} />
-              <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.45, fontStyle: 'italic' }}>has successfully completed the</div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                <div style={{ fontSize: '20px', fontWeight: 'bold', color: tier.accent, textAlign: 'center', letterSpacing: '1px' }}>{subject} Readiness Assessment</div>
-                {langLabel && (
-                  <div style={{ fontSize: '11px', background: 'rgba(0,0,0,0.4)', border: `1px solid ${tier.border}`, borderRadius: '10px', padding: '3px 14px', color: tier.accent, fontFamily: 'sans-serif', letterSpacing: '1px' }}>
-                    {langLabel}
-                  </div>
-                )}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '20px', background: 'rgba(0,0,0,0.35)', border: `1px solid ${tier.border}`, borderRadius: '12px', padding: '14px 28px' }}>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '54px', fontWeight: 'bold', color: tier.accent, lineHeight: 1, fontFamily: 'sans-serif' }}>{score}</div>
-                  <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>/ 100</div>
-                </div>
-                <div style={{ width: '1px', height: '50px', background: tier.border, opacity: 0.4 }} />
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '16px', fontWeight: 'bold', color: tier.accent, fontFamily: 'sans-serif' }}>{correctAnswers}/{totalQuestions}</div>
-                  <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>correct</div>
-                </div>
-                <div style={{ width: '1px', height: '50px', background: tier.border, opacity: 0.4 }} />
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '26px', color: tier.accent }}>{tier.zh}</div>
-                  <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>{tier.pinyin}</div>
-                </div>
-              </div>
-              <div style={{ width: '100%', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`, opacity: 0.4 }} />
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                {qrBase64 && <img src={qrBase64} style={{ width: '72px', height: '72px', borderRadius: '6px', border: `1px solid ${tier.border}` }} alt="QR" />}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>Scan to practice:</div>
-                  <div style={{ fontSize: '14px', color: tier.accent, fontFamily: 'sans-serif', fontWeight: 'bold', letterSpacing: '1px' }}>cscagateway.com</div>
-                  <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.35, fontFamily: 'sans-serif' }}>{dateStr}  ·  ID: {sessionId.slice(0, 8).toUpperCase()}</div>
-                </div>
-              </div>
-            </div>
+        {previewFormat === 'ig' ? (
+          <div style={{ transform: `scale(${previewScale})`, transformOrigin: 'top center', marginBottom: `${-(igH * (1 - previewScale))}px` }}>
+            <CertContent width={igW} height={igH} />
           </div>
-        </div>
+        ) : (
+          <div style={{ transform: `scale(${previewScale})`, transformOrigin: 'top center', marginBottom: `${-(sqH * (1 - previewScale))}px` }}>
+            <CertContent width={sqW} height={sqH} />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-3 justify-center mt-4">
