@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+﻿import { useRef, useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 
@@ -16,11 +16,11 @@ interface CertificateProps {
 }
 
 const TIERS = [
-  { min: 90, max: 100, name: 'MASTER', zh: '卓越', pinyin: 'Zhuóyuè', subtitle: 'Certificate of Excellence', bg: 'linear-gradient(160deg, #0d0800 0%, #2a1800 50%, #0d0800 100%)', accent: '#FFD700', border: '#B8860B', glow: 'rgba(255,215,0,0.18)', stars: 5 },
-  { min: 75, max: 89, name: 'ADVANCED', zh: '优秀', pinyin: 'Yōuxiù', subtitle: 'Certificate of Achievement', bg: 'linear-gradient(160deg, #001008 0%, #002a14 50%, #001008 100%)', accent: '#4ade80', border: '#16a34a', glow: 'rgba(74,222,128,0.15)', stars: 4 },
-  { min: 60, max: 74, name: 'INTERMEDIATE', zh: '良好', pinyin: 'Liánghǎo', subtitle: 'Certificate of Completion', bg: 'linear-gradient(160deg, #000d1a 0%, #001a3d 50%, #000d1a 100%)', accent: '#60a5fa', border: '#2563eb', glow: 'rgba(96,165,250,0.15)', stars: 3 },
-  { min: 40, max: 59, name: 'BEGINNER', zh: '进步', pinyin: 'Jìnbù', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #100500 0%, #2a0e00 50%, #100500 100%)', accent: '#fb923c', border: '#ea580c', glow: 'rgba(251,146,60,0.15)', stars: 2 },
-  { min: 0, max: 39, name: 'PARTICIPANT', zh: '参与', pinyin: 'Cānyù', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #0a0a0a 0%, #1c1c1c 50%, #0a0a0a 100%)', accent: '#9ca3af', border: '#374151', glow: 'rgba(156,163,175,0.08)', stars: 1 },
+  { min: 90, max: 100, name: 'MASTER', zh: 'å“è¶Š', pinyin: 'ZhuÃ³yuÃ¨', subtitle: 'Certificate of Excellence', bg: 'linear-gradient(160deg, #0d0800 0%, #2a1800 50%, #0d0800 100%)', accent: '#FFD700', border: '#B8860B', glow: 'rgba(255,215,0,0.18)', stars: 5 },
+  { min: 75, max: 89, name: 'ADVANCED', zh: 'ä¼˜ç§€', pinyin: 'YÅuxiÃ¹', subtitle: 'Certificate of Achievement', bg: 'linear-gradient(160deg, #001008 0%, #002a14 50%, #001008 100%)', accent: '#4ade80', border: '#16a34a', glow: 'rgba(74,222,128,0.15)', stars: 4 },
+  { min: 60, max: 74, name: 'INTERMEDIATE', zh: 'è‰¯å¥½', pinyin: 'LiÃ¡nghÇŽo', subtitle: 'Certificate of Completion', bg: 'linear-gradient(160deg, #000d1a 0%, #001a3d 50%, #000d1a 100%)', accent: '#60a5fa', border: '#2563eb', glow: 'rgba(96,165,250,0.15)', stars: 3 },
+  { min: 40, max: 59, name: 'BEGINNER', zh: 'è¿›æ­¥', pinyin: 'JÃ¬nbÃ¹', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #100500 0%, #2a0e00 50%, #100500 100%)', accent: '#fb923c', border: '#ea580c', glow: 'rgba(251,146,60,0.15)', stars: 2 },
+  { min: 0, max: 39, name: 'PARTICIPANT', zh: 'å‚ä¸Ž', pinyin: 'CÄnyÃ¹', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #0a0a0a 0%, #1c1c1c 50%, #0a0a0a 100%)', accent: '#9ca3af', border: '#374151', glow: 'rgba(156,163,175,0.08)', stars: 1 },
 ];
 
 const getTier = (score: number) => TIERS.find(t => score >= t.min && score <= t.max) || TIERS[4];
@@ -124,11 +124,11 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
           <img src={LOGO_BASE64} style={{ width: `${logoSize}px`, height: `${logoSize}px`, borderRadius: '50%' }} alt="CSCA" />
           
           {/* Platform name */}
-          <div style={{ fontSize: '12px', letterSpacing: '5px', color: tier.accent, textTransform: 'uppercase', opacity: 0.85 }}>CSCA · GATEWAY</div>
+          <div style={{ fontSize: '12px', letterSpacing: '5px', color: tier.accent, textTransform: 'uppercase', opacity: 0.85 }}>CSCA Â· GATEWAY</div>
           
           {/* Tier badge */}
           <div style={{ background: 'rgba(0,0,0,0.4)', border: `1px solid ${tier.border}`, borderRadius: '20px', padding: '5px 20px' }}>
-            <span style={{ color: tier.accent, fontSize: '11px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>{'★ '.repeat(tier.stars).trim()}  {tier.name}</span>
+            <span style={{ color: tier.accent, fontSize: '11px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>{'â˜… '.repeat(tier.stars).trim()}  {tier.name}</span>
           </div>
           
           {/* Subtitle */}
@@ -177,12 +177,12 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>Scan to practice:</div>
               <div style={{ fontSize: '14px', color: tier.accent, fontFamily: 'sans-serif', fontWeight: 'bold', letterSpacing: '1px' }}>cscagateway.com</div>
-              <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.35, fontFamily: 'sans-serif' }}>{dateStr}  ·  ID: {sessionId.slice(0, 8).toUpperCase()}</div>
+              <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.35, fontFamily: 'sans-serif' }}>{dateStr}  Â·  ID: {sessionId.slice(0, 8).toUpperCase()}</div>
             </div>
           </div>
 
           {/* Footer */}
-          <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.2, fontFamily: 'sans-serif', letterSpacing: '3px', textAlign: 'center' }}>清华大学  ·  北京大学  ·  C9联盟高校</div>
+          <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.2, fontFamily: 'sans-serif', letterSpacing: '3px', textAlign: 'center' }}>æ¸…åŽå¤§å­¦  Â·  åŒ—äº¬å¤§å­¦  Â·  C9è”ç›Ÿé«˜æ ¡</div>
         </div>
       </div>
     );
@@ -195,15 +195,15 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
   return (
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
       <div className="flex items-center justify-between mb-5">
-        <h3 className="font-bold text-[#212121] text-xl">🎓 Your Certificate</h3>
+        <h3 className="font-bold text-[#212121] text-xl">ðŸŽ“ Your Certificate</h3>
         <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: tier.border, color: tier.accent }}>{tier.zh} {tier.name}</span>
       </div>
       <div className="flex gap-2 mb-5 justify-center">
-        <button onClick={() => setPreviewFormat('ig')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'ig' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>📱 Instagram 4:5</button>
-        <button onClick={() => setPreviewFormat('square')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'square' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>⬜ Square 1:1</button>
+        <button onClick={() => setPreviewFormat('ig')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'ig' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>ðŸ“± Instagram 4:5</button>
+        <button onClick={() => setPreviewFormat('square')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'square' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>â¬œ Square 1:1</button>
       </div>
 
-      {/* Hidden full-size for html2canvas — no transform, offscreen */}
+      {/* Hidden full-size for html2canvas â€” no transform, offscreen */}
       <div style={{ position: 'fixed', top: '-99999px', left: '-99999px', zIndex: -1 }}>
         <div ref={certIgRef}><CertContent width={igW} height={igH} /></div>
         <div ref={certSqRef}><CertContent width={sqW} height={sqH} /></div>
@@ -224,12 +224,12 @@ export function Certificate({ sessionId, subject, score, correctAnswers, totalQu
 
       <div className="flex flex-wrap gap-3 justify-center mt-4">
         <button onClick={() => handleDownload('ig')} disabled={downloading === 'ig'} className="px-5 py-3 bg-gradient-to-r from-[#C62828] to-[#E53935] text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 text-sm">
-          {downloading === 'ig' ? '⏳ Generating...' : '📱 Download Instagram'}
+          {downloading === 'ig' ? 'â³ Generating...' : 'ðŸ“± Download Instagram'}
         </button>
         <button onClick={() => handleDownload('square')} disabled={downloading === 'square'} className="px-5 py-3 bg-[#374151] text-white rounded-xl font-semibold hover:bg-[#1f2937] transition-all disabled:opacity-50 text-sm">
-          {downloading === 'square' ? '⏳ Generating...' : '⬜ Download Square'}
+          {downloading === 'square' ? 'â³ Generating...' : 'â¬œ Download Square'}
         </button>
-        <button onClick={handleShare} className="px-5 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all text-sm">📤 Share</button>
+        <button onClick={handleShare} className="px-5 py-3 bg-[#D4AF37] text-white rounded-xl font-semibold hover:opacity-90 transition-all text-sm">ðŸ“¤ Share</button>
       </div>
       <p className="text-xs text-gray-400 text-center mt-3">Certificate ID: {sessionId.slice(0, 8).toUpperCase()}</p>
     </div>
