@@ -24,7 +24,7 @@ from datetime import datetime
 # ============================================================
 # ⚠️ KONFIGURASI - GANTI API KEY ANDA DISINI SAJA ⚠️
 # ============================================================
-DEEPSEEK_API_KEY = "sk-a989507e0d3e4e23ae7ed48779394126"
+DEEPSEEK_API_KEY = "sk-c06da2b220b046b187988232fd926fac"
 # ============================================================
 
 DEEPSEEK_MODEL = "deepseek-chat"
