@@ -113,6 +113,17 @@ function calculateDifficultyDistributionForTopic(topicCount: number): Difficulty
   return { Easy: Math.max(0, easy), Medium: Math.max(0, medium), Hard: Math.max(0, hard) };
 }
 
+// Deduplicate questions by pattern (first 15 chars of question_zh)
+function deduplicateByPattern(questions: any[]): any[] {
+  const seenPatterns = new Set<string>();
+  return questions.filter((q) => {
+    const pattern = (q.question_zh || '').substring(0, 15);
+    if (seenPatterns.has(pattern)) return false;
+    seenPatterns.add(pattern);
+    return true;
+  });
+}
+
 async function fetchQuestionsByTopicAndDifficulty(
   subject: string,
   topic: string,
@@ -132,7 +143,8 @@ async function fetchQuestionsByTopicAndDifficulty(
     query = query.not('id', 'in', `(${excludeIds.join(',')})`);
   }
 
-  const { data, error } = await query.limit(count * 3);
+  // Fetch more to allow dedup filtering
+  const { data, error } = await query.limit(count * 5);
 
   if (error) {
     console.error(`Error fetching ${subject}/${topic}/${difficulty}:`, error);
@@ -144,7 +156,10 @@ async function fetchQuestionsByTopicAndDifficulty(
     return [];
   }
 
-  return data.sort(() => Math.random() - 0.5).slice(0, count);
+  // Shuffle then deduplicate by pattern
+  const shuffled = data.sort(() => Math.random() - 0.5);
+  const deduped = deduplicateByPattern(shuffled);
+  return deduped.slice(0, count);
 }
 
 export async function getPreviouslySeenQuestionIds(userId: string, subject: string): Promise<bigint[]> {
@@ -198,7 +213,10 @@ export async function fetchExamQuestions(
   }
 
   if (allQuestions.length === 0) return [];
-  return allQuestions.sort(() => Math.random() - 0.5).slice(0, totalNeeded);
+
+  // Final dedup across all topics to ensure no pattern repeats in entire exam
+  const finalDeduped = deduplicateByPattern(allQuestions.sort(() => Math.random() - 0.5));
+  return finalDeduped.slice(0, totalNeeded);
 }
 
 /**
@@ -212,7 +230,6 @@ export async function submitExam(
 ): Promise<void> {
   let correctCount = 0;
   
-  // Siapkan data untuk tabel user_answers
   const answerRows = questions.map((q) => {
     const isCorrect = answers[q.id.toString()] === q.answer;
     if (isCorrect) correctCount++;
@@ -228,14 +245,12 @@ export async function submitExam(
   const totalQuestions = questions.length;
   const scorePercentage = (correctCount / totalQuestions) * 100;
 
-  // 1. Simpan detail jawaban (agar review/explanation bisa tampil)
   const { error: answersError } = await supabase
     .from('user_answers')
     .insert(answerRows);
 
   if (answersError) throw new Error('Gagal menyimpan detail jawaban per soal.');
 
-  // 2. Update sesi menjadi selesai
   const { error: sessionError } = await supabase
     .from('exam_sessions')
     .update({
@@ -300,7 +315,6 @@ export function formatQuestionByLanguageMode(
     };
   }
 
-  // CN / COMBO mode
   const qParts: string[] = [];
   if (question.question_zh) qParts.push(question.question_zh);
   if (question.question_py) qParts.push(`(${question.question_py})`);
@@ -335,7 +349,6 @@ export async function initializeExam(
   subject: string,
   selectedLanguageMode?: LanguageMode
 ): Promise<ExamInitResult> {
-  // 1. Check subscription
   const { data: subscription } = await supabase
     .from('user_subscriptions')
     .select('id, status, expires_at, sets_remaining, language_mode')
@@ -357,22 +370,18 @@ export async function initializeExam(
     }
   }
 
-  // 2. Validate
   if (!isFreeTrialMode && !isAdmin && subscription) {
     if (subscription.sets_remaining !== null && subscription.sets_remaining <= 0) throw new Error('No sessions remaining.');
     if (subscription.expires_at && new Date() > new Date(subscription.expires_at)) throw new Error('Subscription expired.');
   }
 
-  // 3. Language
   const baseLanguageMode: LanguageMode = isFreeTrialMode || isAdmin ? 'CN' : (subscription?.language_mode || 'CN');
   let effectiveLanguageMode: LanguageMode = baseLanguageMode;
   if (baseLanguageMode === 'COMBO' && selectedLanguageMode) effectiveLanguageMode = selectedLanguageMode;
 
-  // 4. Fetch
   const questionsToFetch = isFreeTrialMode ? FREE_TRIAL_QUESTIONS : TOTAL_QUESTIONS;
   const questions = await fetchExamQuestions(userId, subject, questionsToFetch);
 
-  // 5. Create session
   const { data: session, error: sessionError } = await supabase
     .from('exam_sessions')
     .insert({
@@ -386,7 +395,6 @@ export async function initializeExam(
 
   if (sessionError) throw new Error('Failed to create session');
 
-  // 6. Consume session
   if (!isFreeTrialMode && !isAdmin) await decrementUserSessions(userId);
 
   return {
