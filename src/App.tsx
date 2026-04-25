@@ -23,6 +23,7 @@ import AffiliateDashboard, { AffiliateGuide } from './components/Affiliate/Affil
 import PaymentSuccess from './components/Payment/PaymentSuccess';
 import { HskTocflPage } from './components/Landing/HskTocflPage';
 import { TranslationService } from './components/Translation/TranslationService';
+import { AiChat } from './components/AiChat';
 
 type AppView =
   | 'landing' | 'login' | 'register' | 'forgot-password' | 'reset-password'
@@ -62,7 +63,6 @@ function AppContent() {
     );
   }
 
-  // ── Public pages (no login required) ──
   if (view === 'payment-success') return <PaymentSuccess onBack={() => setView('dashboard')} />;
   if (view === 'hsk-tocfl') return <HskTocflPage onBack={() => setView('landing')} />;
   if (view === 'privacy') return (<><PrivacyPolicy /><Footer onNavigate={setView} /></>);
@@ -95,7 +95,6 @@ function AppContent() {
     );
   }
 
-  // ── Auth pages ──
   if (!user) {
     if (view === 'login') {
       return (
@@ -120,25 +119,17 @@ function AppContent() {
       <>
         <LandingPage onNavigate={(newView) => setView(newView as AppView)} onNavigateHsk={() => setView('hsk-tocfl')} onNavigateTranslation={() => setView('register')} />
         <Footer onNavigate={setView} />
+        <AiChat />
       </>
     );
   }
 
-  // ── Authenticated pages ──
   if (view === 'forgot-password') return <ForgotPassword onBack={() => setView('login')} />;
   if (view === 'reset-password') return <ResetPassword onSuccess={() => setView('login')} />;
 
-  // HSK Simulator — L1 & L2 (free tier, login required)
-  if (view === 'hsk-simulator-l1') {
-    return <HskSimulator level="HSK1" onBack={() => setView('dashboard')} />;
-  }
-  if (view === 'hsk-simulator-l2') {
-    return <HskSimulator level="HSK2" onBack={() => setView('dashboard')} />;
-  }
-
-  if (view === 'translation') {
-    return <TranslationService onBack={() => setView('dashboard')} />;
-  }
+  if (view === 'hsk-simulator-l1') return <HskSimulator level="HSK1" onBack={() => setView('dashboard')} />;
+  if (view === 'hsk-simulator-l2') return <HskSimulator level="HSK2" onBack={() => setView('dashboard')} />;
+  if (view === 'translation') return <TranslationService onBack={() => setView('dashboard')} />;
 
   if (view === 'exam') {
     return (
@@ -164,6 +155,7 @@ function AppContent() {
           }}
         />
         <Footer onNavigate={setView} />
+        <AiChat />
       </>
     );
   }
@@ -182,6 +174,7 @@ function AppContent() {
       <>
         <AffiliateDashboard onBack={() => setView('dashboard')} />
         <Footer onNavigate={setView} />
+        <AiChat />
       </>
     );
   }
@@ -199,6 +192,7 @@ function AppContent() {
           <GlossaryBrowser />
         </div>
         <Footer onNavigate={setView} />
+        <AiChat />
       </div>
     );
   }
@@ -219,6 +213,7 @@ function AppContent() {
         onTranslation={() => setView('translation')}
       />
       <Footer onNavigate={setView} />
+      <AiChat />
     </>
   );
 }
