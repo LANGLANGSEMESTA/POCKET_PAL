@@ -39,6 +39,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
   const [showPinyin, setShowPinyin] = useState(false);
   const [showEnglish, setShowEnglish] = useState(false);
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
+  const [languageModeState, setLanguageModeState] = useState<string | null>(null);
 
   useEffect(() => { if (user) loadResults(); }, [user, sessionId]);
 
