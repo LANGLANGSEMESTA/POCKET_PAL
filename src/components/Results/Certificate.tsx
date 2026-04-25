@@ -31,6 +31,7 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
   const { user } = useAuth();
   const certIgRef = useRef<HTMLDivElement>(null);
   const certSqRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const [fullName, setFullName] = useState('');
   const [downloading, setDownloading] = useState<Format | null>(null);
   const [previewFormat, setPreviewFormat] = useState<Format>('ig');
@@ -68,33 +69,26 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
   };
 
   const handleDownload = async (format: Format) => {
-    const ref = format === 'ig' ? certIgRef : certSqRef;
-    if (!ref.current) return;
+    if (!previewRef.current) return;
+    // Switch to requested format first
+    setPreviewFormat(format);
     setDownloading(format);
-    // Make visible temporarily for html2canvas
-    const el = ref.current;
-    el.style.position = 'fixed';
-    el.style.top = '0';
-    el.style.left = '0';
-    el.style.zIndex = '9999';
-    el.style.opacity = '0';
-    el.style.pointerEvents = 'none';
-    await new Promise(resolve => setTimeout(resolve, 500));
+    // Wait for re-render
+    await new Promise(resolve => setTimeout(resolve, 800));
     try {
-      const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(el, {
-        scale: 2,
-        useCORS: false,
-        allowTaint: true,
-        backgroundColor: '#0a0a0a',
-        logging: false,
-        width: el.offsetWidth,
-        height: el.offsetHeight,
+      const domtoimage = (await import('dom-to-image-more')).default;
+      const el = previewRef.current;
+      const dataUrl = await domtoimage.toPng(el, {
+        width: el.scrollWidth,
+        height: el.scrollHeight,
+        bgcolor: '#0a0a0a',
+        quality: 1,
+        style: { transform: 'none' },
       });
       const fmt = format === 'ig' ? 'Instagram-4x5' : 'Square-1x1';
       const link = document.createElement('a');
       link.download = `CSCA-${tier.name}-${subject}-${fmt}.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.href = dataUrl;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -102,36 +96,33 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
       console.error('Download error:', err);
       alert('Download gagal, coba lagi.');
     } finally {
-      el.style.position = 'absolute';
-      el.style.top = '-99999px';
-      el.style.left = '-99999px';
-      el.style.zIndex = '-1';
-      el.style.opacity = '1';
-      el.style.pointerEvents = 'auto';
       setDownloading(null);
     }
   };
 
   const handleShare = async () => {
-    const ref = previewFormat === 'ig' ? certIgRef : certSqRef;
-    if (!ref.current) return;
     setDownloading(previewFormat);
     const el = ref.current;
+    const prevPos2 = el.style.position;
+    const prevTop2 = el.style.top;
+    const prevLeft2 = el.style.left;
+    const prevZ2 = el.style.zIndex;
     el.style.position = 'fixed';
     el.style.top = '0';
     el.style.left = '0';
     el.style.zIndex = '9999';
-    el.style.opacity = '0';
+    el.style.opacity = '1';
     el.style.pointerEvents = 'none';
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => setTimeout(resolve, 600));
     try {
-      const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(el, {
-        scale: 2, useCORS: false, allowTaint: true,
-        backgroundColor: '#0a0a0a', logging: false,
-        width: el.offsetWidth, height: el.offsetHeight,
+      const domtoimage = (await import('dom-to-image-more')).default;
+      const blob = await domtoimage.toBlob(el, {
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+        bgcolor: '#0a0a0a',
+        quality: 1,
       });
-      canvas.toBlob(async (blob) => {
+      (async () => {
         if (!blob) return;
         const file = new File([blob], `CSCA-Certificate.png`, { type: 'image/png' });
         if (navigator.share && navigator.canShare({ files: [file] })) {
@@ -142,7 +133,7 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
           });
         } else {
           // Fallback: download then show share links
-          const url = canvas.toDataURL('image/png');
+          const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.download = 'CSCA-Certificate.png';
           link.href = url;
@@ -152,16 +143,10 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
           const text = encodeURIComponent(`I scored ${score}/100 on CSCA Gateway! 🎓 Practice at https://cscagateway.com`);
           window.open(`https://wa.me/?text=${text}`, '_blank');
         }
-      }, 'image/png');
+      })();
     } catch (err) {
       console.error('Share error:', err);
     } finally {
-      el.style.position = 'absolute';
-      el.style.top = '-99999px';
-      el.style.left = '-99999px';
-      el.style.zIndex = '-1';
-      el.style.opacity = '1';
-      el.style.pointerEvents = 'auto';
       setDownloading(null);
     }
   };
