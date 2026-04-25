@@ -108,7 +108,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
   const wasAutoSubmitted = sessionData.was_auto_submitted || false;
   const tabSwitchCount = sessionData.tab_switch_count || 0;
   const examMode = sessionData.exam_mode || 'exam';
-  const languageMode = sessionData.language_mode || null;
+  const languageMode = languageModeState;
   const subject = sessionData.subject || 'Physics';
 
   return (
