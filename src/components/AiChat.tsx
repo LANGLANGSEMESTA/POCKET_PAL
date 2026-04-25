@@ -110,7 +110,7 @@ export function AiChat() {
       {/* Chat Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
+        className="fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
         style={{ background: 'linear-gradient(135deg, #C62828, #E53935)' }}
       >
         {isOpen ? (
@@ -122,7 +122,7 @@ export function AiChat() {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 z-50 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden" style={{ height: '500px' }}>
+        <div className="fixed bottom-40 right-6 z-50 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden" style={{ height: '500px' }}>
           {/* Header */}
           <div className="px-4 py-3 flex items-center gap-3" style={{ background: 'linear-gradient(135deg, #C62828, #E53935)' }}>
             <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-sm">AI</div>
