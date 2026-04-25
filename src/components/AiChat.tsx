@@ -110,19 +110,41 @@ export function AiChat() {
       {/* Chat Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
+        className="fixed bottom-6 left-6 z-50 w-16 h-16 rounded-2xl shadow-xl flex items-center justify-center transition-all hover:scale-110 hover:rotate-3"
         style={{ background: 'linear-gradient(135deg, #C62828, #E53935)' }}
       >
         {isOpen ? (
           <svg width="20" height="20" fill="white" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         ) : (
-          <svg width="22" height="22" fill="white" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+          <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:'1px'}}>
+            <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+              {/* Robot head */}
+              <rect x="14" y="16" width="36" height="28" rx="8" fill="white" fillOpacity="0.95"/>
+              {/* Antenna */}
+              <line x1="32" y1="16" x2="32" y2="8" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+              <circle cx="32" cy="6" r="3" fill="white"/>
+              {/* Eyes */}
+              <circle cx="23" cy="27" r="4" fill="#C62828"/>
+              <circle cx="41" cy="27" r="4" fill="#C62828"/>
+              <circle cx="24" cy="26" r="1.5" fill="white"/>
+              <circle cx="42" cy="26" r="1.5" fill="white"/>
+              {/* Mouth */}
+              <rect x="22" y="35" width="20" height="4" rx="2" fill="#C62828" fillOpacity="0.7"/>
+              <rect x="24" y="36" width="4" height="2" rx="1" fill="white"/>
+              <rect x="30" y="36" width="4" height="2" rx="1" fill="white"/>
+              <rect x="36" y="36" width="4" height="2" rx="1" fill="white"/>
+              {/* Ears */}
+              <rect x="8" y="24" width="6" height="10" rx="3" fill="white" fillOpacity="0.7"/>
+              <rect x="50" y="24" width="6" height="10" rx="3" fill="white" fillOpacity="0.7"/>
+            </svg>
+            <span style={{fontSize:'8px',color:'white',fontWeight:'bold',letterSpacing:'0.5px'}}>AI CSCA</span>
+          </div>
         )}
       </button>
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-40 right-6 z-50 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden" style={{ height: '500px' }}>
+        <div className="fixed bottom-24 left-6 z-50 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden" style={{ height: '500px' }}>
           {/* Header */}
           <div className="px-4 py-3 flex items-center gap-3" style={{ background: 'linear-gradient(135deg, #C62828, #E53935)' }}>
             <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-sm">AI</div>
