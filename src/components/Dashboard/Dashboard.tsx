@@ -1,8 +1,9 @@
-import { PricingSection } from '../Pricing/PricingSection';
+﻿import { PricingSection } from '../Pricing/PricingSection';
 import { MockExamSection } from '../MockExam/MockExamSection';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { ExamSchedule } from '../ExamSchedule';
 import { BookOpen, Calculator, Atom, FlaskConical, LogOut, Trophy, Flame, Star, Clock, CheckCircle, ChevronRight, User, Shield, X, DollarSign, Languages } from 'lucide-react';
 
 interface Subscription {
@@ -44,9 +45,9 @@ interface DashboardProps {
 }
 
 const SUBJECTS = [
-  { key: 'Mathematics', label: 'Mathematics', labelZh: '数学', icon: Calculator, color: 'from-blue-500 to-blue-600', border: 'border-blue-200' },
-  { key: 'Chemistry', label: 'Chemistry', labelZh: '化学', icon: FlaskConical, color: 'from-green-500 to-green-600', border: 'border-green-200' },
-  { key: 'Physics', label: 'Physics', labelZh: '物理', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
+  { key: 'Mathematics', label: 'Mathematics', labelZh: 'æ•°å­¦', icon: Calculator, color: 'from-blue-500 to-blue-600', border: 'border-blue-200' },
+  { key: 'Chemistry', label: 'Chemistry', labelZh: 'åŒ–å­¦', icon: FlaskConical, color: 'from-green-500 to-green-600', border: 'border-green-200' },
+  { key: 'Physics', label: 'Physics', labelZh: 'ç‰©ç†', icon: Atom, color: 'from-purple-500 to-purple-600', border: 'border-purple-200' },
 ];
 
 function UpgradeModal({ onClose }: { onClose: () => void }) {
@@ -273,7 +274,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
           <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border-2 border-green-200 p-6 mb-6">
             <div className="flex items-center gap-2">
               <Shield className="w-5 h-5 text-green-600" />
-              <span className="font-bold text-green-700">Admin Access — Unlimited</span>
+              <span className="font-bold text-green-700">Admin Access â€” Unlimited</span>
             </div>
             <p className="text-sm text-green-600 mt-1">Full access to all subjects and questions.</p>
           </div>
@@ -288,7 +289,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                 <p className="text-sm text-amber-700">
                   {freeRemaining > 0
                     ? `${freeRemaining} free questions remaining`
-                    : 'Free questions used up — upgrade to continue'}
+                    : 'Free questions used up â€” upgrade to continue'}
                 </p>
               </div>
               <div className="text-right">
@@ -300,13 +301,13 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
               <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                 <div className="flex-1 p-3 bg-white rounded-xl border border-amber-200">
                   <p className="text-sm text-gray-700 font-medium">Contact admin to upgrade:</p>
-                  <p className="text-sm text-gray-600">📱 WhatsApp: +62 811 8555 415 | Telegram: @cscagateway</p>
+                  <p className="text-sm text-gray-600">ðŸ“± WhatsApp: +62 811 8555 415 | Telegram: @cscagateway</p>
                 </div>
                 <button
                   onClick={() => setShowUpgradeModal(true)}
                   className="px-6 py-3 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white rounded-xl font-semibold hover:opacity-90 shadow-md flex items-center gap-2 whitespace-nowrap"
                 >
-                  ⭐ View Packages
+                  â­ View Packages
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
@@ -314,7 +315,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
           </div>
         )}
 
-        {/* ── HSK / TOCFL Simulator Section ── */}
+        {/* â”€â”€ HSK / TOCFL Simulator Section â”€â”€ */}
         {onHskSimulator && (
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-[#212121] mb-4 flex items-center gap-2">
@@ -331,14 +332,14 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                       <div className="text-white font-black text-xl">HSK Level 1</div>
                       <div className="text-red-200 text-sm mt-1">Listening + Reading</div>
                     </div>
-                    <div className="text-4xl">🇨🇳</div>
+                    <div className="text-4xl">ðŸ‡¨ðŸ‡³</div>
                   </div>
                 </div>
                 <div className="p-4">
                   <div className="flex flex-wrap gap-2 mb-4">
                     <span className="px-2 py-1 bg-red-50 text-red-700 text-xs rounded-full font-semibold">~300 vocab</span>
                     <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">8 question types</span>
-                    <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">✓ Free Access</span>
+                    <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">âœ“ Free Access</span>
                   </div>
                   <p className="text-xs text-gray-500 mb-4">Basic vocabulary, everyday objects and situations. Official CTI format with audio.</p>
                   <button
@@ -358,14 +359,14 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                       <div className="text-white font-black text-xl">HSK Level 2</div>
                       <div className="text-blue-200 text-sm mt-1">Listening + Reading + Writing</div>
                     </div>
-                    <div className="text-4xl">🇨🇳</div>
+                    <div className="text-4xl">ðŸ‡¨ðŸ‡³</div>
                   </div>
                 </div>
                 <div className="p-4">
                   <div className="flex flex-wrap gap-2 mb-4">
                     <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full font-semibold">~500 vocab</span>
                     <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">9 question types</span>
-                    <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">✓ Free Access</span>
+                    <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">âœ“ Free Access</span>
                   </div>
                   <p className="text-xs text-gray-500 mb-4">Elementary communication including writing. Includes character writing practice.</p>
                   <button
@@ -380,11 +381,11 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
           </div>
         )}
 
-        {/* ── Translation Service Section ── */}
+        {/* â”€â”€ Translation Service Section â”€â”€ */}
         {onTranslation && (
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-[#212121] mb-4 flex items-center gap-2">
-              <span>📄</span>
+              <span>ðŸ“„</span>
               Jasa Terjemahan Dokumen Tersumpah
               <span className="ml-2 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">NEW</span>
             </h2>
@@ -393,17 +394,17 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-white font-black text-xl">Terjemahan Dokumen</div>
-                    <div className="text-blue-200 text-sm mt-1">Ijazah · Transkrip · Akte · Raport · dll</div>
+                    <div className="text-blue-200 text-sm mt-1">Ijazah Â· Transkrip Â· Akte Â· Raport Â· dll</div>
                   </div>
-                  <div className="text-4xl">📋</div>
+                  <div className="text-4xl">ðŸ“‹</div>
                 </div>
               </div>
               <div className="p-4">
                 <div className="flex flex-wrap gap-2 mb-4">
-                  <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full font-semibold">→ 🇨🇳 Mandarin</span>
-                  <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full font-semibold">→ 🌍 English</span>
+                  <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full font-semibold">â†’ ðŸ‡¨ðŸ‡³ Mandarin</span>
+                  <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full font-semibold">â†’ ðŸŒ English</span>
                   <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">Rp 150.000/halaman</span>
-                  <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">✓ Tersumpah</span>
+                  <span className="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-full font-semibold">âœ“ Tersumpah</span>
                 </div>
                 <p className="text-xs text-gray-500 mb-4">Upload dokumen untuk kuliah di China atau Taiwan. Sistem otomatis menghitung halaman. Hasil PDF dalam 3-5 hari kerja.</p>
                 <button
@@ -451,7 +452,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                     {subscription && (
                       <div className="text-center">
                         <div className="text-2xl font-bold text-[#C62828]">
-                          {subscription.sessions_remaining >= 9999 ? '∞' : subscription.sessions_remaining}
+                          {subscription.sessions_remaining >= 9999 ? 'âˆž' : subscription.sessions_remaining}
                         </div>
                         <div className="text-xs text-gray-500">Left</div>
                       </div>
@@ -462,7 +463,7 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
                       onClick={() => setShowUpgradeModal(true)}
                       className="w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#C62828] text-white hover:opacity-90 shadow-md transition-all"
                     >
-                      <span>⭐ Upgrade to Access</span>
+                      <span>â­ Upgrade to Access</span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   ) : (
@@ -532,3 +533,5 @@ export function Dashboard({ onStartExam, onLogout, onAdminPanel, onGlossary, onA
     </div>
   );
 }
+
+
