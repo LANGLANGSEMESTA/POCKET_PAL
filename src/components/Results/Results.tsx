@@ -49,6 +49,17 @@ export function Results({ sessionId, onClose }: ResultsProps) {
       const { data: session } = await supabase.from('exam_sessions').select('*').eq('id', sessionId).single();
       if (!session) throw new Error('Session not found');
 
+      // Fetch language_mode from active subscription
+      const { data: subscription } = await supabase
+        .from('user_subscriptions')
+        .select('language_mode')
+        .eq('user_id', user.id)
+        .eq('status', 'active')
+        .maybeSingle();
+      if (subscription?.language_mode) {
+        setLanguageModeState(subscription.language_mode);
+      }
+
       const { data: answers } = await supabase.from('user_answers')
         .select('question_id, selected_answer, is_correct, time_spent_seconds')
         .eq('session_id', sessionId);
@@ -202,7 +213,7 @@ export function Results({ sessionId, onClose }: ResultsProps) {
           <Certificate
             sessionId={sessionId}
             subject={subject}
-            languageMode={languageMode}
+            languageMode={languageMode || undefined}
             score={Math.round(scorePercentage)}
             predictedScore={Math.round(predictedScore)}
             correctAnswers={sessionData.correct_answers || 0}
