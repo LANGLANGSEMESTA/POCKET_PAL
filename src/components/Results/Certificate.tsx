@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+﻿import { useRef, useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 
@@ -17,11 +17,11 @@ interface CertificateProps {
 }
 
 const TIERS = [
-  { min: 90, max: 100, name: 'MASTER', zh: '卓越', pinyin: 'Zhuóyuè', subtitle: 'Certificate of Excellence', bg: 'linear-gradient(160deg, #0d0800 0%, #2a1800 50%, #0d0800 100%)', accent: '#FFD700', border: '#B8860B', glow: 'rgba(255,215,0,0.18)', stars: 5 },
-  { min: 75, max: 89, name: 'ADVANCED', zh: '优秀', pinyin: 'Yōuxiù', subtitle: 'Certificate of Achievement', bg: 'linear-gradient(160deg, #001008 0%, #002a14 50%, #001008 100%)', accent: '#4ade80', border: '#16a34a', glow: 'rgba(74,222,128,0.15)', stars: 4 },
-  { min: 60, max: 74, name: 'INTERMEDIATE', zh: '良好', pinyin: 'Liánghǎo', subtitle: 'Certificate of Completion', bg: 'linear-gradient(160deg, #000d1a 0%, #001a3d 50%, #000d1a 100%)', accent: '#60a5fa', border: '#2563eb', glow: 'rgba(96,165,250,0.15)', stars: 3 },
-  { min: 40, max: 59, name: 'BEGINNER', zh: '进步', pinyin: 'Jìnbù', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #100500 0%, #2a0e00 50%, #100500 100%)', accent: '#fb923c', border: '#ea580c', glow: 'rgba(251,146,60,0.15)', stars: 2 },
-  { min: 0, max: 39, name: 'PARTICIPANT', zh: '参与', pinyin: 'Cānyù', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #0a0a0a 0%, #1c1c1c 50%, #0a0a0a 100%)', accent: '#9ca3af', border: '#374151', glow: 'rgba(156,163,175,0.08)', stars: 1 },
+  { min: 90, max: 100, name: 'MASTER', zh: 'å“è¶Š', pinyin: 'ZhuÃ³yuÃ¨', subtitle: 'Certificate of Excellence', bg: 'linear-gradient(160deg, #0d0800 0%, #2a1800 50%, #0d0800 100%)', accent: '#FFD700', border: '#B8860B', glow: 'rgba(255,215,0,0.18)', stars: 5 },
+  { min: 75, max: 89, name: 'ADVANCED', zh: 'ä¼˜ç§€', pinyin: 'YÅuxiÃ¹', subtitle: 'Certificate of Achievement', bg: 'linear-gradient(160deg, #001008 0%, #002a14 50%, #001008 100%)', accent: '#4ade80', border: '#16a34a', glow: 'rgba(74,222,128,0.15)', stars: 4 },
+  { min: 60, max: 74, name: 'INTERMEDIATE', zh: 'è‰¯å¥½', pinyin: 'LiÃ¡nghÇŽo', subtitle: 'Certificate of Completion', bg: 'linear-gradient(160deg, #000d1a 0%, #001a3d 50%, #000d1a 100%)', accent: '#60a5fa', border: '#2563eb', glow: 'rgba(96,165,250,0.15)', stars: 3 },
+  { min: 40, max: 59, name: 'BEGINNER', zh: 'è¿›æ­¥', pinyin: 'JÃ¬nbÃ¹', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #100500 0%, #2a0e00 50%, #100500 100%)', accent: '#fb923c', border: '#ea580c', glow: 'rgba(251,146,60,0.15)', stars: 2 },
+  { min: 0, max: 39, name: 'PARTICIPANT', zh: 'å‚ä¸Ž', pinyin: 'CÄnyÃ¹', subtitle: 'Certificate of Participation', bg: 'linear-gradient(160deg, #0a0a0a 0%, #1c1c1c 50%, #0a0a0a 100%)', accent: '#9ca3af', border: '#374151', glow: 'rgba(156,163,175,0.08)', stars: 1 },
 ];
 
 const getTier = (score: number) => TIERS.find(t => score >= t.min && score <= t.max) || TIERS[4];
@@ -60,10 +60,15 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
 
   const getLangLabel = (mode?: string) => {
     if (!mode) return null;
-    if (mode === 'CN') return '🇨🇳 Chinese (中文)';
-    if (mode === 'EN') return '🌍 English Only';
-    if (mode === 'COMBO') return '🇨🇳 + 🌍 COMBO';
+    if (mode === 'CN') return 'ðŸ‡¨ðŸ‡³ Chinese (ä¸­æ–‡)';
+    if (mode === 'EN') return 'ðŸŒ English Only';
+    if (mode === 'COMBO') return 'ðŸ‡¨ðŸ‡³ + ðŸŒ COMBO';
     return mode;
+  };
+
+  const handleShare = async () => {
+    const text = encodeURIComponent(`Saya baru selesai ujian CSCA Gateway! 🎓 Latihan di https://cscagateway.com`);
+    window.open(`https://wa.me/?text=${text}`, `_blank`);
   };
 
   const handleDownload = async (format: Format) => {
@@ -105,12 +110,12 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
   return (
     <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
       <div className="flex items-center justify-between mb-5">
-        <h3 className="font-bold text-[#212121] text-xl">🎓 Your Certificate</h3>
+        <h3 className="font-bold text-[#212121] text-xl">ðŸŽ“ Your Certificate</h3>
         <span className="px-3 py-1 rounded-full text-xs font-bold" style={{ background: tier.border, color: tier.accent }}>{tier.zh} {tier.name}</span>
       </div>
       <div className="flex gap-2 mb-5 justify-center">
-        <button onClick={() => setPreviewFormat('ig')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'ig' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>📱 Instagram 4:5</button>
-        <button onClick={() => setPreviewFormat('square')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'square' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>⬜ Square 1:1</button>
+        <button onClick={() => setPreviewFormat('ig')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'ig' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>ðŸ“± Instagram 4:5</button>
+        <button onClick={() => setPreviewFormat('square')} className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${previewFormat === 'square' ? 'bg-[#C62828] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>â¬œ Square 1:1</button>
       </div>
 
       <div className="flex justify-center mb-5 overflow-hidden">
@@ -129,9 +134,9 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
             ))}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', width: `${width - 120}px`, zIndex: 1 }}>
               <img src={LOGO_BASE64} style={{ width: `${Math.floor(width/3)}px`, height: `${Math.floor(width/3)}px`, borderRadius: '50%', objectFit: 'cover' }} alt="CSCA" />
-              <div style={{ fontSize: '12px', letterSpacing: '5px', color: tier.accent, textTransform: 'uppercase', opacity: 0.85 }}>CSCA · GATEWAY</div>
+              <div style={{ fontSize: '12px', letterSpacing: '5px', color: tier.accent, textTransform: 'uppercase', opacity: 0.85 }}>CSCA Â· GATEWAY</div>
               <div style={{ background: 'rgba(0,0,0,0.4)', border: `1px solid ${tier.border}`, borderRadius: '20px', padding: '5px 20px' }}>
-                <span style={{ color: tier.accent, fontSize: '11px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>{'★ '.repeat(tier.stars).trim()}  {tier.name}</span>
+                <span style={{ color: tier.accent, fontSize: '11px', letterSpacing: '3px', fontFamily: 'sans-serif', fontWeight: 'bold' }}>{'â˜… '.repeat(tier.stars).trim()}  {tier.name}</span>
               </div>
               <div style={{ fontSize: '13px', color: tier.accent, opacity: 0.55, fontStyle: 'italic' }}>{tier.subtitle}</div>
               <div style={{ width: '100%', height: '1px', background: `linear-gradient(to right, transparent, ${tier.accent}, transparent)`, opacity: 0.4 }} />
@@ -169,7 +174,7 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <div style={{ fontSize: '11px', color: tier.accent, opacity: 0.5, fontFamily: 'sans-serif' }}>Scan to practice:</div>
                   <div style={{ fontSize: '14px', color: tier.accent, fontFamily: 'sans-serif', fontWeight: 'bold', letterSpacing: '1px' }}>cscagateway.com</div>
-                  <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.35, fontFamily: 'sans-serif' }}>{dateStr}  ·  ID: {sessionId.slice(0, 8).toUpperCase()}</div>
+                  <div style={{ fontSize: '10px', color: tier.accent, opacity: 0.35, fontFamily: 'sans-serif' }}>{dateStr}  Â·  ID: {sessionId.slice(0, 8).toUpperCase()}</div>
                 </div>
               </div>
             </div>
@@ -179,13 +184,15 @@ export function Certificate({ sessionId, subject, languageMode, score, correctAn
 
       <div className="flex flex-wrap gap-3 justify-center mt-4">
         <button onClick={() => handleDownload('ig')} disabled={downloading !== null} className="px-5 py-3 bg-gradient-to-r from-[#C62828] to-[#E53935] text-white rounded-xl font-semibold hover:opacity-90 transition-all disabled:opacity-50 text-sm">
-          {downloading === 'ig' ? '⏳ Generating...' : '📱 Download Instagram'}
+          {downloading === 'ig' ? 'â³ Generating...' : 'ðŸ“± Download Instagram'}
         </button>
         <button onClick={() => handleDownload('square')} disabled={downloading !== null} className="px-5 py-3 bg-[#374151] text-white rounded-xl font-semibold hover:bg-[#1f2937] transition-all disabled:opacity-50 text-sm">
-          {downloading === 'square' ? '⏳ Generating...' : '⬜ Download Square'}
+          {downloading === 'square' ? 'â³ Generating...' : 'â¬œ Download Square'}
         </button>
       </div>
       <p className="text-xs text-gray-400 text-center mt-3">Certificate ID: {sessionId.slice(0, 8).toUpperCase()}</p>
     </div>
   );
 }
+
+
