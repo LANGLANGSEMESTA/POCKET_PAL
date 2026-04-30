@@ -1,4 +1,4 @@
-﻿// v4 — Restructured, EN/ZH toggle only
+// v4 — Restructured, EN/ZH toggle only
 import { useState, useEffect } from 'react';
 import { Sparkles, Target, Trophy, Zap, BookOpen, TrendingUp, Users, Award, ChevronRight, Star, Flame, Languages, Check, MessageCircle, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -282,10 +282,7 @@ export default function LandingPage({ onNavigate, onNavigateHsk, onNavigateTrans
               </div>
             </div>
             <div className="flex-shrink-0">
-              <button
-                onClick={onNavigateTranslation}
-                className="px-8 py-4 bg-[#1565C0] text-white rounded-xl font-bold hover:bg-[#1251A3] transition-all shadow-lg flex items-center gap-2"
-              >
+              <button onClick={onNavigateTranslation} className="px-8 py-4 bg-[#1565C0] text-white rounded-xl font-bold hover:bg-[#1251A3] transition-all shadow-lg flex items-center gap-2">
                 📋 {language === 'en' ? 'Order Translation →' : '立即订购翻译 →'}
               </button>
               <p className="text-xs text-gray-400 mt-2 text-center">{language === 'en' ? 'PDF result · Secure payment' : 'PDF结果 · 安全支付'}</p>
