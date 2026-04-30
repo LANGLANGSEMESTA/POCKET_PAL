@@ -29,7 +29,7 @@ const FEATURES = [
   { icon: Target, title: 'Precision Practice', titleZh: '精准练习', desc: 'CSCA-aligned questions designed to match real exam patterns and difficulty', descZh: '与CSCA考试模式和难度完全一致的题目' },
   { icon: Zap, title: 'Instant Feedback', titleZh: '即时反馈', desc: 'Get detailed explanations for every question in both Chinese and English', descZh: '每道题都有详细的中英文解释' },
   { icon: TrendingUp, title: 'Track Progress', titleZh: '进度追踪', desc: 'Visual analytics showing your improvement over time across all topics', descZh: '可视化分析显示你在所有主题上的进步' },
-  { icon: Trophy, title: 'Gamified Learning', titleZh: '游戏化学习', desc: 'Earn XP, badges, and maintain streaks to stay motivated and engaged', descZh: '赚取经验值、徽章，保持学习连胜以保持动力' },
+
 ];
 
 const FAQS = [
@@ -109,11 +109,16 @@ export default function LandingPage({ onNavigate, onNavigateHsk, onNavigateTrans
     window.open(`https://wa.me/62811395415?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
-  const TICKER = [
+  const TICKER = language === 'en' ? [
     "🔥 NEW: HSK 3.0 & TOCFL 2026 — Indonesia's First Dual Market Simulator. Register Early Access →",
-    "🔥 BARU: HSK 3.0 & TOCFL 2026 — Simulator Pertama di Indonesia. Daftar Early Access →",
     "⚡ July 2026: HSK 3.0 goes live globally. Be the first prepared →",
     "🎓 One platform — China (HSK 3.0) & Taiwan (TOCFL). Free early access →",
+    "🔥 CSCA Gateway — Smart prep for China's top universities →",
+  ] : [
+    "🔥 新功能：HSK 3.0 & TOCFL 2026 — 印尼首家双市场模拟器。立即注册早期访问 →",
+    "⚡ 2026年7月：HSK 3.0全球上线。成为第一批准备好的人 →",
+    "🎓 一个平台 — 中国（HSK 3.0）和台湾（TOCFL）。免费早期访问 →",
+    "🔥 CSCA Gateway — 专业备考，直通中国顶尖大学 →",
   ];
 
   return (
