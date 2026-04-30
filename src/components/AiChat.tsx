@@ -68,33 +68,33 @@ export function AiChat() {
     setLoading(true);
 
     try {
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+      const apiKey = import.meta.env.VITE_DEEPSEEK_API_KEY;
       const systemWithContext = SYSTEM_PROMPT + (hasActiveSubscription
         ? '\n\nUser ini MEMILIKI subscription CSCA aktif. Boleh jelaskan soal secara detail.'
         : user
           ? '\n\nUser sudah login tapi TIDAK memiliki subscription aktif. Untuk penjelasan soal, arahkan beli paket.'
           : '\n\nUser belum login. Untuk penjelasan soal, minta login dan beli paket.');
 
-      const history = messages.map(m => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      }));
-
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: systemWithContext }] },
-            contents: [...history, { role: 'user', parts: [{ text: userMsg }] }],
-            generationConfig: { maxOutputTokens: 500, temperature: 0.7 }
-          })
-        }
-      );
+      const response = await fetch('https://api.deepseek.com/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [
+            { role: 'system', content: systemWithContext },
+            ...messages.map(m => ({ role: m.role, content: m.content })),
+            { role: 'user', content: userMsg },
+          ],
+          max_tokens: 500,
+          temperature: 0.7,
+        })
+      });
 
       const data = await response.json();
-      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf, tidak bisa menjawab saat ini.';
+      const reply = data.choices?.[0]?.message?.content || 'Maaf, tidak bisa menjawab saat ini.';
       setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
     } catch {
       setMessages(prev => [...prev, { role: 'assistant', content: 'Maaf, terjadi kesalahan koneksi.' }]);
@@ -105,7 +105,6 @@ export function AiChat() {
 
   return (
     <>
-      {/* Chat Button - kiri bawah */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="fixed bottom-6 left-6 z-50 w-16 h-16 rounded-2xl shadow-xl flex flex-col items-center justify-center transition-all hover:scale-110 hover:rotate-3"
@@ -137,10 +136,8 @@ export function AiChat() {
         )}
       </button>
 
-      {/* Chat Window */}
       {isOpen && (
         <div className="fixed bottom-24 left-6 z-50 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden" style={{ height: '500px' }}>
-          {/* Header */}
           <div className="px-4 py-3 flex items-center gap-3" style={{ background: 'linear-gradient(135deg, #C62828, #E53935)' }}>
             <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-sm">AI</div>
             <div>
@@ -151,7 +148,6 @@ export function AiChat() {
             </div>
           </div>
 
-          {/* Messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
             {messages.map((msg, i) => (
               <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -181,7 +177,6 @@ export function AiChat() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
           <div className="p-3 border-t border-gray-100 bg-white flex gap-2">
             <input
               type="text"
