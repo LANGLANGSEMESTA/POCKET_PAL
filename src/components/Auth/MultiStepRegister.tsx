@@ -87,7 +87,7 @@ export function MultiStepRegister({ onToggleMode }: MultiStepRegisterProps) {
         setError('Passwords do not match'); return;
       }
       if (formData.password.length < 6) {
-        setError('Password must be at least 6 characters'); return;
+        setError('Min. 6 characters, with uppercase, lowercase & number'); return;
       }
     }
     setStep(step + 1);
@@ -136,8 +136,6 @@ export function MultiStepRegister({ onToggleMode }: MultiStepRegisterProps) {
             <GraduationCap className="w-12 h-12 text-[#D4AF37]" />
           </div>
         </div>
-
-        {/* Step indicators */}
         <div className="flex items-center justify-center mb-8">
           {[1, 2, 3].map((s) => (
             <div key={s} className="flex items-center">
@@ -150,25 +148,18 @@ export function MultiStepRegister({ onToggleMode }: MultiStepRegisterProps) {
             </div>
           ))}
         </div>
-
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 flex items-center gap-2">
             <AlertCircle className="w-5 h-5 flex-shrink-0" />{error}
           </div>
         )}
-
         <AnimatePresence mode="wait">
           {step === 1 && (
             <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-5">
               <h2 className="text-3xl font-bold text-center text-black mb-2">Create Account</h2>
               <p className="text-center text-gray-600 mb-4">Step 1: Basic Information</p>
-
-              {/* Google Register */}
-              <button
-                onClick={handleGoogleRegister}
-                disabled={googleLoading}
-                className="w-full flex items-center justify-center gap-3 py-3 px-4 border-2 border-gray-200 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all disabled:opacity-50"
-              >
+              <button onClick={handleGoogleRegister} disabled={googleLoading}
+                className="w-full flex items-center justify-center gap-3 py-3 px-4 border-2 border-gray-200 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all disabled:opacity-50">
                 {googleLoading ? (
                   <div className="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
                 ) : (
@@ -181,50 +172,35 @@ export function MultiStepRegister({ onToggleMode }: MultiStepRegisterProps) {
                 )}
                 {googleLoading ? 'Redirecting...' : 'Continue with Google'}
               </button>
-
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-px bg-gray-200" />
                 <span className="text-gray-400 text-sm">or register with email</span>
                 <div className="flex-1 h-px bg-gray-200" />
               </div>
-
-              {/* Full Name */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <input type="text" value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#C62828] focus:border-transparent"
-                    placeholder="Zhang Wei" required />
+                  <input type="text" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#C62828] focus:border-transparent" placeholder="Zhang Wei" required />
                 </div>
               </div>
-
-              {/* Email */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <input type="email" value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#C62828] focus:border-transparent"
-                    placeholder="student@example.com" required />
+                  <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#C62828] focus:border-transparent" placeholder="student@example.com" required />
                 </div>
               </div>
-
-              {/* Password */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
                 <PasswordInput value={formData.password} onChange={(v) => setFormData({ ...formData, password: v })} placeholder="" />
               </div>
-
-              {/* Confirm Password */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Confirm Password</label>
                 <PasswordInput value={confirmPassword} onChange={setConfirmPassword} placeholder="" />
               </div>
-
-              {/* Referral */}
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Referral Code (Optional)</label>
                 <div className="relative">
@@ -233,17 +209,12 @@ export function MultiStepRegister({ onToggleMode }: MultiStepRegisterProps) {
                     onChange={(e) => { const code = e.target.value.toUpperCase(); setFormData({ ...formData, referralCode: code }); validateCode(code); }}
                     className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-[#C62828] focus:border-transparent ${
                       referralCodeValid === true ? 'border-green-500 bg-green-50' : referralCodeValid === false ? 'border-red-500 bg-red-50' : 'border-gray-300'
-                    }`}
-                    placeholder="ABCD1234" maxLength={8} />
+                    }`} placeholder="ABCD1234" maxLength={8} />
                 </div>
                 {referralCodeValid === true && <p className="mt-1 text-sm text-green-600">✓ Valid referral code</p>}
                 {referralCodeValid === false && <p className="mt-1 text-sm text-red-600">✗ Invalid referral code</p>}
               </div>
-
-              <button onClick={handleNextStep} className="w-full bg-[#C62828] text-white py-3 rounded-lg font-semibold hover:bg-[#A61F1F] transition-colors">
-                Continue
-              </button>
-
+              <button onClick={handleNextStep} className="w-full bg-[#C62828] text-white py-3 rounded-lg font-semibold hover:bg-[#A61F1F] transition-colors">Continue</button>
               <div className="text-center">
                 <p className="text-gray-600">Already have an account?{' '}
                   <button onClick={onToggleMode} className="text-[#C62828] font-semibold hover:text-[#D4AF37] transition-colors">Sign In</button>
@@ -251,12 +222,10 @@ export function MultiStepRegister({ onToggleMode }: MultiStepRegisterProps) {
               </div>
             </motion.div>
           )}
-
           {step === 2 && (
             <Step2 formData={formData} setFormData={setFormData}
               onNext={handleNextStep} onPrev={() => { setError(''); setStep(1); }} onSkip={() => { setError(''); setStep(3); }} />
           )}
-
           {step === 3 && (
             <Step3 avatarPreview={avatarPreview} onAvatarChange={handleAvatarChange}
               onSubmit={handleSubmit} onPrev={() => { setError(''); setStep(2); }} onSkip={handleSubmit} loading={loading} />
