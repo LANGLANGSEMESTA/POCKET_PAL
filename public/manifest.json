@@ -1,51 +1,88 @@
 {
-  "name": "CSCA Platform - Persiapan Ujian Masuk Universitas China",
-  "short_name": "CSCA Platform",
-  "description": "Platform edukasi terlengkap untuk persiapan ujian CSCA dengan latihan soal interaktif, glossary bilingual, dan sistem gamifikasi",
+  "name": "CSCA Gateway",
+  "short_name": "CSCA Gateway",
+  "description": "Platform Simulasi Ujian Kuliah di China - HSK, CSCA, Beasiswa CSC",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a1a2e",
+  "background_color": "#0A0E1A",
   "theme_color": "#d4af37",
-  "orientation": "any",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "id",
+  "categories": ["education", "productivity"],
   "icons": [
     {
-      "src": "/LOGO_CSCA-F.png",
+      "src": "/icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-128x128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-152x152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable any"
     },
     {
-      "src": "/LOGO_CSCA-F.png",
+      "src": "/icons/icon-384x384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable any"
     }
   ],
-  "categories": ["education", "learning", "productivity"],
-  "lang": "id",
-  "dir": "ltr",
-  "scope": "/",
-    "shortcuts": [
+  "screenshots": [
     {
-      "name": "Start Practice",
-      "short_name": "Practice",
-      "description": "Mulai latihan soal",
-      "url": "/dashboard",
-      "icons": [{ "src": "/LOGO_CSCA-F.png", "sizes": "192x192" }]
+      "src": "/screenshots/screen1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "CSCA Gateway Dashboard"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "HSK Simulator",
+      "short_name": "HSK",
+      "description": "Langsung ke HSK Simulator",
+      "url": "/?shortcut=hsk",
+      "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }]
     },
     {
-      "name": "Glossary",
-      "short_name": "Glossary",
-      "description": "Buka glossary istilah",
-      "url": "/glossary",
-      "icons": [{ "src": "/LOGO_CSCA-F.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Leaderboard",
-      "short_name": "Leaderboard",
-      "description": "Lihat peringkat",
-      "url": "/leaderboard",
-      "icons": [{ "src": "/LOGO_CSCA-F.png", "sizes": "192x192" }]
+      "name": "Mock Exam",
+      "short_name": "Exam",
+      "description": "Langsung ke Mock Exam",
+      "url": "/?shortcut=exam",
+      "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }]
     }
   ]
 }
